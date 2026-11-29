@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pop a Squishy</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--panel:rgba(20,22,30,.72);--text:#fff;--accent:#00b06f;--gold:#ffcc33;--bad:#ff4d6d}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#87c8ff;font-family:Fredoka,system-ui,sans-serif;color:var(--text);user-select:none}
+  canvas{display:block;touch-action:none}
+  .panel{position:absolute;background:var(--panel);border-radius:10px;padding:8px 12px;backdrop-filter:blur(4px)}
+  #stats{top:12px;left:12px;font-size:17px;line-height:1.5}
+  #stats b{color:var(--gold)}
+  #players{top:12px;right:12px;min-width:190px;font-size:14px}
+  #players h4{margin:0 0 4px;font-size:13px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+  #players .row{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+  #players .me{color:var(--gold)}
+  #shopBtn{bottom:16px;left:12px;cursor:pointer;font-size:18px;font-weight:700;background:var(--accent);border:0;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 4px 0 #007a4c}
+  #shopBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #007a4c}
+  #shop{left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));display:none;padding:16px}
+  #shop h2{margin:0 0 10px;text-align:center}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.08);border-radius:8px;padding:10px;margin:8px 0}
+  .item small{display:block;opacity:.75}
+  .item button{font:inherit;font-weight:700;background:var(--gold);color:#3a2a00;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;min-width:84px}
+  .item button:disabled{background:#666;color:#bbb;cursor:not-allowed}
+  #closeShop{display:block;margin:10px auto 0;font:inherit;background:var(--bad);color:#fff;border:0;border-radius:8px;padding:8px 20px;cursor:pointer}
+  #toast{left:50%;top:22%;transform:translateX(-50%);font-size:22px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+  #combo{left:50%;top:84px;transform:translateX(-50%);font-size:26px;font-weight:700;color:var(--gold);text-shadow:0 2px 0 #000;opacity:0;transition:opacity .2s;background:none;pointer-events:none}
+  #help{bottom:16px;right:12px;font-size:13px;opacity:.9;max-width:260px}
+  #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#5fb8ff,#a6e1ff);z-index:10;text-align:center;padding:16px}
+  #title h1{font-size:clamp(44px,10vw,96px);margin:0;color:#fff;text-shadow:0 6px 0 #ff5fa2,0 10px 20px rgba(0,0,0,.25);transform:rotate(-3deg)}
+  #title p{font-size:18px;color:#134;max-width:440px}
+  #play{font:inherit;font-size:28px;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:14px 48px;cursor:pointer;box-shadow:0 6px 0 #007a4c}
+  #play:active{transform:translateY(4px);box-shadow:0 2px 0 #007a4c}
+  .float{position:absolute;font-weight:700;font-size:24px;pointer-events:none;text-shadow:0 2px 0 #000;transform:translate(-50%,-50%)}
+  #joy{position:absolute;left:24px;bottom:90px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);display:none;touch-action:none}
+  #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
+  #jumpBtn{position:absolute;right:24px;bottom:100px;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-weight:700;display:none}
+  @media (pointer:coarse){#joy,#jumpBtn{display:block}#help{display:none}}
+  @media (max-width:560px){#players{display:none}}
+</style>
+</head>
+<body>
+<div id="title">
+  <h1>POP A SQUISHY</h1>
+  <p>Run around the squishy park and pop every squishy you can find! Big ones take a few squeezes. Golden ones are worth a fortune.</p>
+  <button id="play">PLAY</button>
+</div>
+
+<div id="stats" class="panel">
+  🪙 Coins: <b id="coins">0</b><br>
+  💥 Popped: <span id="popped">0</span><br>
+  ⭐ Level: <span id="level">1</span> <small id="xp"></small>
+</div>
+<div id="players" class="panel">
+  <h4>Leaderboard</h4>
+  <div id="board"></div>
+</div>
+<div id="combo" class="panel"></div>
+<div id="toast" class="panel"></div>
+<button id="shopBtn" class="panel">🛒 Shop</button>
+<div id="help" class="panel">WASD / arrows: move · Space: jump<br>Drag: turn camera · Wheel: zoom<br>Click a squishy to squeeze &amp; pop it!</div>
+<div id="shop" class="panel">
+  <h2>🛒 Squishy Shop</h2>
+  <div id="items"></div>
+  <button id="closeShop">Close</button>
+</div>
+<div id="joy"><i></i></div>
+<button id="jumpBtn">JUMP</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+// ---------- Save data ----------
+const SAVE_KEY = 'pop-a-squishy-save';
+let save = { coins: 0, popped: 0, xp: 0, power: 1, reach: 1, speed: 1, luck: 1 };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+// ---------- Audio ----------
+let actx = null;
+function tone(freq, dur, type = 'sine', vol = .2, slide = 0) {
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = freq;
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), actx.currentTime + dur);
+  g.gain.setValueAtTime(vol, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
+  o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+}
+const sfx = {
+  squish: () => tone(220 + Math.random() * 60, .15, 'triangle', .25, .5),
+  pop: (p = 1) => { tone(700 * p, .12, 'square', .12, 2.5); tone(300 * p, .2, 'sine', .25, .3); },
+  coin: () => { tone(988, .08, 'square', .08); setTimeout(() => tone(1319, .15, 'square', .08), 70); },
+  jump: () => tone(300, .15, 'sine', .15, 2),
+  nope: () => tone(160, .2, 'sawtooth', .1, .7),
+  level: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .18, 'square', .09), i * 90)),
+};
+
+// ---------- Renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87c8ff);
+scene.fog = new THREE.Fog(0x87c8ff, 90, 190);
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 400);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x557744, .75));
+const sun = new THREE.DirectionalLight(0xffffff, .85);
+sun.position.set(40, 80, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, far: 200 });
+scene.add(sun, sun.target);
+
+// Studded baseplate texture
+function studTexture(base, stud) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = 'rgba(0,0,0,.12)'; g.strokeRect(0, 0, 64, 64);
+  g.fillStyle = stud; g.beginPath(); g.arc(32, 32, 15, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(28, 28, 9, 0, Math.PI * 2); g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const WORLD = 80;
+const groundTex = studTexture('#4caf50', '#55bb5a');
+groundTex.repeat.set(WORLD, WORLD);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2, WORLD * 2), new THREE.MeshLambertMaterial({ map: groundTex }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+// Blocky scenery: solid boxes the player collides with and can stand on
+const solids = [];
+function block(x, z, w, h, d, color, y = 0) {
+  const tex = studTexture(color, color); tex.repeat.set(Math.max(1, w / 2), Math.max(1, d / 2));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: 0xffffff, map: tex }));
+  m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  solids.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, top: y + h, bottom: y });
+  return m;
+}
+// Spawn pad
+block(0, 0, 8, .6, 8, '#9e9e9e');
+// Border walls
+const wallColors = ['#ff6fa8', '#ffb347', '#7ed6ff', '#b388ff'];
+for (let i = 0; i < 4; i++) {
+  const s = i < 2 ? 1 : -1, horiz = i % 2 === 0;
+  if (horiz) block(0, s * WORLD, WORLD * 2 + 2, 4, 2, wallColors[i]);
+  else block(s * WORLD, 0, 2, 4, WORLD * 2, wallColors[i]);
+}
+// Random towers and stairs
+const rand = (a, b) => a + Math.random() * (b - a);
+const palette = ['#ff6fa8', '#ffb347', '#7ed6ff', '#b388ff', '#ffe066', '#ff8a65', '#81c784'];
+for (let i = 0; i < 22; i++) {
+  let x, z;
+  do { x = rand(-WORLD + 8, WORLD - 8); z = rand(-WORLD + 8, WORLD - 8); } while (Math.hypot(x, z) < 14);
+  const c = palette[i % palette.length];
+  const kind = i % 3;
+  if (kind === 0) { // staircase up to a platform
+    for (let s = 0; s < 4; s++) block(x + s * 2, z, 2, 1 + s, 4, c);
+    block(x + 10, z, 6, 4, 6, c);
+  } else if (kind === 1) block(x, z, rand(3, 6), rand(1, 2.2), rand(3, 6), c);
+  else block(x, z, 4, 1.4, 4, c);
+}
+// Clouds
+for (let i = 0; i < 14; i++) {
+  const cl = new THREE.Group();
+  for (let j = 0; j < 4; j++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(rand(5, 9), rand(2, 3), rand(4, 6)), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    b.position.set(j * 4 - 6, rand(-1, 1), rand(-2, 2)); cl.add(b);
+  }
+  cl.position.set(rand(-120, 120), rand(40, 60), rand(-120, 120));
+  cl.userData.v = rand(.5, 1.5);
+  scene.add(cl); (scene.userData.clouds ||= []).push(cl);
+}
+
+// ---------- Player avatar ----------
+function faceTexture(kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  if (kind === 'player') {
+    g.fillStyle = '#f5cd30'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#222';
+    g.fillRect(36, 40, 12, 20); g.fillRect(80, 40, 12, 20);
+    g.lineWidth = 7; g.strokeStyle = '#222'; g.beginPath(); g.arc(64, 70, 26, .2 * Math.PI, .8 * Math.PI); g.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+const skin = new THREE.MeshLambertMaterial({ color: 0xf5cd30 });
+const shirt = new THREE.MeshLambertMaterial({ color: 0x1e88e5 });
+const pants = new THREE.MeshLambertMaterial({ color: 0x43a047 });
+const faceMat = new THREE.MeshLambertMaterial({ map: faceTexture('player') });
+const player = new THREE.Group();
+function part(geo, mat, x, y, z, parent = player) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
+}
+const torso = part(new THREE.BoxGeometry(2, 2, 1), shirt, 0, 3, 0);
+const head = part(new THREE.BoxGeometry(1.2, 1.2, 1.2), [skin, skin, skin, skin, faceMat, skin], 0, 4.65, 0);
+function limb(mat, x, y) { // pivot at shoulder/hip
+  const pivot = new THREE.Group(); pivot.position.set(x, y, 0); player.add(pivot);
+  part(new THREE.BoxGeometry(1, 2, 1), mat, 0, -1, 0, pivot); return pivot;
+}
+const armL = limb(skin, -1.5, 4), armR = limb(skin, 1.5, 4);
+const legL = limb(pants, -.5, 2), legR = limb(pants, .5, 2);
+player.scale.setScalar(.75);
+scene.add(player);
+
+const P = { pos: new THREE.Vector3(0, .6, 0), vel: new THREE.Vector3(), onGround: true, yaw: 0, walk: 0 };
+const PH = 5.3 * .75; // player height
+const PR = .8;        // player radius
+
+// ---------- Squishies ----------
+const TYPES = {
+  small:  { r: .9,  hp: 1, coins: 1,  xp: 1,  colors: [0xff8fc7, 0x8fd3ff, 0xb9ff8f, 0xffd18f, 0xd7a8ff], speed: 1.3, w: 60 },
+  chonk:  { r: 1.8, hp: 4, coins: 6,  xp: 5,  colors: [0xff6f91, 0x6fb7ff, 0x9cff6f], speed: .5, w: 25 },
+  golden: { r: 1.1, hp: 2, coins: 30, xp: 12, colors: [0xffd700], speed: 2.4, w: 6 },
+  rainbow:{ r: 1.4, hp: 3, coins: 15, xp: 8,  colors: [0xffffff], speed: 1.6, w: 9 },
+};
+const squishies = [];
+const eyeGeo = new THREE.SphereGeometry(.13, 10, 10), eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+const shineGeo = new THREE.SphereGeometry(.05, 6, 6), shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const blushMat = new THREE.MeshBasicMaterial({ color: 0xff5c8a, transparent: true, opacity: .55 });
+const mouthMat = new THREE.MeshBasicMaterial({ color: 0x5a1a2a });
+
+function pickType() {
+  const luck = save.luck;
+  const w = { small: TYPES.small.w, chonk: TYPES.chonk.w, golden: TYPES.golden.w * luck, rainbow: TYPES.rainbow.w * luck };
+  let total = 0; for (const k in w) total += w[k];
+  let r = Math.random() * total;
+  for (const k in w) { if ((r -= w[k]) < 0) return k; }
+  return 'small';
+}
+function spawnSquishy(typeName = pickType()) {
+  const T = TYPES[typeName];
+  const color = T.colors[Math.floor(Math.random() * T.colors.length)];
+  const mat = typeName === 'golden'
+    ? new THREE.MeshPhongMaterial({ color, emissive: 0x664400, shininess: 120, specular: 0xffffff })
+    : new THREE.MeshPhongMaterial({ color, shininess: 40 });
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(T.r, 24, 18), mat);
+  body.scale.y = .85; body.castShadow = true; g.add(body);
+  // face (on +z side of the body)
+  const f = new THREE.Group(); f.position.set(0, T.r * .05, 0); g.add(f);
+  const ez = T.r * .92, ex = T.r * .33, ey = T.r * .18, s = T.r / .9;
+  for (const sx of [-1, 1]) {
+    const e = new THREE.Mesh(eyeGeo, eyeMat); e.scale.setScalar(s); e.position.set(sx * ex, ey, ez * .97); f.add(e);
+    const sh = new THREE.Mesh(shineGeo, shineMat); sh.scale.setScalar(s); sh.position.set(sx * ex + .04 * s, ey + .05 * s, ez * .97 + .1 * s); f.add(sh);
+    const b = new THREE.Mesh(new THREE.CircleGeometry(.16 * s, 12), blushMat); b.position.set(sx * ex * 1.55, ey - .2 * s, ez * .83); b.rotation.y = sx * .5; f.add(b);
+  }
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.12 * s, .035 * s, 6, 12, Math.PI), mouthMat);
+  mouth.rotation.z = Math.PI; mouth.position.set(0, ey - .17 * s, ez * .99); f.add(mouth);
+
+  let x, z;
+  do { x = rand(-WORLD + 5, WORLD - 5); z = rand(-WORLD + 5, WORLD - 5); } while (Math.hypot(x - P.pos.x, z - P.pos.z) < 10);
+  g.position.set(x, groundAt(x, z, 50) + T.r * .85, z);
+  g.rotation.y = rand(0, Math.PI * 2);
+  scene.add(g);
+  const sq = { g, body, type: typeName, T, hp: T.hp, maxHp: T.hp, squish: 0, squishV: 0, hop: rand(0, 6), dir: rand(0, Math.PI * 2), turnT: rand(1, 4), hue: Math.random(), baseY: g.position.y };
+  body.userData.sq = sq;
+  squishies.push(sq);
+  return sq;
+}
+const MAX_SQUISHIES = 45;
+for (let i = 0; i < MAX_SQUISHIES; i++) spawnSquishy();
+
+function groundAt(x, z, fromY) { // highest surface at or below fromY
+  let h = 0;
+  for (const s of solids) if (x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ && s.top <= fromY + .01) h = Math.max(h, s.top);
+  return h;
+}
+
+// ---------- Particles & floating text ----------
+const particles = [];
+const cubeGeo = new THREE.BoxGeometry(.3, .3, .3);
+function burst(pos, color, n, rainbow) {
+  for (let i = 0; i < n; i++) {
+    const c = rainbow ? new THREE.Color().setHSL(Math.random(), 1, .6) : new THREE.Color(color);
+    const m = new THREE.Mesh(cubeGeo, new THREE.MeshLambertMaterial({ color: c, transparent: true }));
+    m.position.copy(pos);
+    m.scale.setScalar(rand(.6, 1.6));
+    const v = new THREE.Vector3(rand(-1, 1), rand(.5, 1.6), rand(-1, 1)).normalize().multiplyScalar(rand(6, 14));
+    scene.add(m);
+    particles.push({ m, v, life: rand(.7, 1.3), spin: new THREE.Vector3(rand(-8, 8), rand(-8, 8), rand(-8, 8)) });
+  }
+}
+function floatText(text, worldPos, color = '#ffcc33') {
+  const v = worldPos.clone().project(camera);
+  if (v.z > 1) return;
+  const el = document.createElement('div'); el.className = 'float';
+  el.textContent = text; el.style.color = color;
+  let x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el);
+  let t = 0;
+  (function anim() {
+    t += 1 / 60; y -= 1.2;
+    el.style.top = y + 'px'; el.style.opacity = String(1 - t);
+    if (t < 1) requestAnimationFrame(anim); else el.remove();
+  })();
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const xpFor = lvl => 10 + (lvl - 1) * 15;
+function levelInfo() {
+  let lvl = 1, xp = save.xp;
+  while (xp >= xpFor(lvl)) { xp -= xpFor(lvl); lvl++; }
+  return { lvl, xp, need: xpFor(lvl) };
+}
+let lastLvl = levelInfo().lvl;
+function updateUI() {
+  $('coins').textContent = save.coins.toLocaleString();
+  $('popped').textContent = save.popped.toLocaleString();
+  const L = levelInfo();
+  $('level').textContent = L.lvl;
+  $('xp').textContent = `(${L.xp}/${L.need} xp)`;
+  if (L.lvl > lastLvl) { toast(`⭐ LEVEL UP! Level ${L.lvl}`); sfx.level(); }
+  lastLvl = L.lvl;
+  renderBoard();
+  if ($('shop').style.display === 'block') renderShop();
+}
+let toastT;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1600);
+}
+// Pretend leaderboard of NPC players
+const bots = ['SquishLord99', 'xX_Popper_Xx', 'BubbleBuddy', 'NoobMaster_7', 'MochiQueen', 'BlockyBob'].map(n => ({ n, s: Math.floor(rand(0, 300)) }));
+function renderBoard() {
+  const list = [...bots, { n: 'You', s: save.popped, me: true }].sort((a, b) => b.s - a.s);
+  $('board').innerHTML = list.map(p => `<div class="row ${p.me ? 'me' : ''}"><span>${p.n}</span><span>${p.s}</span></div>`).join('');
+}
+setInterval(() => { bots.forEach(b => { if (Math.random() < .5) b.s += Math.floor(rand(0, 4)); }); renderBoard(); }, 3000);
+
+const SHOP = [
+  { key: 'power', name: '💪 Squeeze Power', desc: 'More damage per squeeze', cost: l => 15 * l * l, max: 10 },
+  { key: 'reach', name: '🖐️ Long Arms', desc: 'Pop squishies from farther away', cost: l => 20 * l * l, max: 8 },
+  { key: 'speed', name: '👟 Speedy Shoes', desc: 'Run faster', cost: l => 12 * l * l, max: 8 },
+  { key: 'luck',  name: '🍀 Squishy Luck', desc: 'More golden & rainbow squishies', cost: l => 40 * l * l, max: 6 },
+];
+function renderShop() {
+  $('items').innerHTML = SHOP.map(it => {
+    const lvl = save[it.key], maxed = lvl >= it.max, cost = it.cost(lvl);
+    return `<div class="item"><div><b>${it.name}</b> <small>${it.desc} · Lv ${lvl}${maxed ? ' (MAX)' : ''}</small></div>
+      <button data-k="${it.key}" ${maxed || save.coins < cost ? 'disabled' : ''}>${maxed ? 'MAX' : '🪙 ' + cost}</button></div>`;
+  }).join('');
+}
+$('items').addEventListener('click', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  const it = SHOP.find(s => s.key === k), cost = it.cost(save[k]);
+  if (save.coins >= cost && save[k] < it.max) { save.coins -= cost; save[k]++; sfx.coin(); persist(); updateUI(); renderShop(); }
+});
+$('shopBtn').onclick = () => { $('shop').style.display = 'block'; renderShop(); };
+$('closeShop').onclick = () => $('shop').style.display = 'none';
+
+// ---------- Input ----------
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'KeyE') $('shopBtn').click();
+});
+addEventListener('keyup', e => keys[e.code] = false);
+let camYaw = 0, camPitch = .35, camDist = 16;
+let drag = null;
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => {
+  if (actx && actx.state === 'suspended') actx.resume();
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+});
+addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+  if (drag.moved) {
+    camYaw -= dx * .006;
+    camPitch = Math.min(1.25, Math.max(.05, camPitch + dy * .005));
+  }
+});
+addEventListener('pointerup', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  if (!drag.moved) tryPop(e.clientX, e.clientY);
+  drag = null;
+});
+cv.addEventListener('wheel', e => { camDist = Math.min(40, Math.max(6, camDist + e.deltaY * .02)); e.preventDefault(); }, { passive: false });
+
+// Touch joystick
+const joy = { x: 0, y: 0, id: null };
+const joyEl = $('joy'), knob = joyEl.querySelector('i');
+joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); e.stopPropagation(); });
+joyEl.addEventListener('pointermove', e => { if (joy.id === e.pointerId) moveJoy(e); });
+const endJoy = () => { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
+function moveJoy(e) {
+  const r = joyEl.getBoundingClientRect();
+  let x = (e.clientX - r.left - 60) / 45, y = (e.clientY - r.top - 60) / 45;
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 35}px,${y * 35}px)`;
+}
+$('jumpBtn').addEventListener('pointerdown', e => { keys.Space = true; e.stopPropagation(); });
+$('jumpBtn').addEventListener('pointerup', () => keys.Space = false);
+
+// ---------- Popping ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let combo = 0, comboT = 0;
+function tryPop(cx, cy) {
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(squishies.map(s => s.body), false);
+  if (!hits.length) return;
+  const sq = hits[0].object.userData.sq;
+  const reach = 9 + save.reach * 3;
+  const d = Math.hypot(sq.g.position.x - P.pos.x, sq.g.position.z - P.pos.z);
+  if (d > reach) { toast('Get closer! 🏃'); sfx.nope(); return; }
+  // squeeze!
+  sq.squishV -= 9; sq.hp -= save.power;
+  // face the squishy and wave the arm
+  P.yaw = Math.atan2(sq.g.position.x - P.pos.x, sq.g.position.z - P.pos.z);
+  P.punch = .25;
+  sfx.squish();
+  if (sq.hp <= 0) pop(sq);
+  else floatText(`${Math.max(0, sq.hp)}/${sq.maxHp}`, sq.g.position.clone().add(new THREE.Vector3(0, sq.T.r + 1, 0)), '#fff');
+}
+function pop(sq) {
+  const i = squishies.indexOf(sq); if (i < 0) return;
+  squishies.splice(i, 1);
+  combo = comboT > 0 ? combo + 1 : 1; comboT = 2.5;
+  const mult = 1 + Math.min(combo - 1, 20) * .1;
+  const coins = Math.round(sq.T.coins * mult);
+  save.coins += coins; save.popped++; save.xp += sq.T.xp;
+  burst(sq.g.position, sq.body.material.color, sq.type === 'chonk' ? 40 : 22, sq.type === 'rainbow');
+  sfx.pop(sq.type === 'chonk' ? .7 : sq.type === 'golden' ? 1.5 : 1);
+  setTimeout(sfx.coin, 90);
+  const col = sq.type === 'golden' ? '#ffd700' : sq.type === 'rainbow' ? '#ff7cf0' : '#ffcc33';
+  floatText(`+${coins} 🪙`, sq.g.position.clone().add(new THREE.Vector3(0, sq.T.r + 1, 0)), col);
+  if (sq.type === 'golden') toast('✨ GOLDEN SQUISHY! ✨');
+  if (combo > 1) { $('combo').textContent = `COMBO x${combo}!`; $('combo').style.opacity = 1; }
+  scene.remove(sq.g);
+  sq.body.geometry.dispose(); sq.body.material.dispose();
+  persist(); updateUI();
+  setTimeout(() => spawnSquishy(), rand(800, 2500));
+}
+
+// ---------- Main loop ----------
+const tmp = new THREE.Vector3();
+let last = performance.now(), running = false;
+function collide(nx, nz, y) {
+  for (const s of solids) {
+    if (y + .3 >= s.top || y + PH <= s.bottom) continue; // standing above / below it
+    if (nx > s.minX - PR && nx < s.maxX + PR && nz > s.minZ - PR && nz < s.maxZ + PR) return s;
+  }
+  return null;
+}
+function step(dt) {
+  // movement relative to camera
+  let fx = 0, fz = 0;
+  if (keys.KeyW || keys.ArrowUp) fz += 1;
+  if (keys.KeyS || keys.ArrowDown) fz -= 1;
+  if (keys.KeyA || keys.ArrowLeft) fx -= 1;
+  if (keys.KeyD || keys.ArrowRight) fx += 1;
+  fx += joy.x; fz -= joy.y;
+  const len = Math.hypot(fx, fz);
+  const speed = 12 + save.speed * 2;
+  let mx = 0, mz = 0;
+  if (len > .1) {
+    const s = Math.min(1, len) / len;
+    const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+    // camera looks toward -forward; forward = (-sin, -cos)
+    mx = (-sin * fz + cos * fx) * s * speed;
+    mz = (-cos * fz - sin * fx) * s * speed;
+    const targetYaw = Math.atan2(mx, mz);
+    let dy = targetYaw - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    P.yaw += dy * Math.min(1, dt * 12);
+    P.walk += dt * speed * .7;
+  } else P.walk *= .85;
+  // horizontal with step-up for small ledges
+  const nx = P.pos.x + mx * dt, nz = P.pos.z + mz * dt;
+  const tryMove = (x, z) => {
+    const hit = collide(x, z, P.pos.y);
+    if (!hit) return true;
+    if (P.onGround && hit.top - P.pos.y <= 1.05) { P.pos.y = hit.top; return true; } // step up
+    return false;
+  };
+  if (tryMove(nx, P.pos.z)) P.pos.x = nx;
+  if (tryMove(P.pos.x, nz)) P.pos.z = nz;
+  // vertical
+  if (keys.Space && P.onGround) { P.vel.y = 17; P.onGround = false; sfx.jump(); }
+  P.vel.y -= 50 * dt;
+  P.pos.y += P.vel.y * dt;
+  const floor = groundAt(P.pos.x, P.pos.z, P.pos.y + .5 - Math.min(0, P.vel.y * dt));
+  if (P.pos.y <= floor) { P.pos.y = floor; P.vel.y = 0; P.onGround = true; }
+  else if (P.pos.y > floor + .05) P.onGround = false;
+
+  // avatar pose
+  player.position.copy(P.pos);
+  player.rotation.y = P.yaw;
+  const sw = Math.sin(P.walk) * .8 * Math.min(1, len);
+  if (!P.onGround) { armL.rotation.x = armR.rotation.x = -2.6; legL.rotation.x = .4; legR.rotation.x = -.4; }
+  else { armL.rotation.x = sw; armR.rotation.x = -sw; legL.rotation.x = -sw; legR.rotation.x = sw; }
+  if (P.punch > 0) { P.punch -= dt; armR.rotation.x = -1.6; }
+
+  // camera
+  const tgt = tmp.set(P.pos.x, P.pos.y + 3.2, P.pos.z);
+  camera.position.set(
+    tgt.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+    tgt.y + Math.sin(camPitch) * camDist,
+    tgt.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+  );
+  camera.lookAt(tgt);
+  sun.position.set(P.pos.x + 40, 80, P.pos.z + 30); sun.target.position.copy(P.pos);
+
+  // squishies: wander, hop, wobble, flee a bit (golden ones run!)
+  const t = performance.now() / 1000;
+  for (const sq of squishies) {
+    sq.turnT -= dt;
+    const dx = sq.g.position.x - P.pos.x, dz = sq.g.position.z - P.pos.z, dist = Math.hypot(dx, dz);
+    if (sq.type === 'golden' && dist < 12) sq.dir = Math.atan2(dx, dz) + rand(-.4, .4);
+    else if (sq.turnT <= 0) { sq.dir += rand(-1.5, 1.5); sq.turnT = rand(1.5, 4); }
+    const sp = sq.T.speed * (sq.type === 'golden' && dist < 12 ? 3.2 : 1);
+    let x = sq.g.position.x + Math.sin(sq.dir) * sp * dt, z = sq.g.position.z + Math.cos(sq.dir) * sp * dt;
+    const lim = WORLD - 3;
+    if (Math.abs(x) > lim || Math.abs(z) > lim) { sq.dir += Math.PI; x = Math.max(-lim, Math.min(lim, x)); z = Math.max(-lim, Math.min(lim, z)); }
+    sq.g.position.x = x; sq.g.position.z = z;
+    let dr = sq.dir - sq.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+    sq.g.rotation.y += dr * Math.min(1, dt * 4);
+    // hop
+    sq.hop += dt * (3 + sp);
+    const hop = Math.abs(Math.sin(sq.hop)) * sq.T.r * .45;
+    const base = groundAt(x, z, 50) + sq.T.r * .85;
+    sq.baseY += (base - sq.baseY) * Math.min(1, dt * 8);
+    sq.g.position.y = sq.baseY + hop;
+    // squish spring
+    sq.squishV += (-sq.squish * 120 - sq.squishV * 10) * dt;
+    sq.squish += sq.squishV * dt;
+    const landing = 1 - Math.abs(Math.sin(sq.hop)); // flatten a touch when landing
+    const sy = Math.max(.35, 1 + sq.squish * .08 - landing * .08);
+    sq.g.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
+    if (sq.type === 'rainbow') { sq.hue = (sq.hue + dt * .3) % 1; sq.body.material.color.setHSL(sq.hue, .85, .65); }
+    if (sq.type === 'golden') sq.body.material.emissive.setHSL(.12, 1, .2 + Math.sin(t * 6) * .1);
+  }
+
+  // particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt; p.v.y -= 30 * dt;
+    p.m.position.addScaledVector(p.v, dt);
+    if (p.m.position.y < .15) { p.m.position.y = .15; p.v.y *= -.4; p.v.x *= .7; p.v.z *= .7; }
+    p.m.rotation.x += p.spin.x * dt; p.m.rotation.y += p.spin.y * dt;
+    p.m.material.opacity = Math.min(1, p.life * 2);
+    if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); }
+  }
+  for (const c of scene.userData.clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 140) c.position.x = -140; }
+
+  if (comboT > 0) { comboT -= dt; if (comboT <= 0) { combo = 0; $('combo').style.opacity = 0; } }
+}
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (running) step(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+$('play').onclick = () => {
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  $('title').style.display = 'none'; running = true;
+  toast('Pop the squishies! 🫧');
+};
+step(0); updateUI();
+requestAnimationFrame(loop);
+window.__game = { squishies, P, save, tryPop, camera };
+})();
+</script>
+</body>
+</html>
