@@ -2,586 +2,1122 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pop a Squishy</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--panel:rgba(20,22,30,.72);--text:#fff;--accent:#00b06f;--gold:#ffcc33;--bad:#ff4d6d}
+  /* Single-look arcade HUD over a full-screen 3D world */
+  :root{
+    --panel:rgba(18,20,34,.78);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);
+    --text:#fff;--muted:#c9cce0;--green:#14c37a;--green-d:#0a8a55;--gold:#ffcc33;--gem:#5be3ff;--pink:#ff5fa2;--red:#ff4d6d;--purple:#9b6bff;
+    --font:'Fredoka',ui-rounded,'Segoe UI',system-ui,sans-serif;
+    --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);
+    color-scheme:dark;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#87c8ff;font-family:Fredoka,system-ui,sans-serif;color:var(--text);user-select:none}
-  canvas{display:block;touch-action:none}
-  .panel{position:absolute;background:var(--panel);border-radius:10px;padding:8px 12px;backdrop-filter:blur(4px)}
-  #stats{top:12px;left:12px;font-size:17px;line-height:1.5}
-  #stats b{color:var(--gold)}
-  #players{top:12px;right:12px;min-width:190px;font-size:14px}
-  #players h4{margin:0 0 4px;font-size:13px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
-  #players .row{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
-  #players .me{color:var(--gold)}
-  #shopBtn{bottom:16px;left:12px;cursor:pointer;font-size:18px;font-weight:700;background:var(--accent);border:0;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 4px 0 #007a4c}
-  #shopBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #007a4c}
-  #shop{left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));display:none;padding:16px}
-  #shop h2{margin:0 0 10px;text-align:center}
-  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.08);border-radius:8px;padding:10px;margin:8px 0}
-  .item small{display:block;opacity:.75}
-  .item button{font:inherit;font-weight:700;background:var(--gold);color:#3a2a00;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;min-width:84px}
-  .item button:disabled{background:#666;color:#bbb;cursor:not-allowed}
-  #closeShop{display:block;margin:10px auto 0;font:inherit;background:var(--bad);color:#fff;border:0;border-radius:8px;padding:8px 20px;cursor:pointer}
-  #toast{left:50%;top:22%;transform:translateX(-50%);font-size:22px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
-  #combo{left:50%;top:84px;transform:translateX(-50%);font-size:26px;font-weight:700;color:var(--gold);text-shadow:0 2px 0 #000;opacity:0;transition:opacity .2s;background:none;pointer-events:none}
-  #help{bottom:16px;right:12px;font-size:13px;opacity:.9;max-width:260px}
-  #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#5fb8ff,#a6e1ff);z-index:10;text-align:center;padding:16px}
-  #title h1{font-size:clamp(44px,10vw,96px);margin:0;color:#fff;text-shadow:0 6px 0 #ff5fa2,0 10px 20px rgba(0,0,0,.25);transform:rotate(-3deg)}
-  #title p{font-size:18px;color:#134;max-width:440px}
-  #play{font:inherit;font-size:28px;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:14px 48px;cursor:pointer;box-shadow:0 6px 0 #007a4c}
-  #play:active{transform:translateY(4px);box-shadow:0 2px 0 #007a4c}
-  .float{position:absolute;font-weight:700;font-size:24px;pointer-events:none;text-shadow:0 2px 0 #000;transform:translate(-50%,-50%)}
-  #joy{position:absolute;left:24px;bottom:90px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);display:none;touch-action:none}
-  #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
-  #jumpBtn{position:absolute;right:24px;bottom:100px;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-weight:700;display:none}
-  @media (pointer:coarse){#joy,#jumpBtn{display:block}#help{display:none}}
-  @media (max-width:560px){#players{display:none}}
+  html,body{margin:0;height:100%;overflow:hidden;background:#87c8ff;font-family:var(--font);color:var(--text);user-select:none;-webkit-user-select:none}
+  canvas{display:block;touch-action:none;position:fixed;inset:0}
+  button{font-family:var(--font);color:inherit}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .hud{position:fixed;z-index:2}
+
+  #money{top:calc(10px + var(--t));left:calc(10px + var(--l));display:flex;flex-direction:column;gap:6px}
+  .pill{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;font-size:20px;font-weight:700;min-width:150px;font-variant-numeric:tabular-nums}
+  .pill .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+  .pill.c .ic{background:linear-gradient(#ffe27a,#f5a800);box-shadow:inset 0 -3px 0 #c27c00}
+  .pill.g .ic{background:linear-gradient(#a8f4ff,#1fb6e0);box-shadow:inset 0 -3px 0 #0f7ea0}
+  .pill small{font-size:12px;color:var(--muted);font-weight:500;margin-left:auto;padding-left:8px}
+  #multi{font-size:13px;color:var(--muted);padding-left:6px}
+
+  #side{top:50%;left:calc(10px + var(--l));transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+  .sbtn{width:64px;height:64px;border-radius:16px;border:0;cursor:pointer;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .08s}
+  .sbtn span{font-size:11px;font-weight:700;letter-spacing:.3px}
+  .sbtn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .sbtn.shop{background:#14c37a}.sbtn.pets{background:#ff8a3d}.sbtn.tp{background:#3d8bff}.sbtn.rb{background:#b45cff}.sbtn.snd{background:#545a78}
+
+  #board{top:calc(10px + var(--t));right:calc(10px + var(--r));width:210px;padding:8px 12px;font-size:14px}
+  #board h4{margin:0 0 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;display:flex;justify-content:space-between}
+  #board .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}
+  #board .me{color:var(--gold);font-weight:700}
+
+  #quest{top:calc(200px + var(--t));right:calc(10px + var(--r));width:210px;padding:10px 12px}
+  #quest h4{margin:0 0 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+  #quest .q{font-size:15px;font-weight:600;margin-bottom:6px}
+  .bar{height:12px;background:rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#14c37a,#7dffb6);border-radius:8px;transition:width .2s}
+  #quest .rw{font-size:12px;color:var(--gem);margin-top:4px}
+
+  #zoneBanner{top:calc(18% + var(--t));left:50%;transform:translate(-50%,0) scale(.8);font-size:clamp(30px,6vw,56px);font-weight:700;text-shadow:0 4px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+  #zoneBanner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  #zoneBanner small{display:block;text-align:center;font-size:16px;color:var(--gold)}
+
+  #boss{top:calc(10px + var(--t));left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 420px));min-width:220px;padding:8px 12px;display:none;text-align:center}
+  #boss b{font-size:15px}
+  #boss .bar{height:16px;margin-top:4px}
+  #boss .bar i{background:linear-gradient(90deg,#ff4d6d,#ffb14d)}
+
+  #combo{top:calc(70px + var(--t));left:50%;transform:translateX(-50%);font-size:30px;font-weight:700;color:var(--gold);text-shadow:0 3px 0 #7a4b00;opacity:0;transition:opacity .2s;pointer-events:none}
+  #toast{top:calc(28% + var(--t));left:50%;transform:translateX(-50%);padding:10px 18px;font-size:20px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);text-overflow:ellipsis;overflow:hidden}
+  #prompt{bottom:calc(26px + var(--b));left:50%;transform:translateX(-50%);display:none;padding:12px 22px;font-size:18px;font-weight:700;cursor:pointer;background:var(--green);border:0;border-radius:14px;box-shadow:0 5px 0 var(--green-d);white-space:nowrap}
+  #prompt kbd{background:rgba(0,0,0,.25);border-radius:6px;padding:1px 7px;margin-right:6px;font-family:var(--font)}
+  #prompt.no{background:#6b6f86;box-shadow:0 5px 0 #44475a}
+  #help{bottom:calc(10px + var(--b));right:calc(10px + var(--r));font-size:12px;padding:8px 10px;color:var(--muted);line-height:1.5}
+
+  .float{position:fixed;z-index:3;font-weight:700;font-size:22px;pointer-events:none;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.4);transform:translate(-50%,-50%);white-space:nowrap}
+
+  #modalWrap{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.45);padding:16px}
+  #modal{width:min(560px,100%);max-height:calc(100% - 24px);overflow:auto;padding:16px 18px}
+  #modal h2{margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;font-size:26px}
+  #modal .sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+  .x{background:var(--red);border:0;border-radius:10px;width:38px;height:38px;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #a8203a;color:#fff}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .item .info{min-width:0}
+  .item small{display:block;color:var(--muted);font-size:13px}
+  .buy{font-weight:700;font-size:15px;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;min-width:96px;background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #b88a00;white-space:nowrap}
+  .buy.gem{background:var(--gem);color:#00313d;box-shadow:0 4px 0 #0f7ea0}
+  .buy.green{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+  .buy.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #a8203a}
+  .buy:disabled{background:#555a6e;color:#aab;box-shadow:0 4px 0 #333645;cursor:not-allowed}
+  .pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:8px}
+  .pet{background:var(--panel2);border-radius:12px;padding:8px;text-align:center;border:2px solid transparent;cursor:pointer;position:relative}
+  .pet.eq{border-color:var(--green);background:rgba(20,195,122,.15)}
+  .pet .em{font-size:34px;line-height:1.2}
+  .pet .nm{font-size:13px;font-weight:600}
+  .pet .rr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+  .pet .dm{font-size:11px;color:var(--muted)}
+  .pet .del{position:absolute;top:2px;right:4px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px}
+  .r-common{color:#cfd3e0}.r-rare{color:#4fa8ff}.r-epic{color:#c27bff}.r-legendary{color:#ffcc33}.r-mythic{color:#ff5fd0}
+  h3{margin:14px 0 2px;font-size:17px}
+
+  #hatch{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,255,255,.25),rgba(5,8,20,.75));text-align:center;padding:16px}
+  #hatch .egg{font-size:120px;line-height:1}
+  #hatch .egg.shake{animation:shake .5s infinite}
+  #hatch .egg.pop{animation:popin .45s ease-out}
+  #hatch .nm{font-size:34px;font-weight:700;margin-top:10px;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+  #hatch .rr{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:2px}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  @keyframes popin{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  #title{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.55),transparent 60%),linear-gradient(#59b6ff,#b9e8ff)}
+  #title h1{font-size:clamp(46px,11vw,110px);margin:0;line-height:.95;color:#fff;letter-spacing:1px;text-shadow:0 7px 0 var(--pink),0 14px 26px rgba(0,0,0,.25);transform:rotate(-4deg);animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:rotate(-2deg) translateY(-8px)}}
+  #title p{font-size:18px;color:#103352;max-width:480px;margin:0}
+  #title .feat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+  #title .feat span{background:rgba(255,255,255,.7);color:#103352;border-radius:20px;padding:5px 12px;font-weight:600;font-size:14px}
+  #play{font-size:32px;font-weight:700;background:var(--green);border:0;border-radius:18px;padding:14px 60px;cursor:pointer;box-shadow:0 7px 0 var(--green-d);color:#fff}
+  #play:active{transform:translateY(5px);box-shadow:0 2px 0 var(--green-d)}
+  #title .squish{font-size:60px;display:flex;gap:18px}
+  #title .squish span{display:inline-block;animation:sq 1.2s ease-in-out infinite}
+  #title .squish span:nth-child(2){animation-delay:.2s}#title .squish span:nth-child(3){animation-delay:.4s}
+  @keyframes sq{0%,100%{transform:scale(1,1)}40%{transform:scale(1.25,.75)}60%{transform:scale(.9,1.1) translateY(-10px)}}
+
+  #joy{position:fixed;z-index:2;left:calc(90px + var(--l));bottom:calc(30px + var(--b));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.3);display:none;touch-action:none}
+  #joy i{position:absolute;left:38px;top:38px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.6)}
+  #jumpBtn{position:fixed;z-index:2;right:calc(24px + var(--r));bottom:calc(40px + var(--b));width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.2);font-size:16px;font-weight:700;display:none;touch-action:none}
+  @media (pointer:coarse){#joy,#jumpBtn{display:block}#help{display:none}#prompt{bottom:calc(180px + var(--b))}}
+  @media (max-width:760px){#board{display:none}#quest{top:calc(10px + var(--t));width:170px}#boss{width:calc(100vw - 230px)}}
+  @media (max-width:520px){.sbtn{width:52px;height:52px;font-size:21px}.pill{font-size:16px;min-width:120px}#quest{width:150px;font-size:13px}#quest .q{font-size:13px}#boss{top:calc(130px + var(--t));width:calc(100vw - 32px)}}
+  @media (prefers-reduced-motion:reduce){#title h1,#title .squish span,#hatch .egg.shake{animation:none}}
 </style>
 </head>
 <body>
 <div id="title">
-  <h1>POP A SQUISHY</h1>
-  <p>Run around the squishy park and pop every squishy you can find! Big ones take a few squeezes. Golden ones are worth a fortune.</p>
+  <div class="squish"><span>🫧</span><span>🍡</span><span>🫧</span></div>
+  <h1>POP A<br>SQUISHY</h1>
+  <p>Squeeze and pop squishies across four worlds. Hatch pets to help you, beat the King Squishy, and rebirth to earn even more.</p>
+  <div class="feat"><span>🌍 4 worlds</span><span>🐾 13 pets</span><span>👑 Boss fights</span><span>📜 Quests</span><span>♻️ Rebirths</span></div>
   <button id="play">PLAY</button>
 </div>
 
-<div id="stats" class="panel">
-  🪙 Coins: <b id="coins">0</b><br>
-  💥 Popped: <span id="popped">0</span><br>
-  ⭐ Level: <span id="level">1</span> <small id="xp"></small>
+<div id="money" class="hud">
+  <div class="pill panel c"><div class="ic">🪙</div><span id="coins">0</span></div>
+  <div class="pill panel g"><div class="ic">💎</div><span id="gems">0</span></div>
+  <div id="multi"></div>
 </div>
-<div id="players" class="panel">
-  <h4>Leaderboard</h4>
-  <div id="board"></div>
+<div id="side" class="hud">
+  <button class="sbtn shop" id="bShop" aria-label="Shop">🛒<span>SHOP</span></button>
+  <button class="sbtn pets" id="bPets" aria-label="Pets">🐾<span>PETS</span></button>
+  <button class="sbtn tp" id="bTp" aria-label="Teleport">🌀<span>TELEPORT</span></button>
+  <button class="sbtn rb" id="bRb" aria-label="Rebirth">♻️<span>REBIRTH</span></button>
+  <button class="sbtn snd" id="bSnd" aria-label="Sound">🔊<span>SOUND</span></button>
 </div>
-<div id="combo" class="panel"></div>
-<div id="toast" class="panel"></div>
-<button id="shopBtn" class="panel">🛒 Shop</button>
-<div id="help" class="panel">WASD / arrows: move · Space: jump<br>Drag: turn camera · Wheel: zoom<br>Click a squishy to squeeze &amp; pop it!</div>
-<div id="shop" class="panel">
-  <h2>🛒 Squishy Shop</h2>
-  <div id="items"></div>
-  <button id="closeShop">Close</button>
-</div>
+<div id="board" class="hud panel"><h4><span>Player</span><span>Popped</span></h4><div id="boardRows"></div></div>
+<div id="quest" class="hud panel"><h4>📜 Quest</h4><div class="q" id="qText"></div><div class="bar"><i id="qBar"></i></div><div class="rw" id="qRw"></div></div>
+<div id="boss" class="hud panel"><b id="bossName">👑 King Squishy</b><div class="bar"><i id="bossBar"></i></div></div>
+<div id="combo" class="hud"></div>
+<div id="zoneBanner" class="hud"></div>
+<div id="toast" class="hud panel"></div>
+<button id="prompt" class="hud"></button>
+<div id="help" class="hud panel">WASD move · Space jump · Drag to look · Wheel zoom<br>Click or hold on a squishy to squeeze · E to interact</div>
 <div id="joy"><i></i></div>
 <button id="jumpBtn">JUMP</button>
+<div id="modalWrap"><div id="modal" class="panel"></div></div>
+<div id="hatch"><div class="egg" id="hEgg">🥚</div><div class="nm" id="hName"></div><div class="rr" id="hRar"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (() => {
-// ---------- Save data ----------
-const SAVE_KEY = 'pop-a-squishy-save';
-let save = { coins: 0, popped: 0, xp: 0, power: 1, reach: 1, speed: 1, luck: 1 };
-try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+'use strict';
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : Math.floor(n).toLocaleString();
 
-// ---------- Audio ----------
-let actx = null;
-function tone(freq, dur, type = 'sine', vol = .2, slide = 0) {
-  if (!actx) return;
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = type; o.frequency.value = freq;
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), actx.currentTime + dur);
-  g.gain.setValueAtTime(vol, actx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
-  o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
-}
-const sfx = {
-  squish: () => tone(220 + Math.random() * 60, .15, 'triangle', .25, .5),
-  pop: (p = 1) => { tone(700 * p, .12, 'square', .12, 2.5); tone(300 * p, .2, 'sine', .25, .3); },
-  coin: () => { tone(988, .08, 'square', .08); setTimeout(() => tone(1319, .15, 'square', .08), 70); },
-  jump: () => tone(300, .15, 'sine', .15, 2),
-  nope: () => tone(160, .2, 'sawtooth', .1, .7),
-  level: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .18, 'square', .09), i * 90)),
+// ================= DATA =================
+const ZONES = [
+  { name: 'Squishy Park',   icon: '🌳', ground: '#5cc95c', stud: '#6bd66b', sky: 0x87c8ff, light: .85, mult: 1,  hpMul: 1,  cost: 0,     style: 'park',   colors: [0xff8fc7, 0x8fd3ff, 0xb9ff8f, 0xffd18f, 0xd7a8ff] },
+  { name: 'Jelly Beach',    icon: '🏖️', ground: '#f3d98b', stud: '#f8e4a6', sky: 0x6fd8ff, light: .9,  mult: 4,  hpMul: 3,  cost: 750,   style: 'jelly',  colors: [0xff5fa2, 0x40c4ff, 0x69f0ae, 0xffab40, 0xea80fc] },
+  { name: 'Mochi Mountain', icon: '🏔️', ground: '#e9eff9', stud: '#f7faff', sky: 0xb4d2f0, light: .8,  mult: 15, hpMul: 8,  cost: 7500,  style: 'mochi',  colors: [0xfff1f5, 0xffd6e5, 0xd9f2e6, 0xe8ddff, 0xfff3c4] },
+  { name: 'Galaxy Garden',  icon: '🌌', ground: '#2b2350', stud: '#3a2f6e', sky: 0x140f33, light: .45, mult: 60, hpMul: 20, cost: 75000, style: 'galaxy', colors: [0x7c4dff, 0x00e5ff, 0xff4081, 0x76ff03, 0xffea00] },
+];
+const ZW = 100, ZD = 50; // zone width along x, half depth along z
+const zoneCenter = i => i * ZW;
+const zoneOf = x => clamp(Math.floor((x + ZW / 2) / ZW), 0, ZONES.length - 1);
+
+const TYPES = {
+  small:   { r: .9,  hp: 1, coins: 1,  speed: 1.3, w: 62 },
+  chonk:   { r: 1.8, hp: 5, coins: 7,  speed: .55, w: 24 },
+  rainbow: { r: 1.3, hp: 3, coins: 15, speed: 1.6, w: 8 },
+  golden:  { r: 1.1, hp: 2, coins: 30, speed: 2.4, w: 5, gems: 1 },
+  boss:    { r: 4.2, hp: 70, coins: 400, speed: .7, w: 0, gems: 15 },
 };
 
-// ---------- Renderer / scene ----------
+const RARITY = {
+  common:    { dmg: 1,  color: '#cfd3e0' },
+  rare:      { dmg: 3,  color: '#4fa8ff' },
+  epic:      { dmg: 8,  color: '#c27bff' },
+  legendary: { dmg: 22, color: '#ffcc33' },
+  mythic:    { dmg: 60, color: '#ff5fd0' },
+};
+const PETS = {
+  puppy:   { name: 'Puppy',      em: '🐶', rar: 'common',    body: 0xc98d4e, ears: 'dog' },
+  kitty:   { name: 'Kitty',      em: '🐱', rar: 'common',    body: 0xf2a65a, ears: 'cat' },
+  bunny:   { name: 'Bunny',      em: '🐰', rar: 'common',    body: 0xf4f4f4, ears: 'bunny' },
+  fox:     { name: 'Fox',        em: '🦊', rar: 'rare',      body: 0xff7a2e, ears: 'cat' },
+  dragon:  { name: 'Dragon',     em: '🐉', rar: 'epic',      body: 0x43c35a, ears: 'horns', wings: true },
+  crab:    { name: 'Crab',       em: '🦀', rar: 'common',    body: 0xff5a4e, ears: 'eyestalk' },
+  dolphin: { name: 'Dolphin',    em: '🐬', rar: 'rare',      body: 0x5ab4ff, ears: 'fin' },
+  octo:    { name: 'Octopus',    em: '🐙', rar: 'epic',      body: 0xb06bff, ears: 'none' },
+  unicorn: { name: 'Unicorn',    em: '🦄', rar: 'legendary', body: 0xfff0fa, ears: 'horn', wings: true },
+  alien:   { name: 'Alien',      em: '👽', rar: 'rare',      body: 0x8cff7a, ears: 'antenna' },
+  panda:   { name: 'Panda',      em: '🐼', rar: 'epic',      body: 0xffffff, ears: 'round' },
+  phoenix: { name: 'Phoenix',    em: '🔥', rar: 'legendary', body: 0xff6a00, ears: 'crest', wings: true, glow: 0xff4400 },
+  cosmo:   { name: 'Cosmo Cat',  em: '🌌', rar: 'mythic',    body: 0x6a5cff, ears: 'cat', wings: true, glow: 0x5533ff },
+};
+const EGGS = [
+  { id: 'basic',  name: 'Basic Egg',  em: '🥚', cost: 250,  cur: 'coins', zone: 0, color: 0xfff6e0, spots: 0xffb3c7, table: { puppy: 35, kitty: 35, bunny: 22, fox: 7, dragon: 1 } },
+  { id: 'beach',  name: 'Beach Egg',  em: '🐚', cost: 4000, cur: 'coins', zone: 1, color: 0x9fe6ff, spots: 0xffffff, table: { crab: 45, dolphin: 35, octo: 17, unicorn: 3 } },
+  { id: 'cosmic', name: 'Cosmic Egg', em: '🌠', cost: 40,   cur: 'gems',  zone: 0, color: 0x3b2b7a, spots: 0x9df3ff, table: { alien: 45, panda: 33, phoenix: 18, cosmo: 4 } },
+];
+const UPGRADES = [
+  { key: 'power', name: '💪 Squeeze Power', desc: lv => `${lv} damage per squeeze`, base: 25, grow: 1.65, max: 40 },
+  { key: 'speed', name: '👟 Speedy Shoes',  desc: lv => `Run speed ${12 + lv * 2}`, base: 20, grow: 1.9, max: 10 },
+  { key: 'reach', name: '🖐️ Long Arms',     desc: lv => `Reach ${10 + lv * 3} studs`, base: 35, grow: 2.0, max: 8 },
+  { key: 'luck',  name: '🍀 Squishy Luck',  desc: lv => `${lv}x golden & rainbow chance`, base: 80, grow: 2.2, max: 8 },
+  { key: 'slots', name: '🐾 Pet Slots',     desc: lv => `Equip ${lv + 2} pets`, base: 500, grow: 6, max: 4 },
+];
+const upCost = (u, lv) => Math.floor(u.base * Math.pow(u.grow, lv - 1));
+const rebirthCost = r => 25000 * Math.pow(5, r);
+
+// ================= SAVE =================
+const SAVE_KEY = 'pop-a-squishy-v2';
+const fresh = () => ({ coins: 0, gems: 0, popped: 0, power: 1, speed: 1, reach: 1, luck: 1, slots: 1, zones: 1, rebirths: 0, pets: [], equipped: [], quest: null, sound: true, bosses: 0 });
+let save = fresh();
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+let dirty = false;
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} dirty = false; };
+setInterval(() => dirty && persist(), 4000);
+const coinMult = () => 1 + save.rebirths * 0.5;
+const maxEquip = () => save.slots + 2;
+
+// ================= AUDIO =================
+let actx = null, master = null;
+function initAudio() {
+  if (actx) return;
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = save.sound ? 1 : 0; master.connect(actx.destination); } catch (e) {}
+}
+function tone(freq, dur, type = 'sine', vol = .2, slide = 0, delay = 0) {
+  if (!actx) return;
+  const t0 = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+  o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .02);
+}
+const sfx = {
+  squish: () => tone(200 + Math.random() * 80, .14, 'triangle', .22, .45),
+  pop: (p = 1) => { tone(650 * p, .1, 'square', .1, 2.6); tone(260 * p, .22, 'sine', .28, .3); },
+  coin: () => { tone(988, .07, 'square', .06); tone(1319, .14, 'square', .06, 1, .06); },
+  jump: () => tone(320, .15, 'sine', .14, 2),
+  nope: () => tone(150, .2, 'sawtooth', .08, .7),
+  buy: () => [523, 659, 784].forEach((f, i) => tone(f, .12, 'square', .07, 1, i * .07)),
+  fanfare: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, 'square', .08, 1, i * .09)),
+  boss: () => [196, 185, 175, 165].forEach((f, i) => tone(f, .35, 'sawtooth', .1, 1, i * .18)),
+};
+// gentle background melody
+const MEL = [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 12, 9, 7, 4, 2];
+let melI = 0;
+setInterval(() => {
+  if (!actx || !running || !save.sound) return;
+  const z = Math.max(0, curZone);
+  const root = [262, 294, 247, 220][z];
+  const n = MEL[melI++ % MEL.length];
+  tone(root * Math.pow(2, n / 12), .32, z === 3 ? 'sine' : 'triangle', .035);
+  if (melI % 4 === 1) tone(root / 2, .6, 'sine', .04);
+}, 300);
+
+// ================= RENDERER =================
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
-
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87c8ff);
-scene.fog = new THREE.Fog(0x87c8ff, 90, 190);
-const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 400);
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x557744, .75));
+scene.background = new THREE.Color(ZONES[0].sky);
+scene.fog = new THREE.Fog(ZONES[0].sky, 80, 170);
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 500);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x557744, .8);
 const sun = new THREE.DirectionalLight(0xffffff, .85);
-sun.position.set(40, 80, 30);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, far: 200 });
-scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 220 });
+scene.add(hemi, sun, sun.target);
 
-// Studded baseplate texture
-function studTexture(base, stud) {
+// seeded RNG so worlds look the same every visit
+let seed = 1337;
+const srand = (a = 0, b = 1) => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return a + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (b - a); };
+
+function studTexture(base, stud, rx = 1, ry = 1) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
   g.fillStyle = base; g.fillRect(0, 0, 64, 64);
-  g.strokeStyle = 'rgba(0,0,0,.12)'; g.strokeRect(0, 0, 64, 64);
-  g.fillStyle = stud; g.beginPath(); g.arc(32, 32, 15, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(28, 28, 9, 0, Math.PI * 2); g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  g.strokeStyle = 'rgba(0,0,0,.10)'; g.lineWidth = 2; g.strokeRect(0, 0, 64, 64);
+  g.fillStyle = stud; g.beginPath(); g.arc(32, 32, 15, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(28, 28, 8, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   return t;
 }
-const WORLD = 80;
-const groundTex = studTexture('#4caf50', '#55bb5a');
-groundTex.repeat.set(WORLD, WORLD);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2, WORLD * 2), new THREE.MeshLambertMaterial({ map: groundTex }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-scene.add(ground);
-
-// Blocky scenery: solid boxes the player collides with and can stand on
 const solids = [];
-function block(x, z, w, h, d, color, y = 0) {
-  const tex = studTexture(color, color); tex.repeat.set(Math.max(1, w / 2), Math.max(1, d / 2));
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: 0xffffff, map: tex }));
-  m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true;
+function block(x, z, w, h, d, color, y = 0, opts = {}) {
+  const mat = opts.mat || new THREE.MeshLambertMaterial({ map: studTexture(color, color, Math.max(1, w / 2), Math.max(1, d / 2)) });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y + h / 2, z); m.castShadow = opts.shadow !== false; m.receiveShadow = true;
   scene.add(m);
-  solids.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, top: y + h, bottom: y });
-  return m;
+  const s = { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, top: y + h, bottom: y, enabled: true, mesh: m };
+  if (!opts.ghost) solids.push(s);
+  return s;
 }
-// Spawn pad
-block(0, 0, 8, .6, 8, '#9e9e9e');
-// Border walls
-const wallColors = ['#ff6fa8', '#ffb347', '#7ed6ff', '#b388ff'];
-for (let i = 0; i < 4; i++) {
-  const s = i < 2 ? 1 : -1, horiz = i % 2 === 0;
-  if (horiz) block(0, s * WORLD, WORLD * 2 + 2, 4, 2, wallColors[i]);
-  else block(s * WORLD, 0, 2, 4, WORLD * 2, wallColors[i]);
+function deco(geo, color, x, y, z, opts = {}) {
+  const m = new THREE.Mesh(geo, opts.mat || new THREE.MeshLambertMaterial({ color, emissive: opts.emissive || 0 }));
+  m.position.set(x, y, z); m.castShadow = true; scene.add(m); return m;
 }
-// Random towers and stairs
-const rand = (a, b) => a + Math.random() * (b - a);
-const palette = ['#ff6fa8', '#ffb347', '#7ed6ff', '#b388ff', '#ffe066', '#ff8a65', '#81c784'];
-for (let i = 0; i < 22; i++) {
-  let x, z;
-  do { x = rand(-WORLD + 8, WORLD - 8); z = rand(-WORLD + 8, WORLD - 8); } while (Math.hypot(x, z) < 14);
-  const c = palette[i % palette.length];
-  const kind = i % 3;
-  if (kind === 0) { // staircase up to a platform
-    for (let s = 0; s < 4; s++) block(x + s * 2, z, 2, 1 + s, 4, c);
-    block(x + 10, z, 6, 4, 6, c);
-  } else if (kind === 1) block(x, z, rand(3, 6), rand(1, 2.2), rand(3, 6), c);
-  else block(x, z, 4, 1.4, 4, c);
-}
-// Clouds
-for (let i = 0; i < 14; i++) {
-  const cl = new THREE.Group();
-  for (let j = 0; j < 4; j++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(rand(5, 9), rand(2, 3), rand(4, 6)), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-    b.position.set(j * 4 - 6, rand(-1, 1), rand(-2, 2)); cl.add(b);
-  }
-  cl.position.set(rand(-120, 120), rand(40, 60), rand(-120, 120));
-  cl.userData.v = rand(.5, 1.5);
-  scene.add(cl); (scene.userData.clouds ||= []).push(cl);
+function makeLabel(text, bg = 'rgba(18,20,34,.8)', fg = '#fff', w = 512) {
+  const c = document.createElement('canvas'); c.width = w; c.height = 128;
+  const tex = new THREE.CanvasTexture(c);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: true, transparent: true }));
+  spr.scale.set(w / 64, 2, 1);
+  spr.userData.set = (t, b = bg, f = fg) => {
+    const g = c.getContext('2d'); g.clearRect(0, 0, w, 128);
+    g.fillStyle = b; const r = 40; g.beginPath(); g.moveTo(r, 8); g.arcTo(w - 8, 8, w - 8, 120, r); g.arcTo(w - 8, 120, 8, 120, r); g.arcTo(8, 120, 8, 8, r); g.arcTo(8, 8, w - 8, 8, r); g.fill();
+    g.fillStyle = f; g.font = '700 54px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, 68);
+    tex.needsUpdate = true;
+  };
+  spr.userData.set(text);
+  scene.add(spr);
+  return spr;
 }
 
-// ---------- Player avatar ----------
-function faceTexture(kind) {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d');
-  if (kind === 'player') {
-    g.fillStyle = '#f5cd30'; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = '#222';
-    g.fillRect(36, 40, 12, 20); g.fillRect(80, 40, 12, 20);
-    g.lineWidth = 7; g.strokeStyle = '#222'; g.beginPath(); g.arc(64, 70, 26, .2 * Math.PI, .8 * Math.PI); g.stroke();
+// ---------- build the four worlds ----------
+const gates = [];
+ZONES.forEach((Z, i) => {
+  const cx = zoneCenter(i);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(ZW, ZD * 2), new THREE.MeshLambertMaterial({ map: studTexture(Z.ground, Z.stud, ZW / 2, ZD) }));
+  g.rotation.x = -Math.PI / 2; g.position.x = cx; g.receiveShadow = true; scene.add(g);
+  // outer walls (north/south)
+  const wallCol = ['#ff6fa8', '#3fb6ff', '#9db7d9', '#6a4cff'][i];
+  block(cx, -ZD, ZW, 5, 2, wallCol); block(cx, ZD, ZW, 5, 2, wallCol);
+  seed = 1000 + i * 77;
+  const spot = () => { let x, z; do { x = cx + srand(-ZW / 2 + 8, ZW / 2 - 8); z = srand(-ZD + 8, ZD - 8); } while (Math.hypot(x - cx, z) < 16 || Math.abs(z) < 7); return [x, z]; };
+  if (Z.style === 'park') {
+    block(cx, 0, 10, .6, 10, '#a9adb8'); // spawn pad
+    for (let k = 0; k < 10; k++) { // blocky trees
+      const [x, z] = spot();
+      block(x, z, 1.4, 5, 1.4, '#8a5a32');
+      deco(new THREE.BoxGeometry(5, 3, 5), 0x3fa34d, x, 6.2, z); deco(new THREE.BoxGeometry(3.4, 2, 3.4), 0x4cbf5a, x, 8.4, z);
+    }
+    for (let k = 0; k < 5; k++) { // stair towers
+      const [x, z] = spot(); const c = ['#ff6fa8', '#ffb347', '#7ed6ff', '#b388ff', '#ffe066'][k];
+      for (let s = 0; s < 4; s++) block(x + s * 2, z, 2, 1 + s, 4, c);
+      block(x + 10, z, 6, 4, 6, c);
+    }
+  } else if (Z.style === 'jelly') {
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshPhongMaterial({ color: 0x29b6f6, transparent: true, opacity: .75, shininess: 120 }));
+    water.rotation.x = -Math.PI / 2; water.position.set(cx + 22, .05, 28); scene.add(water); scene.userData.water = water;
+    for (let k = 0; k < 9; k++) { // palm trees
+      const [x, z] = spot();
+      block(x, z, 1.2, 7, 1.2, '#b07a45');
+      for (let a = 0; a < 4; a++) { const l = deco(new THREE.BoxGeometry(5, .4, 1.4), 0x2fb04a, x + Math.cos(a * 1.57) * 2.2, 7.1, z + Math.sin(a * 1.57) * 2.2); l.rotation.y = -a * 1.57; l.rotation.z = -.3; }
+      deco(new THREE.SphereGeometry(.45, 8, 6), 0x6b4a2a, x + .7, 6.6, z + .5);
+    }
+    for (let k = 0; k < 6; k++) { const [x, z] = spot(); block(x, z, srand(3, 6), srand(1, 2.2), srand(3, 6), ['#ff9ec7', '#ffd166', '#9ff0d0'][k % 3]); }
+  } else if (Z.style === 'mochi') {
+    for (let k = 0; k < 8; k++) { // snowy pines
+      const [x, z] = spot();
+      block(x, z, 1.2, 3, 1.2, '#7b5233');
+      for (let t = 0; t < 3; t++) { const s = 4.5 - t * 1.3; deco(new THREE.BoxGeometry(s, 1.4, s), t === 2 ? 0xffffff : 0x2e7d5b, x, 3.7 + t * 1.4, z); }
+    }
+    for (let k = 0; k < 4; k++) { // stepped mountains
+      const [x, z] = spot();
+      block(x, z, 12, 2, 12, '#c9d3e3'); block(x, z, 8, 2, 8, '#dbe3ef', 2); block(x, z, 4, 2, 4, '#ffffff', 4);
+    }
+  } else {
+    for (let k = 0; k < 12; k++) { // glowing crystals
+      const [x, z] = spot(); const h = srand(3, 8); const col = [0x00e5ff, 0xff4081, 0xb388ff, 0x76ff03][k % 4];
+      block(x, z, 1.6, h, 1.6, '#000', 0, { mat: new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: .6 }) });
+    }
+    for (let k = 0; k < 5; k++) { const [x, z] = spot(); block(x, z, srand(4, 7), 1.5, srand(4, 7), '#4a3d8f'); }
+    const pts = []; for (let k = 0; k < 500; k++) pts.push(cx + rand(-120, 120), rand(30, 120), rand(-140, 140));
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .7, fog: false })));
   }
+  // zone sign near its entrance
+  const sign = makeLabel(`${Z.icon} ${Z.name}`, 'rgba(18,20,34,.8)');
+  sign.position.set(cx - ZW / 2 + 6, 7, -8);
+  // walls between zones, with a gate opening
+  if (i > 0) {
+    const gx = cx - ZW / 2;
+    block(gx, -ZD / 2 - 3.5, 2, 6, ZD - 7, wallCol); block(gx, ZD / 2 + 3.5, 2, 6, ZD - 7, wallCol);
+    block(gx, 0, 2, 2, 8, wallCol, 6); // lintel
+    const gate = block(gx, 0, 1.4, 6, 8, '#000', 0, { mat: new THREE.MeshLambertMaterial({ color: 0xff3355, transparent: true, opacity: .55, emissive: 0x550011 }), shadow: false });
+    const lbl = makeLabel('', 'rgba(255,51,85,.9)', '#fff', 640);
+    lbl.position.set(gx - 2, 10, 0);
+    gates.push({ i, solid: gate, label: lbl, x: gx });
+  }
+});
+// end walls
+block(-ZW / 2, 0, 2, 6, ZD * 2, '#ff6fa8');
+block(zoneCenter(ZONES.length - 1) + ZW / 2, 0, 2, 6, ZD * 2, '#6a4cff');
+function refreshGates() {
+  for (const g of gates) {
+    const open = save.zones > g.i;
+    g.solid.enabled = !open; g.solid.mesh.visible = !open;
+    g.label.userData.set(open ? `${ZONES[g.i].icon} ${ZONES[g.i].name} →` : `🔒 ${ZONES[g.i].name}  🪙 ${fmt(ZONES[g.i].cost)}`, open ? 'rgba(20,195,122,.9)' : 'rgba(255,51,85,.9)');
+  }
+}
+// clouds
+const clouds = [];
+for (let i = 0; i < 22; i++) {
+  const cl = new THREE.Group();
+  for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.BoxGeometry(rand(5, 9), rand(2, 3), rand(4, 6)), new THREE.MeshLambertMaterial({ color: 0xffffff })); b.position.set(j * 4 - 6, rand(-1, 1), rand(-2, 2)); cl.add(b); }
+  cl.position.set(rand(-80, 300), rand(45, 65), rand(-120, 120)); cl.userData.v = rand(.5, 1.5);
+  scene.add(cl); clouds.push(cl);
+}
+
+// ---------- interactive props: eggs and rebirth statue ----------
+const interactables = [];
+function eggStand(egg, x, z) {
+  block(x, z, 5, 1.2, 5, '#ffffff', 0, { mat: new THREE.MeshLambertMaterial({ color: 0xffe08a }) });
+  const e = deco(new THREE.SphereGeometry(1.6, 20, 16), 0, x, 3, z, { mat: new THREE.MeshPhongMaterial({ color: egg.color, shininess: 80, emissive: egg.id === 'cosmic' ? 0x221155 : 0 }) });
+  e.scale.y = 1.3;
+  for (let k = 0; k < 6; k++) { const s = deco(new THREE.SphereGeometry(.32, 8, 6), egg.spots, 0, 0, 0); const a = k * 1.05; s.position.set(Math.cos(a) * 1.45, (k % 2 ? .5 : -.4), Math.sin(a) * 1.45); e.add(s); s.scale.y = 1 / 1.3; }
+  const lbl = makeLabel(`${egg.em} ${egg.name}  ${egg.cur === 'gems' ? '💎' : '🪙'} ${fmt(egg.cost)}`, 'rgba(18,20,34,.8)', '#fff', 640);
+  lbl.position.set(x, 7, z);
+  interactables.push({ pos: new THREE.Vector3(x, 0, z), r: 6, mesh: e, label: () => `Hatch ${egg.name} (${egg.cur === 'gems' ? '💎' : '🪙'} ${fmt(egg.cost)})`, ok: () => save[egg.cur] >= egg.cost, act: () => hatch(egg) });
+}
+eggStand(EGGS[0], -14, -22);
+eggStand(EGGS[2], 0, -22);
+eggStand(EGGS[1], zoneCenter(1) - 25, -22);
+{ // rebirth statue
+  const x = 14, z = -22;
+  block(x, z, 5, 1.2, 5, '#b45cff');
+  const st = deco(new THREE.TorusKnotGeometry(1.2, .4, 64, 10), 0, x, 4, z, { mat: new THREE.MeshPhongMaterial({ color: 0xd28cff, emissive: 0x4a1a80, shininess: 100 }) });
+  makeLabel('♻️ Rebirth', 'rgba(180,92,255,.9)').position.set(x, 7.5, z);
+  interactables.push({ pos: new THREE.Vector3(x, 0, z), r: 6, mesh: st, spin: true, label: () => 'Open Rebirth', ok: () => true, act: () => openModal('rebirth') });
+}
+for (const g of gates) interactables.push({ pos: new THREE.Vector3(g.x, 0, 0), r: 7, gate: g, label: () => `Unlock ${ZONES[g.i].name} (🪙 ${fmt(ZONES[g.i].cost)})`, ok: () => save.coins >= ZONES[g.i].cost, hidden: () => save.zones > g.i || save.zones < g.i, act: () => unlockZone(g.i) });
+
+// ================= PLAYER =================
+function faceTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#f5cd30'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#222';
+  g.fillRect(36, 40, 12, 20); g.fillRect(80, 40, 12, 20);
+  g.lineWidth = 7; g.strokeStyle = '#222'; g.beginPath(); g.arc(64, 70, 26, .2 * Math.PI, .8 * Math.PI); g.stroke();
   return new THREE.CanvasTexture(c);
 }
 const skin = new THREE.MeshLambertMaterial({ color: 0xf5cd30 });
-const shirt = new THREE.MeshLambertMaterial({ color: 0x1e88e5 });
-const pants = new THREE.MeshLambertMaterial({ color: 0x43a047 });
-const faceMat = new THREE.MeshLambertMaterial({ map: faceTexture('player') });
 const player = new THREE.Group();
-function part(geo, mat, x, y, z, parent = player) {
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
-}
-const torso = part(new THREE.BoxGeometry(2, 2, 1), shirt, 0, 3, 0);
+const part = (geo, mat, x, y, z, parent = player) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+part(new THREE.BoxGeometry(2, 2, 1), new THREE.MeshLambertMaterial({ color: 0x1e88e5 }), 0, 3, 0);
+const faceMat = new THREE.MeshLambertMaterial({ map: faceTex() });
 const head = part(new THREE.BoxGeometry(1.2, 1.2, 1.2), [skin, skin, skin, skin, faceMat, skin], 0, 4.65, 0);
-function limb(mat, x, y) { // pivot at shoulder/hip
-  const pivot = new THREE.Group(); pivot.position.set(x, y, 0); player.add(pivot);
-  part(new THREE.BoxGeometry(1, 2, 1), mat, 0, -1, 0, pivot); return pivot;
-}
+const limb = (mat, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); player.add(p); part(new THREE.BoxGeometry(1, 2, 1), mat, 0, -1, 0, p); return p; };
 const armL = limb(skin, -1.5, 4), armR = limb(skin, 1.5, 4);
-const legL = limb(pants, -.5, 2), legR = limb(pants, .5, 2);
-player.scale.setScalar(.75);
-scene.add(player);
+const pantsM = new THREE.MeshLambertMaterial({ color: 0x43a047 });
+const legL = limb(pantsM, -.5, 2), legR = limb(pantsM, .5, 2);
+const crown = new THREE.Group(); crown.position.set(0, 5.4, 0); player.add(crown);
+{ const gm = new THREE.MeshPhongMaterial({ color: 0xffd700, emissive: 0x553300, shininess: 100 });
+  part(new THREE.CylinderGeometry(.62, .62, .3, 10), gm, 0, 0, 0, crown);
+  for (let k = 0; k < 5; k++) { const c = part(new THREE.ConeGeometry(.16, .45, 6), gm, Math.cos(k * 1.257) * .52, .35, Math.sin(k * 1.257) * .52, crown); } }
+const nameTag = makeLabel('You', 'rgba(0,0,0,0)', '#fff', 512);
+nameTag.scale.set(5, 1.25, 1);
+player.scale.setScalar(.75); scene.add(player);
+const P = { pos: new THREE.Vector3(0, .6, 0), vel: new THREE.Vector3(), onGround: true, yaw: Math.PI, walk: 0, punch: 0 };
+const PH = 4.2, PR = .8;
 
-const P = { pos: new THREE.Vector3(0, .6, 0), vel: new THREE.Vector3(), onGround: true, yaw: 0, walk: 0 };
-const PH = 5.3 * .75; // player height
-const PR = .8;        // player radius
+function groundAt(x, z, fromY) {
+  let h = 0;
+  for (const s of solids) if (s.enabled && x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ && s.top <= fromY + .01) h = Math.max(h, s.top);
+  return h;
+}
+function collide(nx, nz, y) {
+  for (const s of solids) {
+    if (!s.enabled || y + .3 >= s.top || y + PH <= s.bottom) continue;
+    if (nx > s.minX - PR && nx < s.maxX + PR && nz > s.minZ - PR && nz < s.maxZ + PR) return s;
+  }
+  return null;
+}
 
-// ---------- Squishies ----------
-const TYPES = {
-  small:  { r: .9,  hp: 1, coins: 1,  xp: 1,  colors: [0xff8fc7, 0x8fd3ff, 0xb9ff8f, 0xffd18f, 0xd7a8ff], speed: 1.3, w: 60 },
-  chonk:  { r: 1.8, hp: 4, coins: 6,  xp: 5,  colors: [0xff6f91, 0x6fb7ff, 0x9cff6f], speed: .5, w: 25 },
-  golden: { r: 1.1, hp: 2, coins: 30, xp: 12, colors: [0xffd700], speed: 2.4, w: 6 },
-  rainbow:{ r: 1.4, hp: 3, coins: 15, xp: 8,  colors: [0xffffff], speed: 1.6, w: 9 },
-};
+// ================= SQUISHIES =================
 const squishies = [];
-const eyeGeo = new THREE.SphereGeometry(.13, 10, 10), eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-const shineGeo = new THREE.SphereGeometry(.05, 6, 6), shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const sphereCache = {};
+const sphere = r => sphereCache[r] || (sphereCache[r] = new THREE.SphereGeometry(r, 26, 18));
+const eyeGeo = new THREE.SphereGeometry(.13, 10, 8), eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+const shineGeo = new THREE.SphereGeometry(.05, 6, 4), shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const blushMat = new THREE.MeshBasicMaterial({ color: 0xff5c8a, transparent: true, opacity: .55 });
 const mouthMat = new THREE.MeshBasicMaterial({ color: 0x5a1a2a });
+const earGeo = new THREE.ConeGeometry(.3, .55, 4);
 
 function pickType() {
-  const luck = save.luck;
-  const w = { small: TYPES.small.w, chonk: TYPES.chonk.w, golden: TYPES.golden.w * luck, rainbow: TYPES.rainbow.w * luck };
-  let total = 0; for (const k in w) total += w[k];
-  let r = Math.random() * total;
-  for (const k in w) { if ((r -= w[k]) < 0) return k; }
+  const L = save.luck;
+  const w = { small: TYPES.small.w, chonk: TYPES.chonk.w, rainbow: TYPES.rainbow.w * L, golden: TYPES.golden.w * L };
+  let tot = 0; for (const k in w) tot += w[k];
+  let r = Math.random() * tot; for (const k in w) if ((r -= w[k]) < 0) return k;
   return 'small';
 }
-function spawnSquishy(typeName = pickType()) {
-  const T = TYPES[typeName];
-  const color = T.colors[Math.floor(Math.random() * T.colors.length)];
-  const mat = typeName === 'golden'
-    ? new THREE.MeshPhongMaterial({ color, emissive: 0x664400, shininess: 120, specular: 0xffffff })
-    : new THREE.MeshPhongMaterial({ color, shininess: 40 });
+function spawnSquishy(zone, type = pickType()) {
+  const Z = ZONES[zone], T = TYPES[type], cx = zoneCenter(zone);
+  const color = type === 'golden' ? 0xffd34d : type === 'boss' ? Z.colors[0] : Z.colors[Math.floor(Math.random() * Z.colors.length)];
+  let mat;
+  if (type === 'golden') mat = new THREE.MeshPhongMaterial({ color, emissive: 0x664400, shininess: 140, specular: 0xffffff });
+  else if (Z.style === 'jelly') mat = new THREE.MeshPhongMaterial({ color, transparent: true, opacity: .78, shininess: 140, specular: 0xffffff });
+  else if (Z.style === 'galaxy') mat = new THREE.MeshPhongMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(.45), shininess: 60 });
+  else mat = new THREE.MeshPhongMaterial({ color, shininess: Z.style === 'mochi' ? 10 : 45 });
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(T.r, 24, 18), mat);
-  body.scale.y = .85; body.castShadow = true; g.add(body);
-  // face (on +z side of the body)
-  const f = new THREE.Group(); f.position.set(0, T.r * .05, 0); g.add(f);
-  const ez = T.r * .92, ex = T.r * .33, ey = T.r * .18, s = T.r / .9;
+  const inner = new THREE.Group(); g.add(inner); // inner is what squashes
+  const body = new THREE.Mesh(sphere(T.r), mat);
+  body.scale.y = Z.style === 'mochi' ? .72 : .85; body.castShadow = true; inner.add(body);
+  const R = T.r, s = R / .9, flat = body.scale.y;
+  const face = new THREE.Group(); inner.add(face);
+  const ez = R * .9, ex = R * .33, ey = R * .15 * flat;
   for (const sx of [-1, 1]) {
-    const e = new THREE.Mesh(eyeGeo, eyeMat); e.scale.setScalar(s); e.position.set(sx * ex, ey, ez * .97); f.add(e);
-    const sh = new THREE.Mesh(shineGeo, shineMat); sh.scale.setScalar(s); sh.position.set(sx * ex + .04 * s, ey + .05 * s, ez * .97 + .1 * s); f.add(sh);
-    const b = new THREE.Mesh(new THREE.CircleGeometry(.16 * s, 12), blushMat); b.position.set(sx * ex * 1.55, ey - .2 * s, ez * .83); b.rotation.y = sx * .5; f.add(b);
+    const e = new THREE.Mesh(eyeGeo, eyeMat); e.scale.setScalar(s); e.position.set(sx * ex, ey, ez); face.add(e);
+    const sh = new THREE.Mesh(shineGeo, shineMat); sh.scale.setScalar(s); sh.position.set(sx * ex + .04 * s, ey + .05 * s, ez + .1 * s); face.add(sh);
+    const b = new THREE.Mesh(new THREE.CircleGeometry(.16 * s, 12), blushMat); b.position.set(sx * ex * 1.55, ey - .2 * s, ez * .84); b.rotation.y = sx * .55; face.add(b);
+    if (Z.style === 'mochi' || type === 'boss') { // little cat ears
+      const ear = new THREE.Mesh(earGeo, mat); ear.scale.setScalar(s); ear.position.set(sx * R * .5, R * flat * .9, 0); ear.rotation.z = -sx * .35; inner.add(ear);
+    }
   }
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(.12 * s, .035 * s, 6, 12, Math.PI), mouthMat);
-  mouth.rotation.z = Math.PI; mouth.position.set(0, ey - .17 * s, ez * .99); f.add(mouth);
-
-  let x, z;
-  do { x = rand(-WORLD + 5, WORLD - 5); z = rand(-WORLD + 5, WORLD - 5); } while (Math.hypot(x - P.pos.x, z - P.pos.z) < 10);
-  g.position.set(x, groundAt(x, z, 50) + T.r * .85, z);
-  g.rotation.y = rand(0, Math.PI * 2);
+  mouth.rotation.z = Math.PI; mouth.position.set(0, ey - .17 * s, ez * 1.01); face.add(mouth);
+  if (type === 'boss') {
+    const gm = new THREE.MeshPhongMaterial({ color: 0xffd700, emissive: 0x664400, shininess: 120 });
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .6, 12), gm); band.position.y = R * flat + .1; inner.add(band);
+    for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.3, .9, 6), gm); c.position.set(Math.cos(k * 1.047) * 1.3, R * flat + .7, Math.sin(k * 1.047) * 1.3); inner.add(c); }
+  }
+  let x, z, tries = 0;
+  do { x = cx + rand(-ZW / 2 + 5, ZW / 2 - 5); z = rand(-ZD + 5, ZD - 5); tries++; } while (tries < 20 && (Math.hypot(x - P.pos.x, z - P.pos.z) < 12 || (zone === 0 && Math.hypot(x, z + 22) < 20)));
+  const baseY = groundAt(x, z, 50) + R * flat;
+  g.position.set(x, baseY, z); g.rotation.y = rand(0, 6.28);
   scene.add(g);
-  const sq = { g, body, type: typeName, T, hp: T.hp, maxHp: T.hp, squish: 0, squishV: 0, hop: rand(0, 6), dir: rand(0, Math.PI * 2), turnT: rand(1, 4), hue: Math.random(), baseY: g.position.y };
+  const hp = Math.ceil(T.hp * Z.hpMul * (type === 'boss' ? 1 + save.rebirths : 1));
+  const sq = { g, inner, body, zone, type, T, hp, maxHp: hp, squish: 0, squishV: 0, hop: rand(0, 6), dir: rand(0, 6.28), turnT: rand(1, 4), hue: Math.random(), baseY, flat, bar: null, dead: false };
   body.userData.sq = sq;
   squishies.push(sq);
   return sq;
 }
-const MAX_SQUISHIES = 45;
-for (let i = 0; i < MAX_SQUISHIES; i++) spawnSquishy();
-
-function groundAt(x, z, fromY) { // highest surface at or below fromY
-  let h = 0;
-  for (const s of solids) if (x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ && s.top <= fromY + .01) h = Math.max(h, s.top);
-  return h;
-}
-
-// ---------- Particles & floating text ----------
-const particles = [];
-const cubeGeo = new THREE.BoxGeometry(.3, .3, .3);
-function burst(pos, color, n, rainbow) {
-  for (let i = 0; i < n; i++) {
-    const c = rainbow ? new THREE.Color().setHSL(Math.random(), 1, .6) : new THREE.Color(color);
-    const m = new THREE.Mesh(cubeGeo, new THREE.MeshLambertMaterial({ color: c, transparent: true }));
-    m.position.copy(pos);
-    m.scale.setScalar(rand(.6, 1.6));
-    const v = new THREE.Vector3(rand(-1, 1), rand(.5, 1.6), rand(-1, 1)).normalize().multiplyScalar(rand(6, 14));
-    scene.add(m);
-    particles.push({ m, v, life: rand(.7, 1.3), spin: new THREE.Vector3(rand(-8, 8), rand(-8, 8), rand(-8, 8)) });
+const PER_ZONE = 30;
+function fillZones() {
+  for (let z = 0; z < ZONES.length; z++) {
+    const n = squishies.filter(s => s.zone === z && s.type !== 'boss').length;
+    for (let k = n; k < PER_ZONE; k++) spawnSquishy(z);
   }
 }
-function floatText(text, worldPos, color = '#ffcc33') {
-  const v = worldPos.clone().project(camera);
-  if (v.z > 1) return;
-  const el = document.createElement('div'); el.className = 'float';
-  el.textContent = text; el.style.color = color;
-  let x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
-  el.style.left = x + 'px'; el.style.top = y + 'px';
-  document.body.appendChild(el);
-  let t = 0;
-  (function anim() {
-    t += 1 / 60; y -= 1.2;
-    el.style.top = y + 'px'; el.style.opacity = String(1 - t);
-    if (t < 1) requestAnimationFrame(anim); else el.remove();
-  })();
+function hpBar(sq) {
+  if (!sq.bar) {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 18;
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+    spr.scale.set(sq.T.r * 1.8, sq.T.r * .25, 1); spr.renderOrder = 5;
+    sq.g.add(spr); spr.position.y = sq.T.r * 1.35; sq.bar = { spr, c };
+  }
+  const g = sq.bar.c.getContext('2d'), f = clamp(sq.hp / sq.maxHp, 0, 1);
+  g.fillStyle = '#1b1d2b'; g.fillRect(0, 0, 128, 18);
+  g.fillStyle = f > .5 ? '#14c37a' : f > .25 ? '#ffcc33' : '#ff4d6d'; g.fillRect(3, 3, 122 * f, 12);
+  sq.bar.spr.material.map.needsUpdate = true;
 }
 
-// ---------- UI ----------
-const $ = id => document.getElementById(id);
-const xpFor = lvl => 10 + (lvl - 1) * 15;
-function levelInfo() {
-  let lvl = 1, xp = save.xp;
-  while (xp >= xpFor(lvl)) { xp -= xpFor(lvl); lvl++; }
-  return { lvl, xp, need: xpFor(lvl) };
+// ================= EFFECTS =================
+const particles = [], coinsFx = [], rings = [];
+const cubeGeo = new THREE.BoxGeometry(.3, .3, .3);
+const coinGeo = new THREE.CylinderGeometry(.35, .35, .12, 14);
+const coinMat = new THREE.MeshPhongMaterial({ color: 0xffcc33, emissive: 0x7a5200, shininess: 120 });
+const gemGeo = new THREE.OctahedronGeometry(.4);
+const gemMat = new THREE.MeshPhongMaterial({ color: 0x5be3ff, emissive: 0x0a5a70, shininess: 140 });
+const ringGeo = new THREE.RingGeometry(.8, 1, 32);
+function burst(pos, color, n, rainbow) {
+  for (let i = 0; i < n; i++) {
+    const c = rainbow ? new THREE.Color().setHSL(Math.random(), 1, .6) : new THREE.Color(color).offsetHSL(rand(-.03, .03), 0, rand(-.1, .15));
+    const m = new THREE.Mesh(cubeGeo, new THREE.MeshLambertMaterial({ color: c, transparent: true }));
+    m.position.copy(pos); m.scale.setScalar(rand(.6, 1.7));
+    const v = new THREE.Vector3(rand(-1, 1), rand(.4, 1.6), rand(-1, 1)).normalize().multiplyScalar(rand(6, 15));
+    scene.add(m); particles.push({ m, v, life: rand(.7, 1.3), spin: new THREE.Vector3(rand(-9, 9), rand(-9, 9), rand(-9, 9)) });
+  }
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, .2, pos.z); scene.add(ring); rings.push({ m: ring, t: 0 });
 }
-let lastLvl = levelInfo().lvl;
-function updateUI() {
-  $('coins').textContent = save.coins.toLocaleString();
-  $('popped').textContent = save.popped.toLocaleString();
-  const L = levelInfo();
-  $('level').textContent = L.lvl;
-  $('xp').textContent = `(${L.xp}/${L.need} xp)`;
-  if (L.lvl > lastLvl) { toast(`⭐ LEVEL UP! Level ${L.lvl}`); sfx.level(); }
-  lastLvl = L.lvl;
-  renderBoard();
-  if ($('shop').style.display === 'block') renderShop();
+function spewCoins(pos, n, gem) {
+  for (let i = 0; i < n && coinsFx.length < 80; i++) {
+    const m = new THREE.Mesh(gem ? gemGeo : coinGeo, gem ? gemMat : coinMat);
+    m.position.copy(pos);
+    coinsFx.push({ m, v: new THREE.Vector3(rand(-6, 6), rand(8, 14), rand(-6, 6)), t: 0 });
+    scene.add(m);
+  }
 }
+function floatText(text, worldPos, color = '#ffcc33', size = 22) {
+  const v = worldPos.clone().project(camera); if (v.z > 1) return;
+  const el = document.createElement('div'); el.className = 'float';
+  el.textContent = text; el.style.color = color; el.style.fontSize = size + 'px';
+  let x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+  el.style.left = x + 'px'; el.style.top = y + 'px'; document.body.appendChild(el);
+  const t0 = performance.now();
+  (function anim(now) { const t = (now - t0) / 900; el.style.top = (y - t * 60) + 'px'; el.style.opacity = String(1 - t * t); if (t < 1) requestAnimationFrame(anim); else el.remove(); })(t0);
+}
+
+// ================= PETS =================
+const petObjs = [];
+function makePet(def) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhongMaterial({ color: def.body, emissive: def.glow || 0, emissiveIntensity: def.glow ? .5 : 0, shininess: 40 });
+  const dark = new THREE.MeshLambertMaterial({ color: def.ears === 'round' ? 0x222222 : new THREE.Color(def.body).multiplyScalar(.7) });
+  const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  add(new THREE.BoxGeometry(1.2, 1, 1.5), mat, 0, 0, 0);
+  add(new THREE.BoxGeometry(1.1, 1, 1), mat, 0, .7, .75);
+  for (const sx of [-1, 1]) {
+    add(new THREE.BoxGeometry(.16, .22, .05), eyeMat, sx * .25, .8, 1.26);
+    if (def.ears === 'cat') { const e = add(new THREE.ConeGeometry(.22, .45, 4), mat, sx * .33, 1.4, .7); e.rotation.y = .78; }
+    if (def.ears === 'dog') add(new THREE.BoxGeometry(.25, .55, .2), dark, sx * .6, .85, .7);
+    if (def.ears === 'bunny') add(new THREE.BoxGeometry(.22, .9, .15), mat, sx * .25, 1.6, .7);
+    if (def.ears === 'round') { add(new THREE.SphereGeometry(.2, 8, 6), dark, sx * .42, 1.25, .7); add(new THREE.BoxGeometry(.3, .25, .05), dark, sx * .25, .8, 1.25); }
+    if (def.ears === 'horns') { const h = add(new THREE.ConeGeometry(.12, .5, 5), new THREE.MeshLambertMaterial({ color: 0xfff3c4 }), sx * .3, 1.4, .6); h.rotation.x = -.4; }
+    if (def.ears === 'eyestalk') add(new THREE.CylinderGeometry(.06, .06, .5, 5), mat, sx * .25, 1.35, .9);
+    if (def.ears === 'antenna') { add(new THREE.CylinderGeometry(.04, .04, .6, 5), mat, sx * .25, 1.45, .7); add(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffff66 }), sx * .25, 1.8, .7); }
+    if (def.wings) { const w = add(new THREE.BoxGeometry(1.2, .1, .7), def.glow ? new THREE.MeshBasicMaterial({ color: def.glow }) : new THREE.MeshLambertMaterial({ color: 0xffffff }), sx * 1.1, .3, -.1); w.userData.wing = sx; }
+    for (const fz of [-.5, .5]) add(new THREE.BoxGeometry(.3, .4, .3), dark, sx * .4, -.6, fz);
+  }
+  if (def.ears === 'horn') { const h = add(new THREE.ConeGeometry(.12, .7, 6), new THREE.MeshPhongMaterial({ color: 0xffd700, emissive: 0x553300 }), 0, 1.5, 1); h.rotation.x = .5; }
+  if (def.ears === 'fin') add(new THREE.BoxGeometry(.15, .6, .6), mat, 0, .75, -.2);
+  if (def.ears === 'crest') for (let k = 0; k < 3; k++) add(new THREE.BoxGeometry(.12, .5, .12), new THREE.MeshBasicMaterial({ color: 0xffd000 }), 0, 1.35, .9 - k * .25);
+  add(new THREE.BoxGeometry(.2, .2, .5), mat, 0, .1, -.95); // tail
+  g.scale.setScalar(.75);
+  return g;
+}
+function rebuildPets() {
+  petObjs.forEach(p => scene.remove(p.g));
+  petObjs.length = 0;
+  save.equipped = save.equipped.filter(id => save.pets.some(p => p.id === id)).slice(0, maxEquip());
+  save.equipped.forEach((id, i) => {
+    const pet = save.pets.find(p => p.id === id), def = PETS[pet.k];
+    const g = makePet(def); g.position.copy(P.pos).add(new THREE.Vector3(rand(-2, 2), 2, rand(-2, 2)));
+    scene.add(g);
+    petObjs.push({ g, def, dmg: RARITY[def.rar].dmg, target: null, cd: rand(0, .5), slot: i, bob: rand(0, 6) });
+  });
+}
+
+// ================= UI =================
 let toastT;
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
-  clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1600);
+function toast(msg, ms = 1800) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, ms); }
+function updateHUD() {
+  $('coins').textContent = fmt(save.coins);
+  $('gems').textContent = fmt(save.gems);
+  $('multi').textContent = save.rebirths ? `♻️ ${save.rebirths} rebirth${save.rebirths > 1 ? 's' : ''} · ${coinMult()}x coins` : '';
+  crown.visible = save.rebirths > 0;
+  $('bSnd').firstChild.textContent = save.sound ? '🔊' : '🔇';
+  renderQuest();
+  if (modalKind) renderModal();
 }
-// Pretend leaderboard of NPC players
-const bots = ['SquishLord99', 'xX_Popper_Xx', 'BubbleBuddy', 'NoobMaster_7', 'MochiQueen', 'BlockyBob'].map(n => ({ n, s: Math.floor(rand(0, 300)) }));
+const bots = ['SquishLord99', 'xX_Popper_Xx', 'BubbleBuddy', 'NoobMaster_7', 'MochiQueen', 'BlockyBob'].map(n => ({ n, s: Math.floor(rand(20, 400)) }));
 function renderBoard() {
   const list = [...bots, { n: 'You', s: save.popped, me: true }].sort((a, b) => b.s - a.s);
-  $('board').innerHTML = list.map(p => `<div class="row ${p.me ? 'me' : ''}"><span>${p.n}</span><span>${p.s}</span></div>`).join('');
+  $('boardRows').innerHTML = list.map(p => `<div class="row ${p.me ? 'me' : ''}"><span>${p.n}</span><span>${fmt(p.s)}</span></div>`).join('');
 }
-setInterval(() => { bots.forEach(b => { if (Math.random() < .5) b.s += Math.floor(rand(0, 4)); }); renderBoard(); }, 3000);
+setInterval(() => { if (!running) return; bots.forEach(b => { if (Math.random() < .6) b.s += Math.floor(rand(0, 5)); }); renderBoard(); }, 2500);
 
-const SHOP = [
-  { key: 'power', name: '💪 Squeeze Power', desc: 'More damage per squeeze', cost: l => 15 * l * l, max: 10 },
-  { key: 'reach', name: '🖐️ Long Arms', desc: 'Pop squishies from farther away', cost: l => 20 * l * l, max: 8 },
-  { key: 'speed', name: '👟 Speedy Shoes', desc: 'Run faster', cost: l => 12 * l * l, max: 8 },
-  { key: 'luck',  name: '🍀 Squishy Luck', desc: 'More golden & rainbow squishies', cost: l => 40 * l * l, max: 6 },
-];
-function renderShop() {
-  $('items').innerHTML = SHOP.map(it => {
-    const lvl = save[it.key], maxed = lvl >= it.max, cost = it.cost(lvl);
-    return `<div class="item"><div><b>${it.name}</b> <small>${it.desc} · Lv ${lvl}${maxed ? ' (MAX)' : ''}</small></div>
-      <button data-k="${it.key}" ${maxed || save.coins < cost ? 'disabled' : ''}>${maxed ? 'MAX' : '🪙 ' + cost}</button></div>`;
-  }).join('');
+// ---- quests ----
+function newQuest() {
+  const best = ZONES[save.zones - 1].mult * coinMult();
+  const opts = [
+    { k: 'pop', n: 25 + Math.floor(rand(0, 4)) * 5, t: n => `Pop ${n} squishies` },
+    { k: 'chonk', n: 5, t: n => `Pop ${n} chonky squishies` },
+    { k: 'golden', n: 2, t: n => `Pop ${n} golden squishies` },
+    { k: 'coins', n: Math.round(400 * best / 50) * 50, t: n => `Earn ${fmt(n)} coins` },
+    { k: 'boss', n: 1, t: () => 'Defeat the King Squishy' },
+  ];
+  const o = opts[Math.floor(Math.random() * opts.length)];
+  save.quest = { k: o.k, n: o.n, p: 0, text: o.t(o.n), reward: o.k === 'boss' ? 20 : o.k === 'golden' ? 12 : 8 };
 }
-$('items').addEventListener('click', e => {
-  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
-  const it = SHOP.find(s => s.key === k), cost = it.cost(save[k]);
-  if (save.coins >= cost && save[k] < it.max) { save.coins -= cost; save[k]++; sfx.coin(); persist(); updateUI(); renderShop(); }
+function questProgress(kind, amt = 1) {
+  const q = save.quest; if (!q || q.k !== kind) return;
+  q.p = Math.min(q.n, q.p + amt);
+  if (q.p >= q.n) {
+    save.gems += q.reward; sfx.fanfare();
+    toast(`📜 Quest complete! +${q.reward} 💎`);
+    save.quest = null; setTimeout(() => { newQuest(); updateHUD(); }, 1500);
+  }
+}
+function renderQuest() {
+  const q = save.quest;
+  if (!q) { $('qText').textContent = 'New quest coming…'; $('qBar').style.width = '100%'; $('qRw').textContent = ''; return; }
+  $('qText').textContent = q.text;
+  $('qBar').style.width = (q.p / q.n * 100) + '%';
+  $('qRw').textContent = `${fmt(q.p)} / ${fmt(q.n)} · Reward ${q.reward} 💎`;
+}
+
+// ---- modals ----
+let modalKind = null;
+function openModal(kind) { modalKind = kind; $('modalWrap').style.display = 'flex'; renderModal(); }
+function closeModal() { modalKind = null; $('modalWrap').style.display = 'none'; }
+$('modalWrap').addEventListener('pointerdown', e => { if (e.target.id === 'modalWrap') closeModal(); });
+function curIcon(cur) { return cur === 'gems' ? '💎' : '🪙'; }
+function renderModal() {
+  const m = $('modal');
+  const head = (t, sub) => `<h2>${t}<button class="x" data-a="close" aria-label="Close">✕</button></h2>${sub ? `<p class="sub">${sub}</p>` : ''}`;
+  if (modalKind === 'shop') {
+    m.innerHTML = head('🛒 Shop', 'Upgrades reset when you rebirth.') + UPGRADES.map(u => {
+      const lv = save[u.key], max = lv >= u.max, c = upCost(u, lv);
+      return `<div class="item"><div class="info"><b>${u.name}</b><small>Lv ${lv}${max ? ' (MAX)' : ''} · ${u.desc(lv)}</small></div>
+      <button class="buy" data-a="up" data-k="${u.key}" ${max || save.coins < c ? 'disabled' : ''}>${max ? 'MAX' : '🪙 ' + fmt(c)}</button></div>`;
+    }).join('');
+  } else if (modalKind === 'pets') {
+    const total = petObjs.reduce((a, p) => a + p.dmg, 0);
+    m.innerHTML = head('🐾 Pets', `Equipped pets squeeze nearby squishies for you. ${save.equipped.length}/${maxEquip()} equipped · ${total} pet damage per hit.`) +
+      EGGS.map(e => {
+        const locked = save.zones <= e.zone;
+        return `<div class="item"><div class="info"><b>${e.em} ${e.name}</b><small>${Object.keys(e.table).map(k => `${PETS[k].em} ${e.table[k]}%`).join(' · ')}</small></div>
+        <button class="buy ${e.cur === 'gems' ? 'gem' : ''}" data-a="egg" data-k="${e.id}" ${locked || save[e.cur] < e.cost ? 'disabled' : ''}>${locked ? '🔒 ' + ZONES[e.zone].name : curIcon(e.cur) + ' ' + fmt(e.cost)}</button></div>`;
+      }).join('') +
+      `<h3>Your pets (${save.pets.length}/40)</h3>` +
+      (save.pets.length ? `<div class="pets">${[...save.pets].sort((a, b) => RARITY[PETS[b.k].rar].dmg - RARITY[PETS[a.k].rar].dmg).map(p => {
+        const d = PETS[p.k], eq = save.equipped.includes(p.id);
+        return `<div class="pet ${eq ? 'eq' : ''}" data-a="equip" data-k="${p.id}" role="button" tabindex="0"><button class="del" data-a="del" data-k="${p.id}" aria-label="Delete pet">🗑</button><div class="em">${d.em}</div><div class="nm">${d.name}</div><div class="rr r-${d.rar}">${d.rar}</div><div class="dm">${RARITY[d.rar].dmg} dmg · ${eq ? 'Equipped' : 'Tap to equip'}</div></div>`;
+      }).join('')}</div>` : `<p class="sub">No pets yet. Hatch an egg above, or walk up to an egg stand in Squishy Park.</p>`);
+  } else if (modalKind === 'tp') {
+    m.innerHTML = head('🌀 Teleport', 'Each world has stronger squishies and bigger rewards.') + ZONES.map((Z, i) => {
+      const open = save.zones > i, next = save.zones === i;
+      return `<div class="item"><div class="info"><b>${Z.icon} ${Z.name}</b><small>${Z.mult}x coins · squishies ${Z.hpMul}x tougher</small></div>
+      ${open ? `<button class="buy green" data-a="tp" data-k="${i}">Go</button>` : next ? `<button class="buy" data-a="unlock" data-k="${i}" ${save.coins < Z.cost ? 'disabled' : ''}>🔓 🪙 ${fmt(Z.cost)}</button>` : `<button class="buy" disabled>🔒 Locked</button>`}</div>`;
+    }).join('');
+  } else if (modalKind === 'rebirth') {
+    const c = rebirthCost(save.rebirths);
+    m.innerHTML = head('♻️ Rebirth', 'Start over stronger. You keep your gems and pets. Coins, upgrades and unlocked worlds reset.') +
+      `<div class="item"><div class="info"><b>Rebirth ${save.rebirths + 1}</b><small>Coins: ${coinMult()}x → ${coinMult() + .5}x · get a crown · +10 💎 · King Squishy gets tougher</small></div>
+      <button class="buy red" data-a="rebirth" ${save.coins < c ? 'disabled' : ''}>🪙 ${fmt(c)}</button></div>`;
+  }
+}
+$('modal').addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, k = el.dataset.k;
+  if (a === 'close') return closeModal();
+  if (a === 'up') {
+    const u = UPGRADES.find(x => x.key === k), c = upCost(u, save[k]);
+    if (save.coins >= c && save[k] < u.max) { save.coins -= c; save[k]++; sfx.buy(); if (k === 'slots') rebuildPets(); persist(); updateHUD(); }
+  } else if (a === 'egg') { hatch(EGGS.find(x => x.id === k)); }
+  else if (a === 'del') {
+    e.stopPropagation();
+    if (el.dataset.confirm) { save.pets = save.pets.filter(p => p.id !== +k); save.equipped = save.equipped.filter(id => id !== +k); rebuildPets(); persist(); updateHUD(); }
+    else { el.dataset.confirm = 1; el.textContent = 'Delete?'; el.style.color = '#ff4d6d'; }
+  } else if (a === 'equip') {
+    const id = +k;
+    if (save.equipped.includes(id)) save.equipped = save.equipped.filter(x => x !== id);
+    else if (save.equipped.length < maxEquip()) save.equipped.push(id);
+    else { toast(`Only ${maxEquip()} pets can be equipped. Buy Pet Slots in the shop!`); sfx.nope(); return; }
+    rebuildPets(); persist(); updateHUD();
+  } else if (a === 'tp') { teleport(+k); closeModal(); }
+  else if (a === 'unlock') { unlockZone(+k); }
+  else if (a === 'rebirth') { doRebirth(); }
 });
-$('shopBtn').onclick = () => { $('shop').style.display = 'block'; renderShop(); };
-$('closeShop').onclick = () => $('shop').style.display = 'none';
+$('bShop').onclick = () => openModal('shop');
+$('bPets').onclick = () => openModal('pets');
+$('bTp').onclick = () => openModal('tp');
+$('bRb').onclick = () => openModal('rebirth');
+$('bSnd').onclick = () => { save.sound = !save.sound; if (master) master.gain.value = save.sound ? 1 : 0; persist(); updateHUD(); };
 
-// ---------- Input ----------
+// ---- actions ----
+function teleport(i) {
+  P.pos.set(zoneCenter(i), 0, i === 0 ? 0 : 0); P.vel.set(0, 0, 0);
+  P.pos.y = groundAt(P.pos.x, P.pos.z, 50);
+  petObjs.forEach(p => p.g.position.copy(P.pos).add(new THREE.Vector3(rand(-2, 2), 2, rand(-2, 2))));
+  sfx.buy();
+}
+function unlockZone(i) {
+  const Z = ZONES[i];
+  if (save.zones !== i) return;
+  if (save.coins < Z.cost) { toast(`You need 🪙 ${fmt(Z.cost - save.coins)} more coins`); sfx.nope(); return; }
+  save.coins -= Z.cost; save.zones = i + 1; refreshGates(); sfx.fanfare();
+  toast(`${Z.icon} ${Z.name} unlocked!`, 2400);
+  burst(new THREE.Vector3(zoneCenter(i) - ZW / 2, 3, 0), 0xff3355, 40, true);
+  persist(); updateHUD();
+}
+let hatching = false;
+function hatch(egg) {
+  if (hatching) return;
+  if (save.zones <= egg.zone) { toast(`Unlock ${ZONES[egg.zone].name} first`); sfx.nope(); return; }
+  if (save[egg.cur] < egg.cost) { toast(`Not enough ${egg.cur === 'gems' ? 'gems 💎' : 'coins 🪙'}`); sfx.nope(); return; }
+  if (save.pets.length >= 40) { toast('Pet inventory full (40). Delete some pets first.'); sfx.nope(); return; }
+  save[egg.cur] -= egg.cost;
+  let tot = 0; for (const k in egg.table) tot += egg.table[k];
+  let r = Math.random() * tot, got = Object.keys(egg.table)[0];
+  for (const k in egg.table) if ((r -= egg.table[k]) < 0) { got = k; break; }
+  const pet = { id: Date.now() + Math.floor(Math.random() * 1000), k: got };
+  save.pets.push(pet);
+  if (save.equipped.length < maxEquip()) save.equipped.push(pet.id);
+  else { // auto-swap in if it beats the weakest equipped pet
+    const weakest = save.equipped.map(id => save.pets.find(p => p.id === id)).sort((a, b) => RARITY[PETS[a.k].rar].dmg - RARITY[PETS[b.k].rar].dmg)[0];
+    if (weakest && RARITY[PETS[got].rar].dmg > RARITY[PETS[weakest.k].rar].dmg) save.equipped[save.equipped.indexOf(weakest.id)] = pet.id;
+  }
+  persist(); updateHUD();
+  hatching = true;
+  const h = $('hatch'), eggEl = $('hEgg'), def = PETS[got];
+  h.style.display = 'flex'; eggEl.textContent = egg.em; eggEl.className = 'egg shake'; $('hName').textContent = ''; $('hRar').textContent = '';
+  for (let i = 0; i < 4; i++) tone(300 + i * 60, .1, 'triangle', .12, 1, i * .3);
+  setTimeout(() => {
+    eggEl.textContent = def.em; eggEl.className = 'egg pop';
+    $('hName').textContent = `You hatched a ${def.name}!`;
+    $('hRar').textContent = `${def.rar} · ${RARITY[def.rar].dmg} damage`; $('hRar').style.color = RARITY[def.rar].color;
+    def.rar === 'legendary' || def.rar === 'mythic' ? sfx.fanfare() : sfx.buy();
+    rebuildPets();
+  }, 1300);
+  setTimeout(() => { h.style.display = 'none'; hatching = false; }, 3200);
+}
+$('hatch').addEventListener('pointerdown', () => { if (hatching && $('hEgg').className === 'egg pop') { $('hatch').style.display = 'none'; hatching = false; } });
+function doRebirth() {
+  const c = rebirthCost(save.rebirths);
+  if (save.coins < c) return;
+  Object.assign(save, { coins: 0, power: 1, speed: 1, reach: 1, luck: 1, zones: 1 });
+  save.rebirths++; save.gems += 10;
+  refreshGates(); teleport(0); closeModal(); sfx.fanfare();
+  toast(`♻️ Rebirth ${save.rebirths}! You now earn ${coinMult()}x coins`, 2800);
+  burst(P.pos.clone().add(new THREE.Vector3(0, 3, 0)), 0xb45cff, 60, true);
+  persist(); updateHUD();
+}
+
+// ================= BOSS =================
+let boss = null, bossTimer = 45;
+function spawnBoss() {
+  const z = Math.floor(Math.random() * save.zones);
+  boss = spawnSquishy(z, 'boss'); hpBar(boss);
+  sfx.boss(); toast(`👑 King Squishy appeared in ${ZONES[z].name}!`, 3000);
+  $('boss').style.display = 'block';
+  $('bossName').textContent = `👑 King Squishy · ${ZONES[z].icon} ${ZONES[z].name}`;
+}
+
+// ================= INPUT =================
 const keys = {};
 addEventListener('keydown', e => {
+  if (e.repeat && e.code === 'KeyE') return;
   keys[e.code] = true;
-  if (e.code === 'Space') e.preventDefault();
-  if (e.code === 'KeyE') $('shopBtn').click();
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.code === 'KeyE' && activeInter) activeInter.act();
+  if (e.code === 'Escape') closeModal();
 });
 addEventListener('keyup', e => keys[e.code] = false);
-let camYaw = 0, camPitch = .35, camDist = 16;
-let drag = null;
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+let camYaw = 0, camPitch = .38, camDist = 17;
+let drag = null, holdT = 0;
 const cv = renderer.domElement;
 cv.addEventListener('pointerdown', e => {
   if (actx && actx.state === 'suspended') actx.resume();
+  if (drag) return; // one camera/squeeze pointer at a time
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+  holdT = .22; tryPop(e.clientX, e.clientY, false);
 });
 addEventListener('pointermove', e => {
   if (!drag || drag.id !== e.pointerId) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY;
-  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-  if (drag.moved) {
-    camYaw -= dx * .006;
-    camPitch = Math.min(1.25, Math.max(.05, camPitch + dy * .005));
-  }
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 10) drag.moved = true;
+  if (drag.moved) { camYaw -= dx * .006; camPitch = clamp(camPitch + dy * .005, .05, 1.3); }
 });
-addEventListener('pointerup', e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  if (!drag.moved) tryPop(e.clientX, e.clientY);
-  drag = null;
-});
-cv.addEventListener('wheel', e => { camDist = Math.min(40, Math.max(6, camDist + e.deltaY * .02)); e.preventDefault(); }, { passive: false });
-
-// Touch joystick
+const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', e => { camDist = clamp(camDist + e.deltaY * .02, 7, 45); e.preventDefault(); }, { passive: false });
 const joy = { x: 0, y: 0, id: null };
 const joyEl = $('joy'), knob = joyEl.querySelector('i');
-joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); e.stopPropagation(); });
+joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); });
 joyEl.addEventListener('pointermove', e => { if (joy.id === e.pointerId) moveJoy(e); });
 const endJoy = () => { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
 joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
 function moveJoy(e) {
   const r = joyEl.getBoundingClientRect();
-  let x = (e.clientX - r.left - 60) / 45, y = (e.clientY - r.top - 60) / 45;
+  let x = (e.clientX - r.left - 65) / 45, y = (e.clientY - r.top - 65) / 45;
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-  joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 35}px,${y * 35}px)`;
+  joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 38}px,${y * 38}px)`;
 }
-$('jumpBtn').addEventListener('pointerdown', e => { keys.Space = true; e.stopPropagation(); });
+$('jumpBtn').addEventListener('pointerdown', () => keys.Space = true);
 $('jumpBtn').addEventListener('pointerup', () => keys.Space = false);
+$('jumpBtn').addEventListener('pointercancel', () => keys.Space = false);
+let activeInter = null;
+$('prompt').onclick = () => activeInter && activeInter.act();
 
-// ---------- Popping ----------
+// ================= POPPING =================
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let combo = 0, comboT = 0;
-function tryPop(cx, cy) {
+function tryPop(cx, cy, repeat) {
   ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects(squishies.map(s => s.body), false);
-  if (!hits.length) return;
+  const hits = ray.intersectObjects(squishies.filter(s => s.g.visible).map(s => s.body), false);
+  if (!hits.length) return false;
   const sq = hits[0].object.userData.sq;
-  const reach = 9 + save.reach * 3;
-  const d = Math.hypot(sq.g.position.x - P.pos.x, sq.g.position.z - P.pos.z);
-  if (d > reach) { toast('Get closer! 🏃'); sfx.nope(); return; }
-  // squeeze!
-  sq.squishV -= 9; sq.hp -= save.power;
-  // face the squishy and wave the arm
+  const reach = 10 + save.reach * 3 + sq.T.r;
+  if (Math.hypot(sq.g.position.x - P.pos.x, sq.g.position.z - P.pos.z) > reach) { if (!repeat) { toast('Get closer! 🏃', 900); sfx.nope(); } return false; }
   P.yaw = Math.atan2(sq.g.position.x - P.pos.x, sq.g.position.z - P.pos.z);
-  P.punch = .25;
-  sfx.squish();
-  if (sq.hp <= 0) pop(sq);
-  else floatText(`${Math.max(0, sq.hp)}/${sq.maxHp}`, sq.g.position.clone().add(new THREE.Vector3(0, sq.T.r + 1, 0)), '#fff');
+  P.punch = .18;
+  damage(sq, save.power, false);
+  return true;
+}
+function damage(sq, dmg, byPet) {
+  if (sq.dead) return;
+  sq.hp -= dmg; sq.squishV -= byPet ? 5 : 9;
+  if (!byPet) sfx.squish();
+  if (sq.hp <= 0) return pop(sq);
+  if (sq.maxHp > 1) hpBar(sq);
+  if (!byPet) floatText(`-${dmg}`, sq.g.position.clone().add(new THREE.Vector3(rand(-.5, .5), sq.T.r + .5, 0)), '#fff', 18);
 }
 function pop(sq) {
-  const i = squishies.indexOf(sq); if (i < 0) return;
-  squishies.splice(i, 1);
+  sq.dead = true;
+  const i = squishies.indexOf(sq); if (i >= 0) squishies.splice(i, 1);
   combo = comboT > 0 ? combo + 1 : 1; comboT = 2.5;
-  const mult = 1 + Math.min(combo - 1, 20) * .1;
-  const coins = Math.round(sq.T.coins * mult);
-  save.coins += coins; save.popped++; save.xp += sq.T.xp;
-  burst(sq.g.position, sq.body.material.color, sq.type === 'chonk' ? 40 : 22, sq.type === 'rainbow');
-  sfx.pop(sq.type === 'chonk' ? .7 : sq.type === 'golden' ? 1.5 : 1);
-  setTimeout(sfx.coin, 90);
+  const cm = 1 + Math.min(combo - 1, 30) * .05;
+  const coins = Math.max(1, Math.round(sq.T.coins * ZONES[sq.zone].mult * coinMult() * cm));
+  save.coins += coins; save.popped++;
+  const gems = sq.T.gems || 0; save.gems += gems;
+  const top = sq.g.position.clone().add(new THREE.Vector3(0, sq.T.r, 0));
+  burst(sq.g.position, sq.body.material.color, sq.type === 'boss' ? 90 : sq.type === 'chonk' ? 40 : 22, sq.type === 'rainbow' || sq.type === 'boss');
+  spewCoins(top, clamp(Math.ceil(Math.log2(coins + 1)), 2, sq.type === 'boss' ? 30 : 10));
+  if (gems) spewCoins(top, Math.min(gems, 10), true);
+  sfx.pop(sq.type === 'boss' ? .5 : sq.type === 'chonk' ? .7 : sq.type === 'golden' ? 1.5 : 1);
+  setTimeout(sfx.coin, 120);
   const col = sq.type === 'golden' ? '#ffd700' : sq.type === 'rainbow' ? '#ff7cf0' : '#ffcc33';
-  floatText(`+${coins} 🪙`, sq.g.position.clone().add(new THREE.Vector3(0, sq.T.r + 1, 0)), col);
-  if (sq.type === 'golden') toast('✨ GOLDEN SQUISHY! ✨');
-  if (combo > 1) { $('combo').textContent = `COMBO x${combo}!`; $('combo').style.opacity = 1; }
-  scene.remove(sq.g);
-  sq.body.geometry.dispose(); sq.body.material.dispose();
-  persist(); updateUI();
-  setTimeout(() => spawnSquishy(), rand(800, 2500));
+  floatText(`+${fmt(coins)} 🪙${gems ? `  +${gems} 💎` : ''}`, top.clone().add(new THREE.Vector3(0, 1, 0)), col, sq.type === 'boss' ? 34 : 24);
+  if (sq.type === 'golden') toast('✨ GOLDEN SQUISHY! ✨', 1200);
+  if (combo > 2) { $('combo').textContent = `COMBO x${combo}!`; $('combo').style.opacity = 1; }
+  questProgress('pop'); questProgress('coins', coins);
+  if (sq.type === 'chonk') questProgress('chonk');
+  if (sq.type === 'golden') questProgress('golden');
+  if (sq.type === 'boss') {
+    boss = null; bossTimer = 90; save.bosses++; $('boss').style.display = 'none';
+    questProgress('boss'); sfx.fanfare(); toast('👑 King Squishy defeated!', 2600);
+  }
+  scene.remove(sq.g); sq.body.material.dispose();
+  dirty = true; updateHUD();
+  if (sq.type !== 'boss') setTimeout(() => spawnSquishy(sq.zone), rand(600, 2200));
 }
 
-// ---------- Main loop ----------
-const tmp = new THREE.Vector3();
-let last = performance.now(), running = false;
-function collide(nx, nz, y) {
-  for (const s of solids) {
-    if (y + .3 >= s.top || y + PH <= s.bottom) continue; // standing above / below it
-    if (nx > s.minX - PR && nx < s.maxX + PR && nz > s.minZ - PR && nz < s.maxZ + PR) return s;
-  }
-  return null;
-}
-function step(dt) {
-  // movement relative to camera
+// ================= MAIN LOOP =================
+let running = false, curZone = 0, bannerT;
+const tmpV = new THREE.Vector3(), skyTarget = new THREE.Color();
+function step(dt, t) {
+  // ---- player movement ----
   let fx = 0, fz = 0;
   if (keys.KeyW || keys.ArrowUp) fz += 1;
   if (keys.KeyS || keys.ArrowDown) fz -= 1;
   if (keys.KeyA || keys.ArrowLeft) fx -= 1;
   if (keys.KeyD || keys.ArrowRight) fx += 1;
   fx += joy.x; fz -= joy.y;
-  const len = Math.hypot(fx, fz);
-  const speed = 12 + save.speed * 2;
+  const len = Math.hypot(fx, fz), speed = 12 + save.speed * 2;
   let mx = 0, mz = 0;
-  if (len > .1) {
-    const s = Math.min(1, len) / len;
-    const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-    // camera looks toward -forward; forward = (-sin, -cos)
-    mx = (-sin * fz + cos * fx) * s * speed;
-    mz = (-cos * fz - sin * fx) * s * speed;
-    const targetYaw = Math.atan2(mx, mz);
-    let dy = targetYaw - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    P.yaw += dy * Math.min(1, dt * 12);
-    P.walk += dt * speed * .7;
+  if (modalKind || hatching) { fx = fz = 0; }
+  if (len > .1 && !modalKind && !hatching) {
+    const s = Math.min(1, len) / len, sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+    mx = (-sin * fz + cos * fx) * s * speed; mz = (-cos * fz - sin * fx) * s * speed;
+    let dy = Math.atan2(mx, mz) - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    P.yaw += dy * Math.min(1, dt * 12); P.walk += dt * speed * .7;
   } else P.walk *= .85;
-  // horizontal with step-up for small ledges
-  const nx = P.pos.x + mx * dt, nz = P.pos.z + mz * dt;
   const tryMove = (x, z) => {
-    const hit = collide(x, z, P.pos.y);
-    if (!hit) return true;
-    if (P.onGround && hit.top - P.pos.y <= 1.05) { P.pos.y = hit.top; return true; } // step up
+    const hit = collide(x, z, P.pos.y); if (!hit) return true;
+    if (P.onGround && hit.top - P.pos.y <= 1.05) { P.pos.y = hit.top; return true; }
     return false;
   };
+  const nx = P.pos.x + mx * dt, nz = P.pos.z + mz * dt;
   if (tryMove(nx, P.pos.z)) P.pos.x = nx;
   if (tryMove(P.pos.x, nz)) P.pos.z = nz;
-  // vertical
-  if (keys.Space && P.onGround) { P.vel.y = 17; P.onGround = false; sfx.jump(); }
-  P.vel.y -= 50 * dt;
-  P.pos.y += P.vel.y * dt;
+  if (keys.Space && P.onGround && !modalKind) { P.vel.y = 17; P.onGround = false; sfx.jump(); }
+  P.vel.y -= 50 * dt; P.pos.y += P.vel.y * dt;
   const floor = groundAt(P.pos.x, P.pos.z, P.pos.y + .5 - Math.min(0, P.vel.y * dt));
-  if (P.pos.y <= floor) { P.pos.y = floor; P.vel.y = 0; P.onGround = true; }
-  else if (P.pos.y > floor + .05) P.onGround = false;
+  if (P.pos.y <= floor) { P.pos.y = floor; P.vel.y = 0; P.onGround = true; } else if (P.pos.y > floor + .05) P.onGround = false;
+  P.pos.x = clamp(P.pos.x, -ZW / 2 + 1.5, zoneCenter(ZONES.length - 1) + ZW / 2 - 1.5); P.pos.z = clamp(P.pos.z, -ZD + 1.5, ZD - 1.5);
 
-  // avatar pose
-  player.position.copy(P.pos);
-  player.rotation.y = P.yaw;
+  player.position.copy(P.pos); player.rotation.y = P.yaw;
   const sw = Math.sin(P.walk) * .8 * Math.min(1, len);
   if (!P.onGround) { armL.rotation.x = armR.rotation.x = -2.6; legL.rotation.x = .4; legR.rotation.x = -.4; }
   else { armL.rotation.x = sw; armR.rotation.x = -sw; legL.rotation.x = -sw; legR.rotation.x = sw; }
-  if (P.punch > 0) { P.punch -= dt; armR.rotation.x = -1.6; }
+  if (P.punch > 0) { P.punch -= dt; armR.rotation.x = -1.7; armL.rotation.x = -1.2; }
+  nameTag.position.set(P.pos.x, P.pos.y + 5.4 + (crown.visible ? .6 : 0), P.pos.z);
+  crown.rotation.y += dt;
 
-  // camera
-  const tgt = tmp.set(P.pos.x, P.pos.y + 3.2, P.pos.z);
-  camera.position.set(
-    tgt.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-    tgt.y + Math.sin(camPitch) * camDist,
-    tgt.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
-  );
+  // ---- hold to keep squeezing ----
+  if (drag && !drag.moved) { holdT -= dt; if (holdT <= 0) { holdT = .16; tryPop(drag.x, drag.y, true); } }
+
+  // ---- camera ----
+  const tgt = tmpV.set(P.pos.x, P.pos.y + 3.2, P.pos.z);
+  camera.position.set(tgt.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist, tgt.y + Math.sin(camPitch) * camDist, tgt.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
   camera.lookAt(tgt);
   sun.position.set(P.pos.x + 40, 80, P.pos.z + 30); sun.target.position.copy(P.pos);
 
-  // squishies: wander, hop, wobble, flee a bit (golden ones run!)
-  const t = performance.now() / 1000;
+  // ---- zone ambience ----
+  const z = zoneOf(P.pos.x);
+  if (z !== curZone) {
+    curZone = z; const Z = ZONES[z];
+    const b = $('zoneBanner'); b.innerHTML = `${Z.icon} ${Z.name}<small>${Z.mult}x coins</small>`; b.classList.add('show');
+    clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 2200);
+  }
+  skyTarget.setHex(ZONES[z].sky);
+  scene.background.lerp(skyTarget, Math.min(1, dt * 2)); scene.fog.color.copy(scene.background);
+  hemi.intensity += (ZONES[z].light - hemi.intensity) * Math.min(1, dt * 2);
+  sun.intensity = hemi.intensity;
+
+  // ---- squishies ----
   for (const sq of squishies) {
-    sq.turnT -= dt;
     const dx = sq.g.position.x - P.pos.x, dz = sq.g.position.z - P.pos.z, dist = Math.hypot(dx, dz);
-    if (sq.type === 'golden' && dist < 12) sq.dir = Math.atan2(dx, dz) + rand(-.4, .4);
+    sq.g.visible = dist < 115;
+    if (!sq.g.visible) continue;
+    sq.turnT -= dt;
+    const flee = sq.type === 'golden' && dist < 13;
+    if (flee) sq.dir = Math.atan2(dx, dz) + rand(-.4, .4);
+    else if (sq.type === 'boss' && dist < 30 && dist > 6) sq.dir = Math.atan2(-dx, -dz); // the king comes for you
     else if (sq.turnT <= 0) { sq.dir += rand(-1.5, 1.5); sq.turnT = rand(1.5, 4); }
-    const sp = sq.T.speed * (sq.type === 'golden' && dist < 12 ? 3.2 : 1);
-    let x = sq.g.position.x + Math.sin(sq.dir) * sp * dt, z = sq.g.position.z + Math.cos(sq.dir) * sp * dt;
-    const lim = WORLD - 3;
-    if (Math.abs(x) > lim || Math.abs(z) > lim) { sq.dir += Math.PI; x = Math.max(-lim, Math.min(lim, x)); z = Math.max(-lim, Math.min(lim, z)); }
-    sq.g.position.x = x; sq.g.position.z = z;
+    const sp = sq.T.speed * (flee ? 3 : 1) * (sq.squish < -.3 ? .3 : 1);
+    const cx = zoneCenter(sq.zone), lx = ZW / 2 - 3 - sq.T.r, lz = ZD - 3 - sq.T.r;
+    let x = sq.g.position.x + Math.sin(sq.dir) * sp * dt, zz = sq.g.position.z + Math.cos(sq.dir) * sp * dt;
+    if (Math.abs(x - cx) > lx || Math.abs(zz) > lz) { sq.dir += Math.PI; x = clamp(x, cx - lx, cx + lx); zz = clamp(zz, -lz, lz); }
+    sq.g.position.x = x; sq.g.position.z = zz;
     let dr = sq.dir - sq.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     sq.g.rotation.y += dr * Math.min(1, dt * 4);
-    // hop
     sq.hop += dt * (3 + sp);
-    const hop = Math.abs(Math.sin(sq.hop)) * sq.T.r * .45;
-    const base = groundAt(x, z, 50) + sq.T.r * .85;
+    const hop = Math.abs(Math.sin(sq.hop)) * sq.T.r * (sq.type === 'boss' ? .25 : .45);
+    const base = groundAt(x, zz, sq.baseY + 1.2) + sq.T.r * sq.flat;
     sq.baseY += (base - sq.baseY) * Math.min(1, dt * 8);
     sq.g.position.y = sq.baseY + hop;
-    // squish spring
-    sq.squishV += (-sq.squish * 120 - sq.squishV * 10) * dt;
+    sq.squishV += (-sq.squish * 130 - sq.squishV * 9) * dt;
     sq.squish += sq.squishV * dt;
-    const landing = 1 - Math.abs(Math.sin(sq.hop)); // flatten a touch when landing
-    const sy = Math.max(.35, 1 + sq.squish * .08 - landing * .08);
-    sq.g.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
+    const landing = 1 - Math.abs(Math.sin(sq.hop));
+    const sy = Math.max(.35, 1 + sq.squish * .09 - landing * .1);
+    sq.inner.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
     if (sq.type === 'rainbow') { sq.hue = (sq.hue + dt * .3) % 1; sq.body.material.color.setHSL(sq.hue, .85, .65); }
     if (sq.type === 'golden') sq.body.material.emissive.setHSL(.12, 1, .2 + Math.sin(t * 6) * .1);
   }
+  if (boss) $('bossBar').style.width = (clamp(boss.hp / boss.maxHp, 0, 1) * 100) + '%';
+  bossTimer -= dt; if (!boss && bossTimer <= 0) spawnBoss();
 
-  // particles
+  // ---- pets ----
+  const n = petObjs.length;
+  petObjs.forEach((p, i) => {
+    p.bob += dt * 5; p.cd -= dt;
+    if (p.target && (p.target.dead || p.target.g.position.distanceTo(P.pos) > 26)) p.target = null;
+    if (!p.target && p.cd <= 0) {
+      let best = null, bd = 18;
+      for (const sq of squishies) {
+        const d = sq.g.position.distanceTo(P.pos);
+        if (d < bd && petObjs.filter(o => o.target === sq).length < (sq.maxHp > 3 ? 3 : 1)) { bd = d; best = sq; }
+      }
+      p.target = best;
+    }
+    let goal;
+    if (p.target) {
+      const a = (i / Math.max(1, n)) * 6.28;
+      goal = tmpV.copy(p.target.g.position).add(new THREE.Vector3(Math.cos(a) * (p.target.T.r + 1), .4, Math.sin(a) * (p.target.T.r + 1)));
+      if (p.g.position.distanceTo(goal) < 1.6 && p.cd <= 0) {
+        p.cd = .65; damage(p.target, p.dmg, true);
+        p.g.scale.set(.95, .55, .95); // squeeze pose
+      }
+    } else {
+      const a = P.yaw + Math.PI + (i - (n - 1) / 2) * .7;
+      goal = tmpV.set(P.pos.x + Math.sin(a) * 3.5, P.pos.y + 1.2, P.pos.z + Math.cos(a) * 3.5);
+    }
+    goal.y += .4 + Math.sin(p.bob) * .3 + (p.def.wings ? 1 : 0);
+    p.g.position.lerp(goal, Math.min(1, dt * (p.target ? 8 : 5)));
+    const look = p.target ? p.target.g.position : P.pos;
+    p.g.rotation.y = Math.atan2(look.x - p.g.position.x, look.z - p.g.position.z);
+    p.g.scale.lerp(tmpV.set(.75, .75, .75), Math.min(1, dt * 10));
+    p.g.children.forEach(c => { if (c.userData.wing) c.rotation.z = c.userData.wing * Math.sin(p.bob * 3) * .5; });
+  });
+
+  // ---- interactables ----
+  let best = null, bd = 1e9;
+  for (const it of interactables) {
+    if (it.spin) it.mesh.rotation.y += dt;
+    else if (it.mesh) it.mesh.rotation.y += dt * .5;
+    if (it.hidden && it.hidden()) continue;
+    const d = Math.hypot(it.pos.x - P.pos.x, it.pos.z - P.pos.z);
+    if (d < it.r && d < bd) { bd = d; best = it; }
+  }
+  activeInter = modalKind || hatching ? null : best;
+  const pr = $('prompt');
+  if (activeInter) {
+    const html = `<kbd>E</kbd>${activeInter.label()}`;
+    if (pr.innerHTML !== html) pr.innerHTML = html;
+    pr.classList.toggle('no', !activeInter.ok()); pr.style.display = 'block';
+  } else pr.style.display = 'none';
+
+  // ---- effects ----
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
-    p.life -= dt; p.v.y -= 30 * dt;
-    p.m.position.addScaledVector(p.v, dt);
+    p.life -= dt; p.v.y -= 30 * dt; p.m.position.addScaledVector(p.v, dt);
     if (p.m.position.y < .15) { p.m.position.y = .15; p.v.y *= -.4; p.v.x *= .7; p.v.z *= .7; }
     p.m.rotation.x += p.spin.x * dt; p.m.rotation.y += p.spin.y * dt;
     p.m.material.opacity = Math.min(1, p.life * 2);
     if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); }
   }
-  for (const c of scene.userData.clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 140) c.position.x = -140; }
-
+  for (let i = coinsFx.length - 1; i >= 0; i--) {
+    const c = coinsFx[i]; c.t += dt; c.m.rotation.y += dt * 10; c.m.rotation.x = 1.2;
+    if (c.t < .45) { c.v.y -= 30 * dt; c.m.position.addScaledVector(c.v, dt); }
+    else {
+      const to = tmpV.set(P.pos.x, P.pos.y + 3, P.pos.z).sub(c.m.position), d = to.length();
+      c.m.position.addScaledVector(to.normalize(), Math.min(d, (15 + c.t * 40) * dt));
+      if (d < .8 || c.t > 2.5) { scene.remove(c.m); coinsFx.splice(i, 1); if (Math.random() < .3) tone(1500 + Math.random() * 300, .05, 'square', .03); }
+    }
+  }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i]; r.t += dt; r.m.scale.setScalar(1 + r.t * 14); r.m.material.opacity = .8 * (1 - r.t / .5);
+    if (r.t > .5) { scene.remove(r.m); r.m.material.dispose(); rings.splice(i, 1); }
+  }
+  for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 360) c.position.x = -120; }
+  if (scene.userData.water) scene.userData.water.material.opacity = .7 + Math.sin(t * 2) * .06;
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) { combo = 0; $('combo').style.opacity = 0; } }
 }
+let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (running) step(dt);
+  if (running) step(dt, now / 1000);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
 $('play').onclick = () => {
-  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  initAudio(); if (actx && actx.state === 'suspended') actx.resume();
   $('title').style.display = 'none'; running = true;
-  toast('Pop the squishies! 🫧');
+  curZone = -1; // trigger the zone banner
+  toast(save.popped ? 'Welcome back! 🫧' : 'Click squishies to pop them! 🫧', 2200);
 };
-step(0); updateUI();
+
+// ================= BOOT =================
+if (!save.quest) newQuest();
+refreshGates(); fillZones(); rebuildPets(); updateHUD(); renderBoard();
+P.pos.y = groundAt(0, 0, 50);
+step(0, 0);
 requestAnimationFrame(loop);
-window.__game = { squishies, P, save, tryPop, camera };
+window.__game = { squishies, P, save, camera, damage, spawnBoss, unlockZone, hatch, EGGS, teleport, petObjs, get boss() { return boss; } };
 })();
 </script>
 </body>
