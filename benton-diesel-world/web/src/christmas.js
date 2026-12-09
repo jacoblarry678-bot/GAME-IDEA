@@ -46,7 +46,7 @@ function helpers(data) {
 
 // The decorations (shared by the event and its setup): a decorated tree
 // (its spiral of lights goes into `lights`), presents, candy canes, snowmen.
-function decorKit(add, box, lights) {
+export function decorKit(add, box, lights) {
   const tree = (x, z, scale = 1, ground = 0) => {
     const y0 = ground + G;
     box([0.8 * scale, 1.4 * scale, 0.8 * scale], [x, y0, z], BROWN, 'Wood', { collide: 0 });

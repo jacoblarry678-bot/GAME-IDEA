@@ -49,6 +49,38 @@ It is drawn as its own realistic game rather than a copy of the Roblox look:
   check table (some with x-ray scanners) and a walk-through metal detector
   that beeps and flashes green as you pass. Officers in white shirts check
   bags and wave you in. ⚙ Settings has **Back to my car**.
+- **Benton Holidays is back, with the new Eggnog & Cookie Trail and
+  holiday overlays (browser only).** The season has switched from the
+  haunt to Christmas: the Plaza tree, Main Street's lights, the lights on
+  every ride, snow, Santa walking the park, Santa's Workshop backstage and
+  the Christmas trails. The decorations now reach the newer areas too:
+  - **Natural Kingdom:** lights across Kingdom Walk, wreaths on its lamps,
+    bulbs round the Sunstone's pool and up its arch, lights along the
+    Kingdom Bridge, and trees at every land's plaza.
+  - **Fiesta Plaza:** luminarias along the Fiesta Trail, poinsettias round
+    the fountain, star piñatas, and a tree.
+  - **The Lower Lot:** strands of lights across the avenue and trees of
+    lights, with a giant one in Neon District.
+
+  The **Eggnog & Cookie Trail** is a new kind of Christmas trail. It is not
+  a walkthrough: it is nine gingerbread huts round the resort, from the
+  Plaza out to Natural Kingdom, Fiesta Plaza and the Lower Lot. An elf at
+  each counter hands out a free eggnog (E) and a free cookie (F), with a
+  different flavor at every hut, from Classic Eggnog and a Gingerbread Man
+  to Rompope and a Polvorón. Each hut stamps your trail card, and stamping
+  all nine earns 100 bucks. The trail map is by the first hut, in the
+  Plaza.
+
+  Seven rides get **holiday overlays**: a candy-cane arch with gold stars,
+  decorations round the entrance, and snow, fireworks and holiday confetti
+  on the ride.
+  - Cyclone: Blizzard Warning
+  - Harbor Run: Parade of Lights
+  - RC Race: Toy Shop Grand Prix
+  - Benton Blitz: Runaway Sleigh
+  - Flying Fire: Yule Blaze
+  - Savanna Trek: Safari of Lights
+  - The Mexico Tour: Noche de Posadas
 - **Benton Haunt has closed for the year, and The Lion's Breath opens in
   Savanna Reach (browser only).** The haunt houses are shut and their
   facades are coming down. The scare zones and the haunt food are gone,

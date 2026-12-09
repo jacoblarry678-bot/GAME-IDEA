@@ -357,6 +357,10 @@ export class Effects {
       // a burst of snow: white flakes everywhere and a cloud of powder
       this.confetti(new THREE.Vector3(at.x, at.y, at.z), new THREE.Vector3(12, 4, 10), 520, [0xffffff, 0xf2f8ff, 0xe0f0ff, 0xd8e8f4]);
       this.emit('mist', new THREE.Vector3(at.x, at.y + 1, at.z), { duration: 2.5 });
+    } else if (kind === 'xmas') {
+      // holiday confetti: red, green, gold and white, with a puff of snow
+      this.confetti(new THREE.Vector3(at.x, at.y, at.z), new THREE.Vector3(10, 3, 8), 420, [0xc8102e, 0x1e8a3a, 0xf0c040, 0xffffff, 0xff3a3a]);
+      this.emit('mist', new THREE.Vector3(at.x, at.y + 1, at.z), { duration: 1.5 });
     } else if (kind === 'summer') {
       // summer confetti: beach colors, and a little spray
       this.confetti(new THREE.Vector3(at.x, at.y, at.z), new THREE.Vector3(10, 3, 8), 420, [0xff6a1a, 0xf2c418, 0x3ad0d0, 0xff4a8a, 0x2a6ad8, 0xffffff]);

@@ -69,6 +69,9 @@ import { buildWinTheCrown, WinTheCrownSite } from './wincrown.js';
 import { buildJungleRaid, JungleRaidSite } from './jungleraid.js';
 import { buildBlackline, BlacklineSite, RIDE_ID as BL_ID } from './blackline.js';
 import { buildSummerOverlays, SummerOverlaySite } from './summeroverlays.js';
+import { buildXmasOverlays, XmasOverlaySite } from './xmasoverlays.js';
+import { buildEggnogTrail, EggnogTrail } from './eggnogtrail.js';
+import { buildXmasDecor } from './xmasdecor.js';
 import { buildLowerLot, LowerLotSite } from './lowerlot.js';
 import { buildSnowball, SnowballSite } from './snowball.js';
 import { buildNeonGliders, NeonGlidersSite } from './neongliders.js';
@@ -248,6 +251,14 @@ async function main() {
   // Benton Holidays: decorations, ride lights and Santa's Workshop (after
   // every ride is in, so they all get lights and the decorations miss them)
   const xmasLayout = CHRISTMAS ? buildChristmas(data) : null;
+  // ...and out in Natural Kingdom, Fiesta Plaza and the Lower Lot
+  if (CHRISTMAS) console.log('holiday decorations in the new areas:', JSON.stringify(buildXmasDecor(data)));
+  // the Eggnog & Cookie Trail: nine gingerbread huts handing out free treats
+  const egLayout = CHRISTMAS ? buildEggnogTrail(data) : null;
+  // holiday overlays: seven rides get Christmas makeovers (after the
+  // decorations, so their own decorations keep clear of them)
+  const xoLayout = CHRISTMAS ? buildXmasOverlays(data) : null;
+  if (xoLayout) console.log('holiday overlays:', xoLayout.overlays.map((o) => `${o.name} ${JSON.stringify(o.made)}${o.arch ? ' +arch' : ''}`).join(' | '));
   // Express lines, Front of the Line tickets and extended queues
   buildLineTickets(data);
   const extended = buildExtendedQueues(data);
@@ -285,7 +296,7 @@ async function main() {
   // the walking map guests and cast members find their way with
   let nav = null;
   try {
-    nav = new NavGrid(data, world.terrain, { extra: HAUNT_OVER ? [] : [[BS.x0, BS.z0, BS.x1, BS.z1]] });
+    nav = new NavGrid(data, world.terrain, { extra: HAUNT_OVER && !CHRISTMAS ? [] : [[BS.x0, BS.z0, BS.x1, BS.z1]] });
     nav.gateGroup = nav.comp[nav.nearest(0, 0.42, 279, 15)];
   } catch (e) {
     console.warn('walking map failed, guests stroll the old walkways', e);
@@ -388,6 +399,8 @@ async function main() {
   game.transit = transit;
   const christmas = xmasLayout ? new Christmas({ scene, data, layout: xmasLayout, people, bubbles, player, sim, hooks: { sound: (k) => audio.ui(k), toast: (text, kind) => game.ui?.toast(text, kind) } }) : null;
   game.christmas = christmas;
+  const eggnog = egLayout ? new EggnogTrail({ layout: egLayout, sim, player, people, cfg, hooks: { sound: (k) => audio.ui(k), toast: (text, kind) => game.ui?.toast(text, kind) } }) : null;
+  game.eggnog = eggnog;
   game.entrance = entrance;
   // the park day: hours, announcements, the gate, chains and shutters, closing time
   const parkDay = new ParkDay({
@@ -421,6 +434,7 @@ async function main() {
   const lbSite = new LionsBreathSite({ toast: (text, kind) => game.ui?.toast(text, kind) }, lbLayout);
   const llSite = new LowerLotSite({ toast: (text, kind) => game.ui?.toast(text, kind) }, llLayout);
   const soSite = soLayout ? new SummerOverlaySite({ toast: (text, kind) => game.ui?.toast(text, kind) }, soLayout) : null;
+  const xoSite = xoLayout ? new XmasOverlaySite({ toast: (text, kind) => game.ui?.toast(text, kind) }, xoLayout) : null;
   const blSite = new BlacklineSite({ sound: (k) => audio.ui(k), toast: (text, kind) => game.ui?.toast(text, kind), voice: (text) => audio.voice.say(text, { interrupt: true }), crackle: () => audio.crackle(), rumble: () => audio.rumble(player.pos) }, blLayout);
   const ssSite = SUMMER ? new SunSwingerSite({ sound: (k) => audio.ui(k), toast: (text, kind) => game.ui?.toast(text, kind) }, summerLayout) : null;
   const ovSite = new OverrideSite({ sound: (k) => audio.ui(k), toast: (text, kind) => game.ui?.toast(text, kind) }, ovLayout);
@@ -630,6 +644,7 @@ async function main() {
     // shuttles, parkway traffic and your car
     transit.update(dt, camera.position);
     christmas?.update(dt, camera.position, indoor);
+    eggnog?.update(dt, camera.position, started);
     if (player.riding?.transit) {
       const m = transit.seatMatrix();
       if (m) player.riding.matrix = m;
@@ -731,6 +746,7 @@ async function main() {
     wcSite.update(dt, player.pos, started);
     jraSite.update(dt, player.pos, started);
     soSite?.update(dt, player.pos, started);
+    xoSite?.update(dt, player.pos, started);
     llSite.update(dt, player.pos, started);
     sbwSite.update(dt, player.pos, started);
     glSite.update(dt, player.pos, started);

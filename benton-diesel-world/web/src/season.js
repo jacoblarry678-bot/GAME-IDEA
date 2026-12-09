@@ -5,9 +5,11 @@
 export const HAUNT_OVER = true;
 // (the setup is done...)
 export const XMAS_SETUP = false;
-// (Benton Holidays, with its Christmas trails, has closed for the year,
-// and the New Year's fireworks are back to Benton Nights)
-export const CHRISTMAS = false;
+// Benton Holidays is on, through January 1: the decorations (now out in
+// Natural Kingdom, Fiesta Plaza and the Lower Lot too), Santa's Workshop,
+// the Christmas trails, the new Eggnog & Cookie Trail of free treat huts,
+// and holiday overlays on seven rides.
+export const CHRISTMAS = true;
 export const XMAS_OVER = false;
 // Wolverine, past Backwoods, is open.
 export const WOLVERINE_OPEN = true;

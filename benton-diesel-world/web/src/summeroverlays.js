@@ -69,214 +69,85 @@ const KITS = {
 // how much room each kind of decoration needs (radius) and how tall it is
 const SIZE = { torch: [0.6, 3.6], umbrella: [2, 3.8], mister: [0.8, 3.6], palm: [2.2, 9], stand: [2.8, 4], balls: [1.4, 1.8], bigball: [1.5, 3], bunting: [4.6, 5], ring: [0.7, 2.4], boat: [2.2, 5], hay: [1.5, 2.2], chequer: [0.8, 5.4], surf: [1.8, 3.2], thermo: [1, 5], rockets: [1, 1.6] };
 
-export function buildSummerOverlays(data) {
-  const W = helpers(data);
-  const { add, box, sign, cf } = W;
-  data.tags.Campfire = data.tags.Campfire || [];
-  data.tags.SteamVent = data.tags.SteamVent || [];
-  data.staffSpots = data.staffSpots || [];
+// The placement engine every season's overlays share: what's round a
+// ride's entrance (solid things, paths, tracks, queue lines), whether a spot
+// is free and reachable from the entrance, a spot for each decoration, and
+// a place for the arch over the way in.
+export function overlaySite(data, cfg, ride, SIZE) {
   const hidden = new Set(data.hidden || []);
-  const RY = (a) => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)];
-  const RZ = (a) => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1];
   const m4 = new THREE.Matrix4(), P = new THREE.Vector3();
-  const out = { overlays: [] };
+  const E = [cfg.entrance[0], cfg.entrance[2]];
+  const R0 = 46;
+  const near = (x, z, r = R0) => Math.abs(x - E[0]) < r && Math.abs(z - E[1]) < r;
 
-  for (const ov of OVERLAYS) {
-    const cfg = data.config.Rides.find((r) => r.id === ov.id), ride = data.rides.find((r) => r.id === ov.id);
-    if (!cfg || !ride) continue;
-    const E = [cfg.entrance[0], cfg.entrance[2]];
-    const R0 = 46;
-    const near = (x, z, r = R0) => Math.abs(x - E[0]) < r && Math.abs(z - E[1]) < r;
-
-    // ---- what's around the entrance: solid things, paths, tracks, queues
-    const solids = [], paths = [];
-    data.static.forEach((p, i) => {
-      if (hidden.has(i) || !near(p[4], p[6], R0 + 60)) return;
-      const ex = (Math.abs(p[7]) * p[1] + Math.abs(p[8]) * p[2] + Math.abs(p[9]) * p[3]) / 2;
-      const ey = (Math.abs(p[10]) * p[1] + Math.abs(p[11]) * p[2] + Math.abs(p[12]) * p[3]) / 2;
-      const ez = (Math.abs(p[13]) * p[1] + Math.abs(p[14]) * p[2] + Math.abs(p[15]) * p[3]) / 2;
-      const top = p[5] + ey, bottom = p[5] - ey;
-      const b = [p[4] - ex, p[4] + ex, bottom, top, p[6] - ez, p[6] + ez, p[19]];
-      if (top < 0.5) {
-        // a walk: a thin slab on the ground, not too wide (not a plaza or
-        // the site's ground)
-        if (ey < 0.2 && Math.min(ex, ez) < 2.6 && Math.max(ex, ez) < 200 && top > G + 0.05) paths.push(b);
-        return;
-      }
-      if (ex * ez > 6000 && top < 1.5) return; // a floor
-      solids.push(b);
-    });
-    const tracks = [];
-    for (const r of data.rides) {
-      if (!r.track) continue;
-      const S = new Sampler(r.track);
-      for (let s = 0; s < r.track.length; s += 1.5) { S.matrixAt(s, m4); P.setFromMatrixPosition(m4); if (near(P.x, P.z, R0 + 10)) tracks.push([P.x, P.y, P.z]); }
+  // ---- what's around the entrance: solid things, paths, tracks, queues
+  const solids = [], paths = [];
+  data.static.forEach((p, i) => {
+    if (hidden.has(i) || !near(p[4], p[6], R0 + 60)) return;
+    const ex = (Math.abs(p[7]) * p[1] + Math.abs(p[8]) * p[2] + Math.abs(p[9]) * p[3]) / 2;
+    const ey = (Math.abs(p[10]) * p[1] + Math.abs(p[11]) * p[2] + Math.abs(p[12]) * p[3]) / 2;
+    const ez = (Math.abs(p[13]) * p[1] + Math.abs(p[14]) * p[2] + Math.abs(p[15]) * p[3]) / 2;
+    const top = p[5] + ey, bottom = p[5] - ey;
+    const b = [p[4] - ex, p[4] + ex, bottom, top, p[6] - ez, p[6] + ez, p[19]];
+    if (top < 0.5) {
+      // a walk: a thin slab on the ground, not too wide (not a plaza or
+      // the site's ground)
+      if (ey < 0.2 && Math.min(ex, ez) < 2.6 && Math.max(ex, ez) < 200 && top > G + 0.05) paths.push(b);
+      return;
     }
-    const queues = [];
-    for (const r of data.rides) {
-      const q = r.queue?.points;
-      if (!q) continue;
-      for (let k = 0; k + 3 < q.length; k += 2) if (near(q[k], q[k + 1], R0 + 40) || near(q[k + 2], q[k + 3], R0 + 40)) queues.push([q[k], q[k + 1], q[k + 2], q[k + 3]]);
+    if (ex * ez > 6000 && top < 1.5) return; // a floor
+    solids.push(b);
+  });
+  const tracks = [];
+  for (const r of data.rides) {
+    if (!r.track) continue;
+    const S = new Sampler(r.track);
+    for (let s = 0; s < r.track.length; s += 1.5) { S.matrixAt(s, m4); P.setFromMatrixPosition(m4); if (near(P.x, P.z, R0 + 10)) tracks.push([P.x, P.y, P.z]); }
+  }
+  const queues = [];
+  for (const r of data.rides) {
+    const q = r.queue?.points;
+    if (!q) continue;
+    for (let k = 0; k + 3 < q.length; k += 2) if (near(q[k], q[k + 1], R0 + 40) || near(q[k + 2], q[k + 3], R0 + 40)) queues.push([q[k], q[k + 1], q[k + 2], q[k + 3]]);
+  }
+  const segDist = (x, z, [ax, az, bx, bz]) => {
+    const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    return Math.hypot(x - ax - dx * t, z - az - dz * t);
+  };
+  const boxHit = (b, x0, x1, y0, y1, z0, z1) => b[0] < x1 && b[1] > x0 && b[2] < y1 && b[3] > y0 && b[4] < z1 && b[5] > z0;
+  const placed = [];
+  // is a circle of radius r at (x, z), h tall, free?
+  const free = (x, z, r, h, { queuePad = 1.4 } = {}) => {
+    for (const b of solids) if (boxHit(b, x - r, x + r, G + 0.05, G + h, z - r, z + r)) return false;
+    for (const b of paths) if (boxHit(b, x - r - 0.4, x + r + 0.4, -1, 1, z - r - 0.4, z + r + 0.4)) return false;
+    for (const s of queues) if (segDist(x, z, s) < r + queuePad) return false;
+    for (const [tx, ty, tz] of tracks) if (Math.hypot(tx - x, tz - z) < r + 4.2 && ty < G + h + 5) return false;
+    for (const [px, pz, pr] of placed) if (Math.hypot(px - x, pz - z) < r + pr + 0.8) return false;
+    return true;
+  };
+  // can you walk from the entrance to (x, z) without going through a wall?
+  const reach = (x, z) => {
+    const n = Math.ceil(Math.hypot(x - E[0], z - E[1]) / 1);
+    for (let k = 1; k < n; k++) {
+      const px = E[0] + ((x - E[0]) * k) / n, pz = E[1] + ((z - E[1]) * k) / n;
+      for (const b of solids) if (b[6] && b[3] > G + 2.5 && b[2] < G + 1 && px > b[0] && px < b[1] && pz > b[4] && pz < b[5]) return false;
     }
-    const segDist = (x, z, [ax, az, bx, bz]) => {
-      const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
-      return Math.hypot(x - ax - dx * t, z - az - dz * t);
-    };
-    const boxHit = (b, x0, x1, y0, y1, z0, z1) => b[0] < x1 && b[1] > x0 && b[2] < y1 && b[3] > y0 && b[4] < z1 && b[5] > z0;
-    const placed = [];
-    // is a circle of radius r at (x, z), h tall, free?
-    const free = (x, z, r, h, { queuePad = 1.4 } = {}) => {
-      for (const b of solids) if (boxHit(b, x - r, x + r, G + 0.05, G + h, z - r, z + r)) return false;
-      for (const b of paths) if (boxHit(b, x - r - 0.4, x + r + 0.4, -1, 1, z - r - 0.4, z + r + 0.4)) return false;
-      for (const s of queues) if (segDist(x, z, s) < r + queuePad) return false;
-      for (const [tx, ty, tz] of tracks) if (Math.hypot(tx - x, tz - z) < r + 4.2 && ty < G + h + 5) return false;
-      for (const [px, pz, pr] of placed) if (Math.hypot(px - x, pz - z) < r + pr + 0.8) return false;
-      return true;
-    };
-    // can you walk from the entrance to (x, z) without going through a wall?
-    const reach = (x, z) => {
-      const n = Math.ceil(Math.hypot(x - E[0], z - E[1]) / 1);
-      for (let k = 1; k < n; k++) {
-        const px = E[0] + ((x - E[0]) * k) / n, pz = E[1] + ((z - E[1]) * k) / n;
-        for (const b of solids) if (b[6] && b[3] > G + 2.5 && b[2] < G + 1 && px > b[0] && px < b[1] && pz > b[4] && pz < b[5]) return false;
+    return true;
+  };
+  const spot = (kind, k) => {
+    const [r, h] = SIZE[kind];
+    for (let rad = 5; rad <= 34; rad += 1.5) {
+      const n = Math.max(8, Math.round((rad * Math.PI * 2) / 3));
+      for (let j = 0; j < n; j++) {
+        const a = ((j + k * 0.37 + rad * 0.21) / n) * Math.PI * 2;
+        const x = E[0] + Math.cos(a) * rad, z = E[1] + Math.sin(a) * rad;
+        if (free(x, z, r, h) && reach(x, z)) { placed.push([x, z, r]); return [x, z, Math.atan2(E[0] - x, E[1] - z)]; }
       }
-      return true;
-    };
-    const spot = (kind, k) => {
-      const [r, h] = SIZE[kind];
-      for (let rad = 5; rad <= 34; rad += 1.5) {
-        const n = Math.max(8, Math.round((rad * Math.PI * 2) / 3));
-        for (let j = 0; j < n; j++) {
-          const a = ((j + k * 0.37 + rad * 0.21) / n) * Math.PI * 2;
-          const x = E[0] + Math.cos(a) * rad, z = E[1] + Math.sin(a) * rad;
-          if (free(x, z, r, h) && reach(x, z)) { placed.push([x, z, r]); return [x, z, Math.atan2(E[0] - x, E[1] - z)]; }
-        }
-      }
-      return null;
-    };
-
-    // ---- the decorations
-    const [C1, C2] = ov.colors;
-    const made = {};
-    const P2 = {
-      torch(x, z) {
-        box([0.3, 3.2, 0.3], [x, G, z], WOOD, 'Wood', { collide: 0, shape: 5 });
-        add([0.7, 0.6, 0.7], [x, G + 3.4, z], 0x6a4a2a, 'Wood', { collide: 0, shape: 5 });
-        data.tags.Campfire.push([x, G + 3.8, z, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
-      },
-      umbrella(x, z, yaw) {
-        add([4.4, 0.06, 3.6], [x, G + 0.12, z], SAND, 'Concrete', { collide: 0, yaw });
-        box([0.16, 3.4, 0.16], [x, G, z], WHITE, 'Metal', { collide: 0, shape: 5 });
-        add([3.8, 0.3, 3.8], [x, G + 3.3, z], C1, 'Fabric', { collide: 0, shape: 5 });
-        add([2.4, 0.34, 2.4], [x, G + 3.42, z], WHITE, 'Fabric', { collide: 0, shape: 5 });
-        add([1.2, 0.38, 1.2], [x, G + 3.52, z], C2, 'Fabric', { collide: 0, shape: 5 });
-        const cx = x + Math.cos(yaw) * 1.2, cz = z - Math.sin(yaw) * 1.2;
-        box([0.9, 0.35, 2.2], [cx, G + 0.25, cz], C2, 'Fabric', { yaw });
-        add([0.9, 0.9, 0.3], [cx - Math.sin(yaw) * 1.0, G + 0.9, cz - Math.cos(yaw) * 1.0], C2, 'Fabric', { collide: 0, yaw, rot: null });
-      },
-      mister(x, z) {
-        box([0.2, 3.2, 0.2], [x, G, z], 0x9aa0a8, 'Metal', { collide: 0, shape: 5 });
-        add([0.9, 0.9, 0.5], [x, G + 3.4, z], 0x3a8ad8, 'Metal', { collide: 0, shape: 2 });
-        add([0.5, 0.6, 0.6], [x, G + 1.2, z], WHITE, 'Metal', { collide: 0 });
-        data.tags.SteamVent.push([x, G + 3.2, z, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
-      },
-      palm(x, z) {
-        data.trees.push({ leaf: 0x3a8a3a, kind: 'palm', s: 1, pos: [x, G, z] });
-      },
-      stand(x, z, yaw, label) {
-        box([3.6, 1.3, 2], [x, G, z], WHITE, 'WoodPlanks', { yaw });
-        for (const [dx, dz] of [[-1.7, -0.9], [1.7, -0.9], [-1.7, 0.9], [1.7, 0.9]]) {
-          const px = x + Math.cos(yaw) * dx + Math.sin(yaw) * dz, pz = z - Math.sin(yaw) * dx + Math.cos(yaw) * dz;
-          box([0.16, 2.8, 0.16], [px, G + 1.3, pz], WHITE, 'Metal', { collide: 0 });
-        }
-        for (let k = 0; k < 6; k++) {
-          const dx = -1.75 + k * 0.7, px = x + Math.cos(yaw) * dx, pz = z - Math.sin(yaw) * dx;
-          add([0.7, 0.25, 2.6], [px, G + 4.2, pz], k % 2 ? WHITE : C1, 'Fabric', { collide: 0, yaw });
-        }
-        sign([3.4, 0.7, 0.15], [x + Math.sin(yaw) * 1.08, G + 3.5, z + Math.cos(yaw) * 1.08], C2, 'Back', [[label, 0, 0, 1, 1, WHITE, 'GothamBlack']], { yaw });
-        add([0.5, 0.6, 0.5], [x - Math.cos(yaw) * 1.1, G + 1.6, z + Math.sin(yaw) * 1.1], C2, 'SmoothPlastic', { collide: 0, shape: 5 });
-      },
-      balls(x, z) {
-        const cols = [C1, C2, 0xff4a8a, 0x3ad0d0];
-        for (let k = 0; k < 3; k++) {
-          const a = k * 2.1, r = 0.55 + (k % 2) * 0.25;
-          add([r * 2, r * 2, r * 2], [x + Math.cos(a) * 0.8, G + r, z + Math.sin(a) * 0.8], cols[k], 'SmoothPlastic', { shape: 3, collide: k === 0 ? 1 : 0 });
-          add([r * 2.04, r * 0.5, r * 2.04], [x + Math.cos(a) * 0.8, G + r, z + Math.sin(a) * 0.8], WHITE, 'SmoothPlastic', { shape: 3, collide: 0, rot: RZ(a) });
-        }
-      },
-      bigball(x, z) {
-        add([2.8, 2.8, 2.8], [x, G + 1.4, z], C1, 'SmoothPlastic', { shape: 3 });
-        add([2.86, 0.9, 2.86], [x, G + 1.4, z], WHITE, 'SmoothPlastic', { shape: 3, collide: 0, rot: RZ(0.6) });
-        add([2.86, 0.9, 2.86], [x, G + 1.4, z], C2, 'SmoothPlastic', { shape: 3, collide: 0, rot: RZ(-0.9) });
-      },
-      bunting(x, z, yaw) {
-        // two posts 8 apart, a string of pennants between them
-        const ax = Math.cos(yaw), az = -Math.sin(yaw);
-        for (const s of [-4, 4]) box([0.25, 4.6, 0.25], [x + ax * s, G, z + az * s], WHITE, 'Metal', { collide: 0, shape: 5 });
-        for (let k = 0; k < 12; k++) {
-          const s = -3.6 + k * 0.66, sag = 0.9 * (1 - (s / 4) ** 2);
-          add([0.5, 0.7, 0.06], [x + ax * s, G + 4.1 - sag, z + az * s], k % 3 === 0 ? C1 : k % 3 === 1 ? WHITE : C2, 'Fabric', { collide: 0, yaw, rot: null });
-        }
-        add([8, 0.05, 0.05], [x, G + 4.2, z], INK, 'Fabric', { collide: 0, yaw: yaw + Math.PI / 2 });
-      },
-      ring(x, z) {
-        box([0.2, 2.2, 0.2], [x, G, z], WOOD, 'Wood', { collide: 0 });
-        add([0.25, 1.2, 1.2], [x, G + 1.7, z + 0.15], 0xe02a2a, 'SmoothPlastic', { collide: 0, shape: 2, rot: RY(Math.PI / 2) });
-        add([0.3, 0.7, 0.7], [x, G + 1.7, z + 0.17], WHITE, 'SmoothPlastic', { collide: 0, shape: 2, rot: RY(Math.PI / 2) });
-      },
-      boat(x, z, yaw) {
-        box([1.4, 0.8, 3.6], [x, G + 0.3, z], WHITE, 'WoodPlanks', { yaw });
-        add([1.44, 0.2, 3.64], [x, G + 1.0, z], C1, 'SmoothPlastic', { collide: 0, yaw });
-        box([0.15, 4, 0.15], [x, G + 1.1, z], WOOD, 'Wood', { collide: 0 });
-        add([0.06, 3.2, 2], [x, G + 3.2, z - 0.2], WHITE, 'Fabric', { collide: 0, yaw, shape: 1 });
-        add([0.6, 0.2, 0.4], [x, G + 5.2, z], C2, 'Fabric', { collide: 0, yaw });
-        box([1.6, 0.3, 1], [x, G, z + 1.4], WOOD, 'Wood', { collide: 0, yaw });
-      },
-      hay(x, z, yaw) {
-        box([1.8, 1, 1.1], [x, G, z], STRAW, 'Fabric', { yaw });
-        box([1.8, 1, 1.1], [x + Math.sin(yaw) * 1.2, G, z + Math.cos(yaw) * 1.2], STRAW, 'Fabric', { yaw });
-        box([1.8, 1, 1.1], [x + Math.sin(yaw) * 0.6, G + 1, z + Math.cos(yaw) * 0.6], STRAW, 'Fabric', { yaw, collide: 0 });
-      },
-      chequer(x, z, yaw) {
-        box([0.2, 5, 0.2], [x, G, z], WHITE, 'Metal', { collide: 0, shape: 5 });
-        for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
-          const dx = 0.3 + i * 0.4;
-          add([0.4, 0.4, 0.05], [x + Math.cos(yaw) * dx, G + 4.6 - j * 0.4, z - Math.sin(yaw) * dx], (i + j) % 2 ? WHITE : INK, 'Fabric', { collide: 0, yaw });
-        }
-      },
-      surf(x, z, yaw) {
-        box([2.6, 1.2, 0.5], [x, G, z], WOOD, 'Wood', { yaw });
-        [C1, C2, 0xff4a8a].forEach((c, k) => {
-          const dx = -0.8 + k * 0.8;
-          add([0.65, 3.0, 0.18], [x + Math.cos(yaw) * dx, G + 1.6, z - Math.sin(yaw) * dx], c, 'SmoothPlastic', { collide: 0, yaw, shape: 3 });
-        });
-      },
-      thermo(x, z, yaw) {
-        box([1.6, 4.6, 0.3], [x, G, z], WHITE, 'SmoothPlastic', { yaw });
-        add([0.3, 3, 0.1], [x - Math.sin(yaw) * 0.0, G + 2.6, z], 0xff2a1a, 'Neon', { collide: 0, yaw });
-        add([0.7, 0.7, 0.1], [x, G + 0.9, z], 0xff2a1a, 'Neon', { collide: 0, yaw, shape: 3 });
-        sign([1.4, 0.7, 0.1], [x + Math.sin(yaw) * 0.2, G + 4.4, z + Math.cos(yaw) * 0.2], C1, 'Back', [['103°', 0, 0, 1, 1, WHITE]], { yaw });
-        sign([1.4, 0.7, 0.1], [x - Math.sin(yaw) * 0.2, G + 4.4, z - Math.cos(yaw) * 0.2], C1, 'Front', [['103°', 0, 0, 1, 1, WHITE]], { yaw });
-      },
-      rockets(x, z, yaw) {
-        box([1.6, 0.6, 1.2], [x, G, z], WOOD, 'Wood', { yaw });
-        for (let k = 0; k < 6; k++) {
-          const dx = -0.6 + (k % 3) * 0.6, dz = -0.3 + Math.floor(k / 3) * 0.6;
-          add([0.3, 0.9, 0.3], [x + Math.cos(yaw) * dx + Math.sin(yaw) * dz, G + 1.05, z - Math.sin(yaw) * dx + Math.cos(yaw) * dz], k % 2 ? C1 : C2, 'SmoothPlastic', { collide: 0, shape: 5 });
-        }
-      },
-    };
-    for (const [kind, count, label] of KITS[ov.kit]) for (let k = 0; k < count; k++) {
-      const at = spot(kind, k + Object.keys(made).length);
-      if (!at) continue;
-      P2[kind](at[0], at[1], at[2], label);
-      made[kind] = (made[kind] || 0) + 1;
     }
-
-    // ---- the arch over the way in, with the summer name
-    // (just outside where the line starts if it fits there; otherwise a
-    // little way down the line)
+    return null;
+  };
+  const findArch = () => {
     const q = ride.queue.points, n = q.length;
     const along = (back) => {
       // the point `back` along the line from its start, and the way out there
@@ -306,7 +177,155 @@ export function buildSummerOverlays(data) {
       }
       if (arch) break;
     }
+    return arch && { ...arch, dx, dz };
+  };
+  return { E, solids, paths, tracks, queues, placed, free, reach, spot, boxHit, findArch };
+}
+
+// the summer decorations (C1 and C2 are the overlay's colors)
+export function summerDrawers({ data, add, box, sign, C1, C2 }) {
+  const RY = (a) => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)];
+  const RZ = (a) => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+  return {
+    torch(x, z) {
+      box([0.3, 3.2, 0.3], [x, G, z], WOOD, 'Wood', { collide: 0, shape: 5 });
+      add([0.7, 0.6, 0.7], [x, G + 3.4, z], 0x6a4a2a, 'Wood', { collide: 0, shape: 5 });
+      data.tags.Campfire.push([x, G + 3.8, z, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    },
+    umbrella(x, z, yaw) {
+      add([4.4, 0.06, 3.6], [x, G + 0.12, z], SAND, 'Concrete', { collide: 0, yaw });
+      box([0.16, 3.4, 0.16], [x, G, z], WHITE, 'Metal', { collide: 0, shape: 5 });
+      add([3.8, 0.3, 3.8], [x, G + 3.3, z], C1, 'Fabric', { collide: 0, shape: 5 });
+      add([2.4, 0.34, 2.4], [x, G + 3.42, z], WHITE, 'Fabric', { collide: 0, shape: 5 });
+      add([1.2, 0.38, 1.2], [x, G + 3.52, z], C2, 'Fabric', { collide: 0, shape: 5 });
+      const cx = x + Math.cos(yaw) * 1.2, cz = z - Math.sin(yaw) * 1.2;
+      box([0.9, 0.35, 2.2], [cx, G + 0.25, cz], C2, 'Fabric', { yaw });
+      add([0.9, 0.9, 0.3], [cx - Math.sin(yaw) * 1.0, G + 0.9, cz - Math.cos(yaw) * 1.0], C2, 'Fabric', { collide: 0, yaw, rot: null });
+    },
+    mister(x, z) {
+      box([0.2, 3.2, 0.2], [x, G, z], 0x9aa0a8, 'Metal', { collide: 0, shape: 5 });
+      add([0.9, 0.9, 0.5], [x, G + 3.4, z], 0x3a8ad8, 'Metal', { collide: 0, shape: 2 });
+      add([0.5, 0.6, 0.6], [x, G + 1.2, z], WHITE, 'Metal', { collide: 0 });
+      data.tags.SteamVent.push([x, G + 3.2, z, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    },
+    palm(x, z) {
+      data.trees.push({ leaf: 0x3a8a3a, kind: 'palm', s: 1, pos: [x, G, z] });
+    },
+    stand(x, z, yaw, label) {
+      box([3.6, 1.3, 2], [x, G, z], WHITE, 'WoodPlanks', { yaw });
+      for (const [dx, dz] of [[-1.7, -0.9], [1.7, -0.9], [-1.7, 0.9], [1.7, 0.9]]) {
+        const px = x + Math.cos(yaw) * dx + Math.sin(yaw) * dz, pz = z - Math.sin(yaw) * dx + Math.cos(yaw) * dz;
+        box([0.16, 2.8, 0.16], [px, G + 1.3, pz], WHITE, 'Metal', { collide: 0 });
+      }
+      for (let k = 0; k < 6; k++) {
+        const dx = -1.75 + k * 0.7, px = x + Math.cos(yaw) * dx, pz = z - Math.sin(yaw) * dx;
+        add([0.7, 0.25, 2.6], [px, G + 4.2, pz], k % 2 ? WHITE : C1, 'Fabric', { collide: 0, yaw });
+      }
+      sign([3.4, 0.7, 0.15], [x + Math.sin(yaw) * 1.08, G + 3.5, z + Math.cos(yaw) * 1.08], C2, 'Back', [[label, 0, 0, 1, 1, WHITE, 'GothamBlack']], { yaw });
+      add([0.5, 0.6, 0.5], [x - Math.cos(yaw) * 1.1, G + 1.6, z + Math.sin(yaw) * 1.1], C2, 'SmoothPlastic', { collide: 0, shape: 5 });
+    },
+    balls(x, z) {
+      const cols = [C1, C2, 0xff4a8a, 0x3ad0d0];
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.1, r = 0.55 + (k % 2) * 0.25;
+        add([r * 2, r * 2, r * 2], [x + Math.cos(a) * 0.8, G + r, z + Math.sin(a) * 0.8], cols[k], 'SmoothPlastic', { shape: 3, collide: k === 0 ? 1 : 0 });
+        add([r * 2.04, r * 0.5, r * 2.04], [x + Math.cos(a) * 0.8, G + r, z + Math.sin(a) * 0.8], WHITE, 'SmoothPlastic', { shape: 3, collide: 0, rot: RZ(a) });
+      }
+    },
+    bigball(x, z) {
+      add([2.8, 2.8, 2.8], [x, G + 1.4, z], C1, 'SmoothPlastic', { shape: 3 });
+      add([2.86, 0.9, 2.86], [x, G + 1.4, z], WHITE, 'SmoothPlastic', { shape: 3, collide: 0, rot: RZ(0.6) });
+      add([2.86, 0.9, 2.86], [x, G + 1.4, z], C2, 'SmoothPlastic', { shape: 3, collide: 0, rot: RZ(-0.9) });
+    },
+    bunting(x, z, yaw) {
+      // two posts 8 apart, a string of pennants between them
+      const ax = Math.cos(yaw), az = -Math.sin(yaw);
+      for (const s of [-4, 4]) box([0.25, 4.6, 0.25], [x + ax * s, G, z + az * s], WHITE, 'Metal', { collide: 0, shape: 5 });
+      for (let k = 0; k < 12; k++) {
+        const s = -3.6 + k * 0.66, sag = 0.9 * (1 - (s / 4) ** 2);
+        add([0.5, 0.7, 0.06], [x + ax * s, G + 4.1 - sag, z + az * s], k % 3 === 0 ? C1 : k % 3 === 1 ? WHITE : C2, 'Fabric', { collide: 0, yaw, rot: null });
+      }
+      add([8, 0.05, 0.05], [x, G + 4.2, z], INK, 'Fabric', { collide: 0, yaw: yaw + Math.PI / 2 });
+    },
+    ring(x, z) {
+      box([0.2, 2.2, 0.2], [x, G, z], WOOD, 'Wood', { collide: 0 });
+      add([0.25, 1.2, 1.2], [x, G + 1.7, z + 0.15], 0xe02a2a, 'SmoothPlastic', { collide: 0, shape: 2, rot: RY(Math.PI / 2) });
+      add([0.3, 0.7, 0.7], [x, G + 1.7, z + 0.17], WHITE, 'SmoothPlastic', { collide: 0, shape: 2, rot: RY(Math.PI / 2) });
+    },
+    boat(x, z, yaw) {
+      box([1.4, 0.8, 3.6], [x, G + 0.3, z], WHITE, 'WoodPlanks', { yaw });
+      add([1.44, 0.2, 3.64], [x, G + 1.0, z], C1, 'SmoothPlastic', { collide: 0, yaw });
+      box([0.15, 4, 0.15], [x, G + 1.1, z], WOOD, 'Wood', { collide: 0 });
+      add([0.06, 3.2, 2], [x, G + 3.2, z - 0.2], WHITE, 'Fabric', { collide: 0, yaw, shape: 1 });
+      add([0.6, 0.2, 0.4], [x, G + 5.2, z], C2, 'Fabric', { collide: 0, yaw });
+      box([1.6, 0.3, 1], [x, G, z + 1.4], WOOD, 'Wood', { collide: 0, yaw });
+    },
+    hay(x, z, yaw) {
+      box([1.8, 1, 1.1], [x, G, z], STRAW, 'Fabric', { yaw });
+      box([1.8, 1, 1.1], [x + Math.sin(yaw) * 1.2, G, z + Math.cos(yaw) * 1.2], STRAW, 'Fabric', { yaw });
+      box([1.8, 1, 1.1], [x + Math.sin(yaw) * 0.6, G + 1, z + Math.cos(yaw) * 0.6], STRAW, 'Fabric', { yaw, collide: 0 });
+    },
+    chequer(x, z, yaw) {
+      box([0.2, 5, 0.2], [x, G, z], WHITE, 'Metal', { collide: 0, shape: 5 });
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+        const dx = 0.3 + i * 0.4;
+        add([0.4, 0.4, 0.05], [x + Math.cos(yaw) * dx, G + 4.6 - j * 0.4, z - Math.sin(yaw) * dx], (i + j) % 2 ? WHITE : INK, 'Fabric', { collide: 0, yaw });
+      }
+    },
+    surf(x, z, yaw) {
+      box([2.6, 1.2, 0.5], [x, G, z], WOOD, 'Wood', { yaw });
+      [C1, C2, 0xff4a8a].forEach((c, k) => {
+        const dx = -0.8 + k * 0.8;
+        add([0.65, 3.0, 0.18], [x + Math.cos(yaw) * dx, G + 1.6, z - Math.sin(yaw) * dx], c, 'SmoothPlastic', { collide: 0, yaw, shape: 3 });
+      });
+    },
+    thermo(x, z, yaw) {
+      box([1.6, 4.6, 0.3], [x, G, z], WHITE, 'SmoothPlastic', { yaw });
+      add([0.3, 3, 0.1], [x - Math.sin(yaw) * 0.0, G + 2.6, z], 0xff2a1a, 'Neon', { collide: 0, yaw });
+      add([0.7, 0.7, 0.1], [x, G + 0.9, z], 0xff2a1a, 'Neon', { collide: 0, yaw, shape: 3 });
+      sign([1.4, 0.7, 0.1], [x + Math.sin(yaw) * 0.2, G + 4.4, z + Math.cos(yaw) * 0.2], C1, 'Back', [['103°', 0, 0, 1, 1, WHITE]], { yaw });
+      sign([1.4, 0.7, 0.1], [x - Math.sin(yaw) * 0.2, G + 4.4, z - Math.cos(yaw) * 0.2], C1, 'Front', [['103°', 0, 0, 1, 1, WHITE]], { yaw });
+    },
+    rockets(x, z, yaw) {
+      box([1.6, 0.6, 1.2], [x, G, z], WOOD, 'Wood', { yaw });
+      for (let k = 0; k < 6; k++) {
+        const dx = -0.6 + (k % 3) * 0.6, dz = -0.3 + Math.floor(k / 3) * 0.6;
+        add([0.3, 0.9, 0.3], [x + Math.cos(yaw) * dx + Math.sin(yaw) * dz, G + 1.05, z - Math.sin(yaw) * dx + Math.cos(yaw) * dz], k % 2 ? C1 : C2, 'SmoothPlastic', { collide: 0, shape: 5 });
+      }
+    },
+  };
+}
+
+export function buildSummerOverlays(data) {
+  const W = helpers(data);
+  const { add, box, sign } = W;
+  data.tags.Campfire = data.tags.Campfire || [];
+  data.tags.SteamVent = data.tags.SteamVent || [];
+  data.staffSpots = data.staffSpots || [];
+  const out = { overlays: [] };
+
+  for (const ov of OVERLAYS) {
+    const cfg = data.config.Rides.find((r) => r.id === ov.id), ride = data.rides.find((r) => r.id === ov.id);
+    if (!cfg || !ride) continue;
+    const { E, placed, spot, findArch } = overlaySite(data, cfg, ride, SIZE);
+
+    // ---- the decorations
+    const [C1, C2] = ov.colors;
+    const made = {};
+    const P2 = summerDrawers({ data, add, box, sign, C1, C2 });
+    for (const [kind, count, label] of KITS[ov.kit]) for (let k = 0; k < count; k++) {
+      const at = spot(kind, k + Object.keys(made).length);
+      if (!at) continue;
+      P2[kind](at[0], at[1], at[2], label);
+      made[kind] = (made[kind] || 0) + 1;
+    }
+
+    // ---- the arch over the way in, with the summer name
+    // (just outside where the line starts if it fits there; otherwise a
+    // little way down the line)
+    const arch = findArch();
     if (arch) {
+      const { dx, dz } = arch;
       const yaw = Math.atan2(dx, dz);
       for (const [x, z] of arch.posts) {
         box([0.6, 7.4, 0.6], [x, G, z], WHITE, 'Metal', { shape: 5 });
