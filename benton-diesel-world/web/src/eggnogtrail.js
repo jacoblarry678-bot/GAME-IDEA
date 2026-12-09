@@ -49,7 +49,8 @@ const ITEMS = STOPS.flatMap((s) => [
   { id: s.cookie[0], base: 'GearDonut', name: s.cookie[1], description: `Free on the Eggnog & Cookie Trail. ${s.cookie[2]}`, price: 0, hunger: 14, bites: 2, colors: s.cookie[3], food: true },
 ]);
 
-const HW = 3.8, HD = 2.8; // the hut's half width and half depth
+const HW = 4.4, HD = 3.2; // the hut's half width and half depth
+const WH = 6.2, CH = 2.4; // its walls' height, and the counter's
 
 export function buildEggnogTrail(data) {
   addItems(data, ITEMS);
@@ -117,6 +118,9 @@ export function buildEggnogTrail(data) {
       for (const [tx, tz] of tracks) if (Math.hypot(tx - x, tz - z) < HW + 6) return false;
       for (const t of trees) if (Math.hypot(t.pos[0] - x, t.pos[2] - z) < HW + 3) return false;
       for (const o of out.stops) if (Math.hypot(o.x - x, o.z - z) < 30) return false;
+      // (and clear of every ride's way in and way out, and the shops' counters)
+      for (const r of data.config.Rides) for (const e of [r.entrance, r.exit]) if (e && Math.abs((e[1] || 0) - base) < 10 && Math.hypot(e[0] - x, e[2] - z) < HW + 9) return false;
+      for (const v of data.config.Venues) if (Math.abs((v.position[1] || 0) - base) < 10 && Math.hypot(v.position[0] - x, v.position[2] - z) < Math.max(v.size[0], v.size[2]) / 2 + HW + 6) return false;
       return true;
     };
     let at = null;
@@ -142,30 +146,30 @@ export function buildEggnogTrail(data) {
 
     // ---- the gingerbread hut: walls, a serving window, a snowy roof
     B([HW * 2 + 0.6, 0.3, HD * 2 + 0.6], 0, y0, 0, 0xe8dcc8, 'WoodPlanks');
-    const WH = 4.4, fy = y0 + 0.3;
+    const fy = y0 + 0.3;
     B([HW * 2, WH, 0.35], 0, fy, -HD + 0.17, GINGER, 'SmoothPlastic'); // back
     for (const sd of [-1, 1]) B([0.35, WH, HD * 2], sd * (HW - 0.17), fy, 0, GINGER, 'SmoothPlastic'); // sides
-    B([HW * 2, 1.2, 0.35], 0, fy, HD - 0.17, GINGER, 'SmoothPlastic'); // under the counter
+    B([HW * 2, CH, 0.35], 0, fy, HD - 0.17, GINGER, 'SmoothPlastic'); // under the counter
     for (const sd of [-1, 1]) B([1.1, WH, 0.35], sd * (HW - 0.55), fy, HD - 0.17, GINGER, 'SmoothPlastic', { collide: 1 });
-    B([HW * 2, 1.2, 0.35], 0, fy + WH - 1.2, HD - 0.17, GINGER, 'SmoothPlastic', { collide: 0 }); // over the window
+    B([HW * 2, 1.4, 0.35], 0, fy + WH - 1.4, HD - 0.17, GINGER, 'SmoothPlastic', { collide: 0 }); // over the window
     // the counter: white icing, with cups of eggnog and a plate of cookies
-    B([HW * 2 - 0.4, 0.22, 1.2], 0, fy + 1.2, HD + 0.2, ICING, 'SmoothPlastic', { collide: 0 });
+    B([HW * 2 - 0.4, 0.22, 1.2], 0, fy + CH, HD + 0.2, ICING, 'SmoothPlastic', { collide: 0 });
     for (let k = 0; k < 6; k++) {
-      const dx = -2.6 + (k % 3) * 0.42, dz = HD + (k < 3 ? 0 : 0.42);
-      B([0.3, 0.42, 0.3], dx, fy + 1.42, dz, st.nog[3][0], 'SmoothPlastic', { collide: 0, shape: 5 });
-      B([0.26, 0.04, 0.26], dx, fy + 1.84, dz, st.nog[3][1], 'SmoothPlastic', { collide: 0, shape: 5 });
+      const dx = -3 + (k % 3) * 0.5, dz = HD + (k < 3 ? 0 : 0.5);
+      B([0.36, 0.5, 0.36], dx, fy + CH + 0.22, dz, st.nog[3][0], 'SmoothPlastic', { collide: 0, shape: 5 });
+      B([0.3, 0.05, 0.3], dx, fy + CH + 0.72, dz, st.nog[3][1], 'SmoothPlastic', { collide: 0, shape: 5 });
     }
-    B([1.4, 0.08, 1.0], 1.6, fy + 1.42, HD + 0.2, WHITE, 'SmoothPlastic', { collide: 0, shape: 5 });
+    B([1.6, 0.08, 1.1], 1.8, fy + CH + 0.22, HD + 0.2, WHITE, 'SmoothPlastic', { collide: 0, shape: 5 });
     for (let k = 0; k < 7; k++) {
-      const a = (k / 7) * Math.PI * 2, r = k ? 0.38 : 0;
-      B([0.34, 0.07, 0.34], 1.6 + Math.cos(a) * r, fy + 1.5, HD + 0.2 + Math.sin(a) * r * 0.7, st.cookie[3][0], 'SmoothPlastic', { collide: 0, shape: 5 });
+      const a = (k / 7) * Math.PI * 2, r = k ? 0.44 : 0;
+      B([0.4, 0.08, 0.4], 1.8 + Math.cos(a) * r, fy + CH + 0.3, HD + 0.2 + Math.sin(a) * r * 0.7, st.cookie[3][0], 'SmoothPlastic', { collide: 0, shape: 5 });
     }
     // inside: a warm glow, a back counter with jugs and cookie jars
-    A([HW * 2 - 0.9, 2.2, 0.1], 0, fy + 2.6, -HD + 0.4, 0xffd890, 'Neon', { collide: 0 });
-    B([HW * 2 - 1, 1.1, 0.9], 0, fy, -HD + 0.9, WHITE, 'WoodPlanks', { collide: 0 });
-    for (const dx of [-2.2, -1.2, 1.2, 2.2]) {
-      B([0.6, 0.9, 0.6], dx, fy + 1.1, -HD + 0.9, dx < 0 ? CREAM : 0xd8e8f0, 'SmoothPlastic', { collide: 0, shape: 5, trans: dx < 0 ? 0 : 0.3 });
-      B([0.64, 0.14, 0.64], dx, fy + 2.0, -HD + 0.9, dx < 0 ? RED : GOLD, 'SmoothPlastic', { collide: 0, shape: 5 });
+    A([HW * 2 - 0.9, 2.6, 0.1], 0, fy + 4.0, -HD + 0.4, 0xffd890, 'Neon', { collide: 0 });
+    B([HW * 2 - 1, 2.2, 0.9], 0, fy, -HD + 0.9, WHITE, 'WoodPlanks', { collide: 0 });
+    for (const dx of [-2.6, -1.4, 1.4, 2.6]) {
+      B([0.7, 1.0, 0.7], dx, fy + 2.2, -HD + 0.9, dx < 0 ? CREAM : 0xd8e8f0, 'SmoothPlastic', { collide: 0, shape: 5, trans: dx < 0 ? 0 : 0.3 });
+      B([0.74, 0.14, 0.74], dx, fy + 3.2, -HD + 0.9, dx < 0 ? RED : GOLD, 'SmoothPlastic', { collide: 0, shape: 5 });
     }
     // icing trim along the eaves and down the corners, candy buttons, and
     // peppermint wheels on the sides
@@ -173,14 +177,14 @@ export function buildEggnogTrail(data) {
     for (let k = 0; k < 11; k++) A([0.42, 0.42, 0.42], -HW + 0.2 + k * ((HW * 2 - 0.4) / 10), fy + WH - 0.4, HD + 0.12, ICING, 'SmoothPlastic', { collide: 0, shape: 3 });
     for (const sd of [-1, 1]) {
       B([0.25, WH, 0.25], sd * HW, fy, HD + 0.05, ICING, 'SmoothPlastic', { collide: 0 });
-      for (let k = 0; k < 3; k++) A([0.36, 0.36, 0.2], sd * (HW - 0.55), fy + 1.7 + k * 0.85, HD + 0.06, k % 2 ? GREEN : RED, 'SmoothPlastic', { collide: 0, shape: 3 });
+      for (let k = 0; k < 4; k++) A([0.4, 0.4, 0.2], sd * (HW - 0.55), fy + 1.4 + k * 1.1, HD + 0.06, k % 2 ? GREEN : RED, 'SmoothPlastic', { collide: 0, shape: 3 });
       for (const dz of [-1, 1]) {
-        A([0.14, 1.3, 1.3], sd * (HW + 0.05), fy + 2.6, dz * 1.2, RED, 'SmoothPlastic', { collide: 0, shape: 2 });
-        A([0.16, 0.7, 0.7], sd * (HW + 0.06), fy + 2.6, dz * 1.2, WHITE, 'SmoothPlastic', { collide: 0, shape: 2 });
+        A([0.14, 1.5, 1.5], sd * (HW + 0.05), fy + 3.4, dz * 1.4, RED, 'SmoothPlastic', { collide: 0, shape: 2 });
+        A([0.16, 0.8, 0.8], sd * (HW + 0.06), fy + 3.4, dz * 1.4, WHITE, 'SmoothPlastic', { collide: 0, shape: 2 });
       }
     }
     // the roof: stepped icing with gumdrops on top
-    [[HW * 2 + 1.2, HD * 2 + 1.4], [HW * 2 + 0.8, HD * 2 - 0.6], [HW * 2 + 0.4, HD * 2 - 2.6], [HW * 2, HD * 2 - 4.4]].forEach(([w, d], k) => {
+    [[HW * 2 + 1.2, HD * 2 + 1.4], [HW * 2 + 0.8, HD * 2 - 0.8], [HW * 2 + 0.4, HD * 2 - 3], [HW * 2, HD * 2 - 5]].forEach(([w, d], k) => {
       B([w, 0.55, d], 0, fy + WH + k * 0.55, 0, k % 2 ? ICING : 0xf6efe0, 'SmoothPlastic', { collide: k === 0 ? 1 : 0 });
     });
     const gum = [RED, GREEN, GOLD, 0x3a6aff, 0xff6ab8, 0x8a3ac8];
@@ -194,8 +198,9 @@ export function buildEggnogTrail(data) {
     const [sgx, sgz] = L(0, HD + 0.85);
     sign([HW * 2 - 0.4, 1.5, 0.2], [sgx, fy + WH + 0.9, sgz], RED, 'Back', [['EGGNOG & COOKIES', 0, 0.02, 1, 0.56, WHITE], [`${st.name.toUpperCase()}  ·  FREE`, 0, 0.6, 1, 0.36, GOLD, 'GothamBold']], { glow: true, yaw });
     for (let k = 0; k < 16; k++) {
-      const [lx, lz] = L(-HW - 0.4 + k * ((HW * 2 + 0.8) / 15), HD + 1.3);
-      lights.push([lx, fy + WH + 0.1, lz, 0]);
+      // (along the awning's front edge, under the sign)
+      const [lx, lz] = L(-HW + 0.4 + k * ((HW * 2 - 0.8) / 15), HD + 1.55);
+      lights.push([lx, fy + WH - 1.55, lz, 0]);
     }
     // the stop's marker post by the walkway: a candy-cane pole and a round
     // sign with the stop's number
