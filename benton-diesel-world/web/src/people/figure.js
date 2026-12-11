@@ -3,12 +3,14 @@
 // run, jump, fall and sitting on rides.
 import * as THREE from 'three';
 import {
-  JOINTS, PARENT, WRIST_DROP, bodySegments, packOutfit, humanMaterial, withOutfitAttributes,
+  JOINTS, PARENT, WRIST_DROP, bodySegments, packOutfit, humanMesh, withOutfitAttributes,
   poseIdle, poseWalk, poseJump, poseSit, blendPose, poseMatrices,
 } from './human.js';
+import { contactGeometry, contactMaterial, CONTACT_W, CONTACT_L } from './contact.js';
 
 export class Figure {
-  constructor(look) {
+  // contact: a soft shadow patch on the ground under the feet
+  constructor(look, { contact = false } = {}) {
     this.root = new THREE.Group();
     this.body = new THREE.Group(); // scaled by height
     this.root.add(this.body);
@@ -25,7 +27,7 @@ export class Figure {
       (PARENT[j] ? this.joints[PARENT[j]] : this.body).add(g);
       const geo = geos[j];
       if (geo) {
-        const mesh = new THREE.InstancedMesh(withOutfitAttributes(geo, 1), humanMaterial(), 1);
+        const mesh = humanMesh(withOutfitAttributes(geo, 1), 1);
         mesh.setMatrixAt(0, new THREE.Matrix4());
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -44,6 +46,13 @@ export class Figure {
     this.handL = new THREE.Object3D();
     this.handL.position.set(-0.02, -WRIST_DROP - 0.17, -0.02);
     this.joints.elbowL.add(this.handL);
+    if (contact) {
+      this.contact = new THREE.Mesh(contactGeometry(), contactMaterial(0.32));
+      this.contact.position.y = 0.04;
+      this.contact.scale.set(CONTACT_W, 1, CONTACT_L);
+      this.contact.renderOrder = -1;
+      this.root.add(this.contact);
+    }
     this.setLook(look);
     this.phase = 0;
     this.stepRate = 0;
@@ -55,12 +64,13 @@ export class Figure {
 
   setLook(look) {
     this.look = { ...look };
-    const [A, B] = packOutfit(look);
+    const packed = packOutfit(look);
     for (const m of this.meshes) {
-      m.geometry.getAttribute('iColA').array.set(A);
-      m.geometry.getAttribute('iColB').array.set(B);
-      m.geometry.getAttribute('iColA').needsUpdate = true;
-      m.geometry.getAttribute('iColB').needsUpdate = true;
+      ['iColA', 'iColB', 'iColC'].forEach((name, i) => {
+        const a = m.geometry.getAttribute(name);
+        a.array.set(packed[i]);
+        a.needsUpdate = true;
+      });
     }
     this.body.scale.setScalar(look.height || 1);
   }
@@ -89,6 +99,11 @@ export class Figure {
     s.run = k(THREE.MathUtils.smoothstep(speed, 11, 17), s.run, 6);
     s.fall = k(vy < -5 ? 1 : 0, s.fall, 5);
     const f = this.look.fem || 0;
+    if (this.contact) {
+      // (fades as you leave the ground; none on rides)
+      this.contact.visible = !sitting && s.air < 0.95;
+      this.contact.material.opacity = 0.32 * (1 - s.air);
+    }
     if (sitting) {
       this.apply(poseSit(false), f);
       return;

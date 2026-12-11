@@ -49,6 +49,30 @@ It is drawn as its own realistic game rather than a copy of the Roblox look:
   check table (some with x-ray scanners) and a walk-through metal detector
   that beeps and flashes green as you pass. Officers in white shirts check
   bags and wave you in. ⚙ Settings has **Back to my car**.
+- **Better graphics and new character models (browser only).** Every
+  guest, cast member and your own avatar has a rebuilt body:
+  - **Faces:** lidded eyes with colored irises (and a glint up close),
+    lashes, shaped brows, a proper nose and lips, and beards with
+    mustaches on some guests.
+  - **Hands and feet:** real fingers and thumbs, and shoes with rubber
+    soles and laces.
+  - **Clothes:** collars, shirt hems and belts; striped, logo and
+    two-tone shirts; skirts; backpacks; and sunglasses.
+  - **Hair and hats:** new buns, curls, bobs and quiffs; knit beanies with
+    pom-poms; and, for the season, Santa hats (Santa's elves wear green
+    elf hats, and Santa has a beard).
+  - **Kids** now have bigger heads for their size, so they look like kids.
+  - **More winter wear:** with Benton Holidays on, more guests are in long
+    sleeves and long pants.
+  - **Your avatar:** the editor has the new hair styles, eye colors and a
+    beard.
+  - **Shading:** skin glows warmly where light wraps round it, and a soft
+    rim of sky light lifts every silhouette off the background. Shadows
+    now match each person's outfit.
+  - **Contact shadows:** a soft shadow under everyone's feet grounds the
+    crowds, even on Low.
+  - **Sharpening:** a light sharpening pass on High and Ultra keeps detail
+    crisp.
 - **Benton Holidays is back, with the new Eggnog & Cookie Trail and
   holiday overlays (browser only).** The season has switched from the
   haunt to Christmas: the Plaza tree, Main Street's lights, the lights on

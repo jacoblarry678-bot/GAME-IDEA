@@ -146,6 +146,7 @@ export function playerOutfit(look) {
   return {
     skin, shirt: look.shirt, pants: look.pants, hair: look.hair ?? 0x2e2018, shoes: look.shoes ?? 0xf5f5f2, hat: 0x1f2a38,
     sleeves: 0, longPants: look.shorts ? 0 : 1, hairStyle: look.hairStyle ?? 0, hatOn: 0, fem: look.build ?? 0, height: 1, width: 1,
+    eyes: look.eyes ?? 0x3a2616, beard: look.beard ?? 0, accent: 0xf2f2ee,
   };
 }
 
@@ -173,7 +174,7 @@ export class Player {
     this.autopilot = null; // { x, z, final } point to walk to while in a queue line
     this.faceDir = null; // { fx, fz } direction to face when standing in line
     this.riding = null; // { cf: Matrix4 } while on a ride
-    this.figure = new Figure(playerOutfit(look));
+    this.figure = new Figure(playerOutfit(look), { contact: true });
     this.holder = new THREE.Group();
     this.holder.add(this.figure.root);
     scene.add(this.holder);

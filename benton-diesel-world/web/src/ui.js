@@ -43,8 +43,10 @@ const SHIRTS = [0x1e6ee6, 0xc42828, 0xff8c1a, 0x2e9e52, 0x7a3fc4, 0xf0c040, 0x22
 const PANTS = [0x283c6e, 0x2b2b30, 0x5a4632, 0x3a6ea5, 0x6e6e74, 0x8a2a2a];
 const SKINS = [0xf3d2bd, 0xe8b996, 0xd29e78, 0xb07a55, 0x8a5a3c, 0x62402b];
 const HAIRS = [0x1d1612, 0x4a3020, 0x6b4a2e, 0xc9a46a, 0xa04a24, 0x8c8a86];
-const HAIR_STYLES = [['Short', 0], ['Long', 1], ['Ponytail', 2], ['Buzz cut', 3]];
+const HAIR_STYLES = [['Short', 0], ['Long', 1], ['Ponytail', 2], ['Buzz cut', 3], ['Bun', 4], ['Curls', 5], ['Bob', 6], ['Quiff', 7]];
 const BUILDS = [['Build A', 0], ['Build B', 1]];
+const EYES = [0x3a2616, 0x6a4a2a, 0x3f6e8e, 0x5a8a5a, 0x7a8a96];
+const BEARDS = [['None', 0], ['Beard', 1]];
 
 const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
@@ -472,7 +474,8 @@ export class UI {
         },
       }, name)));
     return h('div', { class: 'outfit' }, row('Shirt', 'shirt', SHIRTS), row('Pants', 'pants', PANTS), row('Skin', 'skin', SKINS),
-      row('Hair', 'hair', HAIRS), choice('Style', 'hairStyle', HAIR_STYLES), choice('Body', 'build', BUILDS));
+      row('Hair', 'hair', HAIRS), choice('Style', 'hairStyle', HAIR_STYLES), row('Eyes', 'eyes', EYES), choice('Beard', 'beard', BEARDS),
+      choice('Body', 'build', BUILDS));
   }
 
   // -------------------------------------------------------- venue window

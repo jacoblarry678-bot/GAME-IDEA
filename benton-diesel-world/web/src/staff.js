@@ -55,7 +55,11 @@ function uniform(landColor, cfg, role) {
   Object.assign(o, {
     shirt: special ? special.shirt : landColor, pants: special ? special.pants : cfg.pants, longPants: 1, sleeves: 0, staff: true,
     hatOn: seed % 5 < 2 ? 1 : 0, hat: special ? special.hat : cfg.cap, height: 0.95 + (seed % 11) / 100,
+    // (uniforms are plain: no patterns, skirts, backpacks or sunglasses)
+    pattern: 0, skirt: 0, backpack: 0, glasses: 0, hatType: 0, headScale: 1,
   });
+  // Santa's elves wear pointed elf hats
+  if (role === 'elf') Object.assign(o, { hatOn: 1, hatType: 2 });
   if (o.hairStyle === 1) o.hatOn = 0;
   if (special?.hardHat) o.hatOn = 1;
   registerLook(seed, o);

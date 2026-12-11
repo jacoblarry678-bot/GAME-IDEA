@@ -1,7 +1,8 @@
 // Post-processing: multisampled HDR render, ambient occlusion (ultra),
 // bloom for neon and lights, filmic tone mapping, then a camera look: a
 // gentle contrast curve, warm highlights and cool shadows, a vignette and
-// fine film grain. Low quality draws straight to the screen instead.
+// fine film grain, and a light sharpening so detail stays crisp. Low
+// quality draws straight to the screen instead.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -11,7 +12,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 
 const GRADE = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uNight: { value: 0 }, uAspect: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uNight: { value: 0 }, uAspect: { value: 1 }, uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) }, uSharpen: { value: 0.4 } },
   vertexShader: /* glsl */`
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -20,6 +21,8 @@ const GRADE = {
     uniform float uTime;
     uniform float uNight;
     uniform float uAspect;
+    uniform vec2 uTexel;
+    uniform float uSharpen;
     varying vec2 vUv;
     float gHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
@@ -28,6 +31,11 @@ const GRADE = {
       float r2 = dot(d * vec2(uAspect, 1.0), d * vec2(uAspect, 1.0));
       vec2 off = d * r2 * 0.0035;
       vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      // sharpen: lift what stands out from its neighbours (gently, and
+      // never into halos)
+      vec3 nb = texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(uTexel.x, 0.0)).rgb
+        + texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, uTexel.y)).rgb;
+      c += clamp((texture2D(tDiffuse, vUv).rgb - nb * 0.25) * uSharpen, -0.05, 0.05);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       // filmic S-curve and a little more richness
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.28);
@@ -69,6 +77,13 @@ export class Post {
       ao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.4, thickness: 2, scale: 1, samples: 12 });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
       composer.addPass(ao);
+      // people hide parts of their bodies in the shader (styles they're not
+      // wearing), which the occlusion pass can't see: leave them out of it
+      const hide = ao.overrideVisibility.bind(ao);
+      ao.overrideVisibility = () => {
+        hide();
+        this.scene.traverse((o) => { if (o.userData.human) o.visible = false; });
+      };
       this.ao = ao;
     } else {
       this.ao = null;
@@ -78,6 +93,8 @@ export class Post {
     composer.addPass(new OutputPass());
     this.grade = new ShaderPass(GRADE);
     this.grade.uniforms.uAspect.value = size.x / Math.max(1, size.y);
+    this.grade.uniforms.uTexel.value.set(1 / size.x, 1 / size.y);
+    this.grade.uniforms.uSharpen.value = preset.ao ? 0.3 : 0.4;
     composer.addPass(this.grade);
     this.composer = composer;
   }
@@ -86,7 +103,11 @@ export class Post {
     if (!this.composer) return;
     this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.composer.setSize(w, h);
-    if (this.grade) this.grade.uniforms.uAspect.value = w / Math.max(1, h);
+    if (this.grade) {
+      const pr = this.renderer.getPixelRatio();
+      this.grade.uniforms.uAspect.value = w / Math.max(1, h);
+      this.grade.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr));
+    }
   }
 
   // bloom a little stronger at night

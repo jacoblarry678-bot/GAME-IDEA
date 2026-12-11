@@ -266,7 +266,7 @@ export function buildChristmas(data) {
 }
 
 // ------------------------------------------------------------------ live
-const santaLook = { skin: 0xf0c8a8, shirt: RED, pants: RED, hair: WHITE, shoes: 0x101012, hat: RED, sleeves: 1, longPants: 1, hairStyle: 0, hatOn: 0, fem: 0, height: 1.08, width: 1.22 };
+const santaLook = { skin: 0xf0c8a8, shirt: RED, pants: RED, hair: WHITE, shoes: 0x101012, hat: RED, sleeves: 1, longPants: 1, hairStyle: 0, hatOn: 0, beard: 1, fem: 0, height: 1.08, width: 1.22 };
 function santaParts(mi) {
   const P = (shape, size, pos, color, mat, rot = [1, 0, 0, 0, 1, 0, 0, 0, 1]) => [shape, ...size, ...pos, ...rot, color, mi(mat), 0, 0];
   return {

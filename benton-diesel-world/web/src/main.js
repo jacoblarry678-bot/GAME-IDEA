@@ -382,6 +382,7 @@ async function main() {
   // (and Natural Kingdom's own, in through its gate)
   const nkCrowd = nav ? new GuestFlow(people, nav, data, sim, Math.round(PRESETS[qualityName].guests * 0.6), { gate: { x: NK_INSIDE[0], y: NK_INSIDE[1], z: NK_INSIDE[2] }, lands: NK_LANDS }) : null;
   game.guests = crowd;
+  game.people = people; // (the crowd renderer, handy for debugging)
   game.nkGuests = nkCrowd;
   const staff = new StaffSystem({
     data, people, rideVis, sim, bubbles,
