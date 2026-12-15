@@ -59,8 +59,6 @@ export class Game {
     this.boss = null;
     this.mission = null;
     this.wireAchievements();
-    this.previewLight = new THREE.PointLight(0xc8d6ff, 0, 14, 1.6); // menu character key light
-    this.scene.add(this.previewLight);
     this.menuPose();
   }
 
@@ -172,9 +170,8 @@ export class Game {
     this._mcPos.lerp(pos, k * 0.25 + 0.02); this._mcLook.lerp(look, k * 0.25 + 0.02);
     cam.position.copy(this._mcPos);
     cam.lookAt(this._mcLook);
-    // soft key light for the character preview so silhouettes are not lost against the sky
-    this.previewLight.intensity += ((who ? 26 : 0) - this.previewLight.intensity) * Math.min(1, dt * 4);
-    this.previewLight.position.copy(this._mcPos).add(new THREE.Vector3(0, 1.2, 0));
+    // lift the ambient fill during the character preview so silhouettes are not lost against the sky
+    this.atmo.previewBoost += ((who ? 0.9 : 0) - this.atmo.previewBoost) * Math.min(1, dt * 4);
     if (cam.fov !== 55) { cam.fov = 55; cam.updateProjectionMatrix(); }
     if (Math.random() < (pl.transformed ? 0.9 : 0.15)) this.fx.aura(pl.pos, pl.transformed ? 0.55 : 3, pl.transformed ? 0xdff2ff : 0x5a8cff, pl.transformed ? 2 : 1, { h: pl.transformed ? 1.9 : 3, rise: 0.4, size: 0.8 });
   }
@@ -182,7 +179,7 @@ export class Game {
   // ------------------------------------------------------------------ session lifecycle
   start(mode, opts = {}) {
     this.mode = mode;
-    this.previewLight.intensity = 0;
+    this.atmo.previewBoost = 0;
     this.menuFocus(null);
     this.clearActors();
     this.director.stop();

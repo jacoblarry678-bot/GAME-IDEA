@@ -112,6 +112,7 @@ export class Atmosphere {
 
   buildLights() {
     this.hemi = new THREE.HemisphereLight(0x8899ff, 0x1a1420, 0.6);
+    this.previewBoost = 0; // menu character preview fill
     this.sun = new THREE.DirectionalLight(0xffffff, 1);
     this.sun.castShadow = true;
     const sc = this.sun.shadow.camera;
@@ -275,7 +276,7 @@ export class Atmosphere {
     this.sun.intensity = k.sunI * (1 - this.rain * 0.5) * (1 - this.rift * 0.5);
     this.hemi.color.copy(k.top).lerp(new THREE.Color(0xffffff), 0.35).lerp(new THREE.Color(0x7a4cff), this.rift * 0.6);
     this.hemi.groundColor.set(0x1a1420);
-    this.hemi.intensity = k.hemiI * (1 + this.flash * 3);
+    this.hemi.intensity = k.hemiI * (1 + this.flash * 3 + this.previewBoost);
     const fog = this.scene.fog;
     fog.color.copy(k.fog).lerp(new THREE.Color(0x3a3d4a), this.rain * 0.4).lerp(riftC, this.rift);
     fog.density = 0.0036 + this.rain * 0.004 + this.rift * 0.004 + night * 0.0008;
