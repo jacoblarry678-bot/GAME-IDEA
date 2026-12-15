@@ -35,6 +35,9 @@ export class Input {
     this.canvas = canvas;
     this.keys = new Set();
     this.mouse = new Set();
+    // presses seen since the last frame sample, so a tap released before the next frame still counts
+    this.tapKeys = new Set();
+    this.tapMouse = new Set();
     this.prev = new Set();
     this.cur = new Set();
     this.lookX = 0;
@@ -51,12 +54,14 @@ export class Input {
       if (e.code === 'Tab') e.preventDefault();
       if (e.code === 'Space' && document.activeElement === document.body) e.preventDefault();
       this.keys.add(e.code);
+      if (!e.repeat) this.tapKeys.add(e.code);
       this.lastDevice = 'kbm';
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => { this.keys.clear(); this.mouse.clear(); });
+    addEventListener('blur', () => { this.keys.clear(); this.mouse.clear(); this.tapKeys.clear(); this.tapMouse.clear(); });
     canvas.addEventListener('mousedown', (e) => {
       this.mouse.add(e.button);
+      this.tapMouse.add(e.button);
       this.lastDevice = 'kbm';
       if (this.wantLock && !this.locked) this.requestLock();
     });
@@ -91,12 +96,15 @@ export class Input {
   update() {
     this.prev = this.cur;
     this.cur = new Set();
+    const key = (c) => this.keys.has(c) || this.tapKeys.has(c);
+    const btn = (b) => this.mouse.has(b) || this.tapMouse.has(b);
     for (const [action, codes] of Object.entries(KEYMAP)) {
-      if (codes.some((c) => this.keys.has(c))) this.cur.add(action);
+      if (codes.some(key)) this.cur.add(action);
     }
-    if (this.mouse.has(0)) this.cur.add('light');
-    if (this.mouse.has(2)) this.cur.add('heavy');
-    if (this.mouse.has(1)) this.cur.add('lock');
+    if (btn(0)) this.cur.add('light');
+    if (btn(2)) this.cur.add('heavy');
+    if (btn(1)) this.cur.add('lock');
+    this.tapKeys.clear(); this.tapMouse.clear();
     this.pollPad();
   }
 
@@ -145,7 +153,7 @@ export class Input {
     return { x, y };
   }
 
-  clear() { this.keys.clear(); this.mouse.clear(); this.cur.clear(); this.prev.clear(); this.lookX = this.lookY = 0; }
+  clear() { this.keys.clear(); this.mouse.clear(); this.tapKeys.clear(); this.tapMouse.clear(); this.cur.clear(); this.prev.clear(); this.lookX = this.lookY = 0; }
 }
 
 export const CONTROLS_HELP = [
