@@ -16,8 +16,9 @@ const out = html
   .replace(/<script[^>]*type="module"[^>]*src=[^>]*><\/script>/gi, '')
   .replace(/<link[^>]+rel="modulepreload"[^>]*>/gi, '')
   .replace(/<link[^>]+href="[^"]*assets\/[^"]+\.css"[^>]*>/gi, '')
-  .replace('</head>', `<style>\n${css}\n</style>\n</head>`)
-  .replace('</body>', `<script type="module">\n${js.replace(/<\/script>/g, '<\\/script>')}\n</script>\n</body>`);
+  // function replacers: the bundle contains `$'`, `$&` etc., which a replacement string would expand
+  .replace('</head>', () => `<style>\n${css}\n</style>\n</head>`)
+  .replace('</body>', () => `<script type="module">\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>\n</body>`);
 
 if (!out.startsWith('<!DOCTYPE html>')) throw new Error('output must start with <!DOCTYPE html>');
 mkdirSync('build', { recursive: true });
