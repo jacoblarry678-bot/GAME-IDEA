@@ -1,5 +1,7 @@
 # HELLRAISER: THE GAME
 
+> **Also in this repo:** [`battles/`](battles/) — **The Battles: Multiversal Collapse**, a playable third-person action vertical slice (non-canon fan continuity; one destructible Battle City district, Chapter 1 and a three-phase boss). See [battles/README.md](battles/README.md).
+>
 > **Also in this repo:** [`ashline/`](ashline/) — **Operation Ashline**, an original browser 3D military FPS (six modes across three maps, offline vs bots or online on a self-hosted server). See [ashline/README.md](ashline/README.md).
 
 A browser-based, asymmetrical multiplayer horror prototype. Four survivors are

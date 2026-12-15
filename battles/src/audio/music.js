@@ -1,0 +1,360 @@
+/**
+ * Dynamic music: a small step sequencer that composes each track live from
+ * chord progressions, patterns and hand-written motifs, rendered with the
+ * same WebAudio synth voices. Layers (pad, bass, arp, drums, power chords,
+ * lead, choir) fade in and out from game state: exploration, combat,
+ * Maximum Power, and boss phases. Track changes land on bar boundaries.
+ */
+const F = (m) => 440 * 2 ** ((m - 69) / 12);
+const chord = (root, q = 'm') => {
+  const iv = { m: [0, 3, 7], M: [0, 4, 7], sus: [0, 5, 7] }[q];
+  return { root, notes: iv.map((i) => root + i) };
+};
+
+// Hand-written motifs: [step, midi, lengthInSteps] per bar.
+const MAIN_THEME = [
+  [[0, 76, 6], [6, 74, 2], [8, 72, 4], [12, 71, 4]],
+  [[0, 72, 6], [6, 69, 2], [8, 69, 8]],
+  [[0, 67, 4], [4, 72, 4], [8, 76, 6], [14, 74, 2]],
+  [[0, 74, 8], [8, 71, 4], [12, 67, 4]],
+  [[0, 76, 4], [4, 79, 4], [8, 81, 8]],
+  [[0, 77, 6], [6, 76, 2], [8, 72, 8]],
+  [[0, 79, 6], [6, 76, 2], [8, 74, 4], [12, 72, 4]],
+  [[0, 71, 8], [8, 74, 6], [14, 71, 2]],
+];
+const BOSS_MOTIF = [
+  [[0, 72, 3], [3, 72, 3], [6, 75, 2], [8, 74, 4], [12, 72, 4]],
+  [[0, 68, 3], [3, 72, 3], [6, 75, 2], [8, 77, 6], [14, 75, 2]],
+  [[0, 74, 3], [3, 70, 3], [6, 74, 2], [8, 77, 4], [12, 79, 4]],
+  [[0, 79, 6], [6, 74, 2], [8, 71, 8]],
+];
+const MEMORY_MOTIF = [
+  [[0, 72, 4], [4, 69, 4], [8, 67, 8]],
+  [[0, 67, 4], [4, 64, 4], [8, 67, 6], [14, 69, 2]],
+  [[0, 69, 6], [6, 72, 2], [8, 74, 8]],
+  [[0, 70, 4], [4, 69, 4], [8, 65, 8]],
+];
+
+export const TRACKS = {
+  menu: {
+    title: 'Multiversal Collapse (Main Theme)', bpm: 84,
+    chords: [chord(57), chord(53, 'M'), chord(60, 'M'), chord(55, 'M')],
+    melody: MAIN_THEME, arp: { rate: 2, oct: 0 }, bassRate: 16, taiko: true, choirBars: [4, 5, 6, 7],
+    mix: () => ({ pad: 1, bass: 0.8, arp: 0.6, lead: 0.8, drums: 0.7, choir: 0.6, power: 0 }),
+  },
+  explore: {
+    title: 'Battle City Nights', bpm: 96,
+    chords: [chord(50), chord(58, 'M'), chord(53, 'M'), chord(48, 'M')],
+    arp: { rate: 2, oct: 12, random: true }, bassRate: 8, hats: 'x...x...x...x.x.',
+    mix: (f) => ({ pad: 1, bass: 0.7, arp: 0.7, drums: 0.35 + f.intensity * 0.4, lead: 0, choir: 0, power: 0 }),
+  },
+  combat: {
+    title: 'Glitch Signatures', bpm: 140,
+    chords: [chord(52), chord(48, 'M'), chord(50, 'M'), chord(47, 'M')],
+    arp: { rate: 1, oct: 12 }, bassRate: 2,
+    kick: 'x.....x.x.....x.', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.', riff: true,
+    mix: (f) => ({ pad: 0.6, bass: 1, arp: 0.8, drums: 1, power: f.maxpower ? 1 : 0, lead: f.maxpower ? 0.9 : 0, choir: 0 }),
+  },
+  boss1: {
+    title: 'Rift Master — I. The Variant', bpm: 150,
+    chords: [chord(48), chord(56, 'M'), chord(58, 'M'), chord(55, 'M')],
+    melody: BOSS_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2,
+    kick: 'x...x...x...x...', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 0.8, bass: 1, arp: 0.6, drums: 1, power: 0.8, lead: 0.85, choir: f.maxpower ? 0.4 : 0 }),
+  },
+  boss2: {
+    title: 'Rift Master — II. Anchors', bpm: 150,
+    chords: [chord(48), chord(56, 'M'), chord(58, 'M'), chord(55, 'M')],
+    melody: BOSS_MOTIF, arp: { rate: 1, oct: 12 }, bassRate: 2, toms: true,
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 0.8, bass: 1, arp: 0.8, drums: 1, power: 1, lead: 0.7, choir: 0.8 }),
+  },
+  boss3: {
+    title: 'Rift Master — III. Corrupted Reality', bpm: 162,
+    chords: [chord(49), chord(57, 'M'), chord(59, 'M'), chord(56, 'M')],
+    melody: BOSS_MOTIF.map((bar) => bar.map(([s, m, l]) => [s, m + 1, l])), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, glitch: true,
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
+  emotional: {
+    title: 'Erased Memories', bpm: 70,
+    chords: [chord(53, 'M'), chord(48, 'M'), chord(50), chord(46, 'M')],
+    melody: MEMORY_MOTIF, piano: true, bassRate: 16,
+    mix: () => ({ pad: 0.8, bass: 0.6, arp: 1, lead: 0.7, drums: 0, power: 0, choir: 0.3 }),
+  },
+};
+
+// Soundtrack gallery entries (track + flags), unlocked as you hear them.
+export const GALLERY = [
+  { id: 'menu', track: 'menu', flags: {} },
+  { id: 'explore', track: 'explore', flags: { intensity: 0.4 } },
+  { id: 'combat', track: 'combat', flags: {} },
+  { id: 'maxpower', track: 'combat', flags: { maxpower: true }, title: 'Maximum Power' },
+  { id: 'boss1', track: 'boss1', flags: {} },
+  { id: 'boss2', track: 'boss2', flags: {} },
+  { id: 'boss3', track: 'boss3', flags: {} },
+  { id: 'emotional', track: 'emotional', flags: {} },
+];
+
+const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];
+
+export class Music {
+  constructor(audio) {
+    this.a = audio;
+    this.cur = null;
+    this.pending = null;
+    this.flags = { intensity: 0, maxpower: false };
+    this.timer = null;
+    this.onTrack = null; // (galleryId) => void
+  }
+
+  get trackId() { return this.cur?.id || null; }
+
+  play(id, { now = false } = {}) {
+    if (!this.a.ready) { this.wanted = id; return; }
+    if (this.cur && this.cur.id === id && !this.pending) return;
+    if (!TRACKS[id]) return;
+    if (!this.cur || now) this.start(id, this.a.now + 0.05);
+    else this.pending = id;
+    if (!this.timer) this.timer = setInterval(() => this.schedule(), 25);
+  }
+
+  /** Called when audio first becomes available. */
+  resumeWanted() { if (this.wanted) { const w = this.wanted; this.wanted = null; this.play(w, { now: true }); } }
+
+  stop(fade = 1) {
+    if (this.cur) this.fadeOut(this.cur, fade);
+    this.cur = null; this.pending = null;
+  }
+
+  setFlags(f) {
+    Object.assign(this.flags, f);
+    this.applyMix();
+    if (this.cur) {
+      const gid = this.cur.id === 'combat' && this.flags.maxpower ? 'maxpower' : this.cur.id;
+      this.onTrack?.(gid);
+    }
+  }
+
+  start(id, t) {
+    const a = this.a, c = a.ctx;
+    const def = TRACKS[id];
+    const out = c.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(1, t + 0.25);
+    out.connect(a.music);
+    const delay = c.createDelay(1);
+    delay.delayTime.value = (60 / def.bpm) * 0.75;
+    const fb = c.createGain(); fb.gain.value = 0.32;
+    const dl = c.createGain(); dl.gain.value = 0.35;
+    delay.connect(fb).connect(delay); delay.connect(dl).connect(out);
+    const layers = {};
+    for (const l of LAYERS) { const g = c.createGain(); g.gain.value = 0; g.connect(out); layers[l] = g; }
+    const rs = c.createGain(); rs.gain.value = 0.22; out.connect(rs).connect(a.reverbSend);
+    this.cur = { id, def, out, layers, delay, bar: 0, step: 0, next: t, spb: 60 / def.bpm / 4 };
+    this.applyMix(true);
+    this.onTrack?.(id === 'combat' && this.flags.maxpower ? 'maxpower' : id);
+  }
+
+  fadeOut(st, sec) {
+    const t = this.a.now;
+    st.out.gain.cancelScheduledValues(t);
+    st.out.gain.setValueAtTime(st.out.gain.value, t);
+    st.out.gain.linearRampToValueAtTime(0.0001, t + sec);
+    setTimeout(() => { try { st.out.disconnect(); } catch { /* ignore */ } }, sec * 1000 + 3000);
+  }
+
+  applyMix(instant = false) {
+    if (!this.cur) return;
+    const m = this.cur.def.mix(this.flags);
+    const t = this.a.now;
+    for (const l of LAYERS) {
+      const g = this.cur.layers[l].gain;
+      const v = m[l] || 0;
+      if (instant) g.setValueAtTime(v, t); else g.setTargetAtTime(v, t, 0.6);
+    }
+  }
+
+  schedule() {
+    if (!this.cur || !this.a.ready) return;
+    const ahead = this.a.now + 0.15;
+    let guard = 0;
+    while (this.cur && this.cur.next < ahead && guard++ < 64) {
+      const st = this.cur;
+      if (st.step === 0 && this.pending && st.bar % 1 === 0) {
+        const id = this.pending; this.pending = null;
+        this.fadeOut(st, 0.6);
+        this.start(id, st.next);
+        continue;
+      }
+      if (st.next < this.a.now - 0.2) { st.next = this.a.now + 0.02; } // tab was asleep
+      this.compose(st, st.next);
+      st.next += st.spb;
+      st.step++;
+      if (st.step >= 16) { st.step = 0; st.bar++; }
+    }
+  }
+
+  // ---------- composition ----------
+  compose(st, t) {
+    const d = st.def, s = st.step, bar = st.bar, L = st.layers;
+    const ch = d.chords[bar % d.chords.length];
+    const spb = st.spb, m = d.mix(this.flags);
+    const on = (l) => (m[l] || 0) > 0.01;
+
+    if (s === 0 && on('pad')) this.pad(ch.notes.map((n) => n + 12), t, spb * 16, L.pad, d.piano ? 0.05 : 0.07);
+    if (on('bass') && s % d.bassRate === 0) this.bass(ch.root - 12, t, spb * Math.min(d.bassRate, 8) * 0.9, L.bass);
+    if (on('arp') && d.arp && s % d.arp.rate === 0) {
+      const tones = [...ch.notes, ch.notes[0] + 12, ch.notes[1] + 12];
+      const i = d.arp.random ? Math.floor(Math.random() * tones.length) : (s / d.arp.rate) % tones.length;
+      this.pluck(tones[i] + d.arp.oct, t, L.arp, st.delay);
+    }
+    if (on('arp') && d.piano && s % 2 === 0) {
+      const tones = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[0] + 12, ch.notes[2], ch.notes[1], ch.notes[0] + 12, ch.notes[2] + 12];
+      this.piano(tones[(s / 2) % 8] + 12, t, spb * 6, L.arp);
+    }
+    if (on('lead') && d.melody) {
+      const mb = d.melody[bar % d.melody.length];
+      for (const [ms, mn, ml] of mb) if (ms === s) (d.piano ? this.piano(mn, t, spb * ml * 1.5, L.lead) : this.lead(mn, t, spb * ml, L.lead));
+    }
+    if (on('lead') && d.riff && !d.melody) {
+      const rr = [0, 3, 6, 8, 10, 12, 14];
+      if (rr.includes(s)) {
+        const tones = [ch.notes[0] + 12, ch.notes[2] + 12, ch.notes[1] + 24, ch.notes[0] + 24];
+        this.lead(tones[(rr.indexOf(s) + bar) % tones.length], t, spb * 2, L.lead);
+      }
+    }
+    if (on('power')) {
+      if (s % 2 === 0) this.power(ch.root - 12, t, spb * (s % 8 === 0 ? 1.8 : 0.9), L.power, s % 8 === 0 ? 1 : 0.6);
+    }
+    if (on('choir') && s === 0 && (!d.choirBars || d.choirBars.includes(bar % 8))) this.choir(ch.notes, t, spb * 16, L.choir);
+    if (on('drums')) {
+      if (d.taiko) {
+        if (s === 0 || s === 8) this.tom(55, t, L.drums, 1);
+        if (s === 14 && bar % 2 === 1) this.tom(80, t, L.drums, 0.6);
+        if (bar % 8 >= 4 && s % 4 === 2) this.hat(t, L.drums, 0.3);
+      }
+      if (d.kick?.[s] === 'x') this.kick(t, L.drums);
+      if (d.snare?.[s] === 'x') this.snare(t, L.drums);
+      if (d.hats?.[s] === 'x') this.hat(t, L.drums, s % 4 === 0 ? 0.6 : 0.4);
+      if (d.toms && bar % 4 === 3 && s >= 12) this.tom(140 - (s - 12) * 20, t, L.drums, 0.8);
+      if (s === 0 && bar % 4 === 0 && d.kick) this.crash(t, L.drums);
+      if (d.glitch && bar % 2 === 1 && s >= 14) { this.hat(t, L.drums, 0.4); this.hat(t + spb / 2, L.drums, 0.4); }
+    }
+  }
+
+  // ---------- voices ----------
+  envGain(dest, t, a, peak, hold, rel) {
+    const g = this.a.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + a);
+    g.gain.setValueAtTime(peak, t + Math.max(a, hold));
+    g.gain.linearRampToValueAtTime(0, t + Math.max(a, hold) + rel);
+    g.connect(dest);
+    return g;
+  }
+  pad(notes, t, dur, dest, vol) {
+    const c = this.a.ctx;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.6;
+    const g = this.envGain(dest, t, 0.6, vol, dur - 0.2, 0.9);
+    lp.connect(g);
+    for (const n of notes) for (const det of [-8, 7]) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = F(n); o.detune.value = det;
+      o.connect(lp); o.start(t); o.stop(t + dur + 1);
+    }
+  }
+  bass(n, t, dur, dest) {
+    const c = this.a.ctx;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(260, t + 0.2);
+    const g = this.envGain(dest, t, 0.008, 0.32, dur * 0.7, dur * 0.3);
+    lp.connect(g);
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = F(n); o.connect(lp); o.start(t); o.stop(t + dur + 0.1);
+    const s = c.createOscillator(); s.type = 'sine'; s.frequency.value = F(n - 12); s.connect(g); s.start(t); s.stop(t + dur + 0.1);
+  }
+  pluck(n, t, dest, delay) {
+    const c = this.a.ctx;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(600, t + 0.25);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    lp.connect(g); g.connect(dest); g.connect(delay);
+    for (const [type, det] of [['triangle', 0], ['square', -10]]) {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = F(n); o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + 0.4);
+    }
+  }
+  piano(n, t, dur, dest) {
+    const c = this.a.ctx;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(1.2, dur));
+    g.connect(dest);
+    for (const [mul, vol, type] of [[1, 1, 'triangle'], [2, 0.35, 'sine'], [3, 0.12, 'sine']]) {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = F(n) * mul;
+      const og = c.createGain(); og.gain.value = vol; o.connect(og).connect(g); o.start(t); o.stop(t + Math.max(1.2, dur) + 0.1);
+    }
+  }
+  lead(n, t, dur, dest) {
+    const c = this.a.ctx;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 2;
+    const g = this.envGain(dest, t, 0.02, 0.085, dur * 0.85, 0.12);
+    lp.connect(g);
+    const vib = c.createOscillator(); vib.frequency.value = 5.5; const vg = c.createGain();
+    vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(9, t + Math.min(0.3, dur)); vib.connect(vg);
+    vib.start(t); vib.stop(t + dur + 0.2);
+    for (const [type, det] of [['sawtooth', -6], ['square', 6]]) {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = F(n); o.detune.value = det; vg.connect(o.detune);
+      o.connect(lp); o.start(t); o.stop(t + dur + 0.2);
+    }
+  }
+  power(n, t, dur, dest, vol) {
+    const c = this.a.ctx;
+    const ws = c.createWaveShaper(); ws.curve = this.a.dist.curve;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    const g = this.envGain(dest, t, 0.005, 0.07 * vol, dur * 0.8, 0.06);
+    ws.connect(lp).connect(g);
+    for (const i of [0, 7, 12]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = F(n + i); o.detune.value = Math.random() * 10 - 5; o.connect(ws); o.start(t); o.stop(t + dur + 0.1); }
+  }
+  choir(notes, t, dur, dest) {
+    const c = this.a.ctx;
+    const g = this.envGain(dest, t, 1.2, 0.09, dur - 0.5, 1.2);
+    const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 720; f1.Q.value = 3;
+    const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1150; f2.Q.value = 4;
+    f1.connect(g); f2.connect(g);
+    for (const n of notes) for (const det of [-12, 0, 11]) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = F(n + 12); o.detune.value = det;
+      o.connect(f1); o.connect(f2); o.start(t); o.stop(t + dur + 1.5);
+    }
+  }
+  kick(t, dest) {
+    const c = this.a.ctx;
+    const g = c.createGain(); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); g.connect(dest);
+    const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    o.connect(g); o.start(t); o.stop(t + 0.35);
+  }
+  snare(t, dest) {
+    const a = this.a, c = a.ctx;
+    const n = c.createBufferSource(); n.buffer = a.noise;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.8;
+    const g = c.createGain(); g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    n.connect(bp).connect(g).connect(dest); n.start(t, Math.random()); n.stop(t + 0.2);
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.08);
+    const og = c.createGain(); og.gain.setValueAtTime(0.35, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    o.connect(og).connect(dest); o.start(t); o.stop(t + 0.12);
+  }
+  hat(t, dest, vol = 0.4) {
+    const a = this.a, c = a.ctx;
+    const n = c.createBufferSource(); n.buffer = a.noise;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7500;
+    const g = c.createGain(); g.gain.setValueAtTime(vol * 0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    n.connect(hp).connect(g).connect(dest); n.start(t, Math.random()); n.stop(t + 0.06);
+  }
+  crash(t, dest) {
+    const a = this.a, c = a.ctx;
+    const n = c.createBufferSource(); n.buffer = a.noise;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4500;
+    const g = c.createGain(); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    n.connect(hp).connect(g).connect(dest); n.start(t, Math.random()); n.stop(t + 1.5);
+  }
+  tom(f, t, dest, vol) {
+    const c = this.a.ctx;
+    const g = c.createGain(); g.gain.setValueAtTime(0.8 * vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); g.connect(dest);
+    const o = c.createOscillator(); o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    o.connect(g); o.start(t); o.stop(t + 0.55);
+  }
+}

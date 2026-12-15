@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Battles: Multiversal Collapse</title>
+<meta name="claude:search" content="A playable 3D vertical slice of THE BATTLES: MULTIVERSAL COLLAPSE, an unofficial non-canon action game set in a destructible Battle City district. Play as Colton with combos, portals, energy blasts and the Maximum Power transformation, fight glitch echoes beside Isaiah, and defeat the three-phase boss Rift Master Ezra. Includes save slots, sandbox mode, secrets and an original procedural soundtrack.">
+<meta name="description" content="Playable vertical slice: third-person combat, portals, Maximum Power, a destructible city and a three-phase boss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  #loading{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.3em;color:#7fb4ff;transition:opacity .6s}
+  #loading .t{width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:45px solid #4f8dff;filter:drop-shadow(0 0 20px #3a7aff);animation:lp 1s infinite alternate}
+  #loading.done{opacity:0;pointer-events:none}
+  @keyframes lp{to{filter:drop-shadow(0 0 40px #5a9aff);transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="loading"><div class="t"></div><div>LOADING BATTLE CITY…</div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

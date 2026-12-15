@@ -1,0 +1,173 @@
+import { Engine } from './core/engine.js';
+import { Settings } from './core/settings.js';
+import { Profile } from './core/save.js';
+import { Input } from './core/input.js';
+import { AudioSys } from './audio/audio.js';
+import { Music } from './audio/music.js';
+import { Voice } from './audio/voice.js';
+import { UI, el } from './ui/ui.js';
+import { Menus } from './ui/menus.js';
+import { Triangles } from './ui/triangles.js';
+import { Game } from './game/game.js';
+import { LORE } from './data/lore.js';
+import { fmtTime } from './core/util.js';
+
+/**
+ * Application shell: owns the engine and shared services, switches between
+ * the start gate, main menu, gameplay, pause and modal states, and runs the
+ * frame loop.
+ */
+export class App {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.settings = new Settings();
+    this.profile = new Profile();
+    this.engine = new Engine(canvas, this.settings);
+    this.input = new Input(canvas);
+    this.audio = new AudioSys(this.settings);
+    this.music = new Music(this.audio);
+    this.voice = new Voice(this.settings);
+    this.audio.onReady = () => this.music.resumeWanted();
+    this.music.onTrack = (id) => { if (this.profile.unlockTrack(id) && this.state !== 'menu') this.ui?.toast(`Soundtrack unlocked: ${this.trackTitle(id)}`, 'lore'); };
+    this.tri = new Triangles();
+    this.ui = new UI(this);
+    this.game = new Game(this);
+    this.menus = new Menus(this);
+    this.state = 'gate';
+    this.menus.showMain(false);
+    this.input.onLockChange = (locked) => this.onLock(locked);
+    this.input.onLockError = () => { if (this.state === 'playing') this.ui.showCapture(false); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'playing') this.pause(); });
+    this.buildGate();
+    this.fpsEl = /[?&]fps/.test(location.search) ? document.body.appendChild(el('div', 'fps')) : null;
+    try { this.engine.renderer.compile(this.engine.scene, this.engine.camera); } catch { /* optional warm-up */ }
+    this.frame = this.frame.bind(this);
+    requestAnimationFrame(this.frame);
+  }
+
+  trackTitle(id) {
+    return { menu: 'Multiversal Collapse (Main Theme)', explore: 'Battle City Nights', combat: 'Glitch Signatures', maxpower: 'Maximum Power', boss1: 'Rift Master — I', boss2: 'Rift Master — II', boss3: 'Rift Master — III', emotional: 'Erased Memories' }[id] || id;
+  }
+
+  buildGate() {
+    const gate = el('div', 'start-gate', '<div class="press">CLICK OR PRESS ANY KEY</div>');
+    document.body.appendChild(gate);
+    this.ui.hudVisible(false);
+    const go = () => {
+      if (this.state !== 'gate') return;
+      this.audio.init();
+      this.music.play('menu', { now: true });
+      this.audio.play('triangle');
+      gate.remove();
+      removeEventListener('keydown', go);
+      this.state = 'menu';
+      this.menus.showMain(true);
+    };
+    gate.addEventListener('click', go);
+    addEventListener('keydown', go);
+  }
+
+  // ---------------------------------------------------------------- transitions
+  beginPlay() {
+    this.audio.init();
+    this.voice.cancel();
+    this.menus.showMain(false);
+    this.menus.showPause(false);
+    this.tri.show(false);
+    this.ui.hudVisible(true);
+    this.state = 'playing';
+    this.input.clear();
+    this.input.wantLock = true; this.input.freeLook = true;
+    this.input.requestLock();
+  }
+  newGame() { this.beginPlay(); this.game.start('story'); }
+  loadSave(s) { this.beginPlay(); this.game.start(s.mode === 'freeroam' ? 'freeroam' : 'story', { save: s }); this.ui.toast('Game loaded', 'save'); }
+  startFreeRoam(opts) { this.beginPlay(); this.game.start('freeroam', opts); }
+  startSandbox(o) { this.beginPlay(); this.game.start('sandbox', { sandbox: o }); }
+
+  toMenu() {
+    this.voice.cancel();
+    if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; }
+    this.game.stop();
+    this.state = 'menu';
+    this.menus.showPause(false);
+    this.ui.hudVisible(false);
+    this.ui.showCapture(false);
+    this.tri.show(true);
+    this.input.wantLock = false; this.input.freeLook = false;
+    this.input.exitLock();
+    this.music.setFlags({ maxpower: false, intensity: 0 });
+    this.music.play('menu', { now: true });
+    this.menus.showMain(true);
+  }
+
+  pause() {
+    if (this.state !== 'playing') return;
+    this.state = 'paused';
+    this.input.freeLook = false;
+    this.input.exitLock();
+    this.ui.showCapture(false);
+    this.menus.showPause(true);
+    this.audio.play('ui_back');
+    try { speechSynthesis?.pause(); } catch { /* ignore */ }
+  }
+  resume() {
+    if (this.state !== 'paused') return;
+    this.menus.showPause(false);
+    this.state = 'playing';
+    this.input.clear();
+    this.input.freeLook = true;
+    this.input.requestLock();
+    try { speechSynthesis?.resume(); } catch { /* ignore */ }
+  }
+
+  onModal(open) {
+    if (open && this.state === 'playing') { this.state = 'modal'; this.input.freeLook = false; this.input.exitLock(); }
+    else if (!open && this.state === 'modal') { this.state = 'playing'; this.input.clear(); this.input.freeLook = true; this.input.requestLock(); }
+  }
+
+  onLock(locked) {
+    if (locked) { this.ui.showCapture(false); return; }
+    // the browser released the mouse (Esc): treat it as a pause
+    if (this.state === 'playing' && !this.input.lockFailed) this.pause();
+  }
+
+  endCard() {
+    const g = this.game, p = this.profile.data;
+    const stats = [
+      ['Play time', fmtTime((g.loadedPlaytime || 0) + g.playtime)],
+      ['Level reached', g.player.level],
+      ['Echoes defeated (all time)', p.stats.enemiesDefeated || 0],
+      ['Building sections destroyed', p.stats.blocksDestroyed || 0],
+      ['Lore pages', `${Object.keys(p.lore).length} / ${LORE.length}`],
+      ['Achievements', Object.keys(p.achievements).length],
+    ];
+    this.menus.endCard(stats);
+  }
+
+  // ---------------------------------------------------------------- loop
+  frame() {
+    requestAnimationFrame(this.frame);
+    const dt = this.engine.tick();
+    this.input.update();
+    const g = this.game;
+    if (this.state === 'gate' || this.state === 'menu') {
+      g.updateMenu(dt);
+      this.tri.update(dt);
+      if (this.state === 'menu' && this.input.rawPressed('pause') && this.menus.screenId) this.menus.closeScreen();
+    } else if (this.state === 'playing') {
+      if (this.input.rawPressed('pause') && !g.director.active) this.pause();
+      else {
+        if (this.input.wantLock && !this.input.locked && !this.input.lockFailed) this.ui.showCapture(true);
+        g.update(dt, this.engine.realDt);
+        this.ui.update(this.engine.realDt);
+      }
+    } else if (this.state === 'paused') {
+      if (this.input.rawPressed('pause')) this.resume();
+    } else if (this.state === 'modal') {
+      if (this.input.rawPressed('pause') || this.input.rawPressed('skip') || this.input.rawPressed('interact')) this.menus.closeModal(0);
+    }
+    this.engine.render();
+    if (this.fpsEl && this.engine.frame % 15 === 0) this.fpsEl.textContent = `${this.engine.fps.toFixed(0)} fps · ${this.engine.renderer.info.render.calls} calls`;
+  }
+}
