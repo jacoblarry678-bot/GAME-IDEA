@@ -80,7 +80,11 @@ export class CameraRig {
       const sens = 0.0024 * s.get('sensitivity') * (this.aim ? 0.6 : 1);
       this.yaw -= look.x * sens;
       this.pitch += look.y * sens * (s.get('invertY') ? -1 : 1);
-      this.pitch = clamp(this.pitch, this.aim ? -1.3 : -0.95, 1.25); // aiming may look steeply up at rooftops
+      // aiming may look steeply up at rooftops; afterwards the view eases back down
+      const minP = this.aim ? -1.3 : -0.62;
+      this.pitch = Math.min(this.pitch, 1.25);
+      if (this.pitch < -1.3) this.pitch = -1.3;
+      if (this.pitch < minP) this.pitch += (minP - this.pitch) * damp(5, rawDt);
     }
     if (this.lock && (!this.lock.alive || this.lock.untargetable || this.lock.pos.distanceTo(pl.pos) > 45)) { this.lock = null; pl.lockTarget = null; }
     if (this.lock && !this.aim) {

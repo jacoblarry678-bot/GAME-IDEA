@@ -190,6 +190,7 @@ export class UI {
   bossBar(boss) {
     this.bossRef = boss;
     this.e.boss.classList.toggle('hidden', !boss);
+    this.hud.classList.toggle('bossing', !!boss);
     if (!boss) return;
     this.e.bossN.textContent = boss.name.toUpperCase();
     this.e.bossPips.innerHTML = boss.phaseThresholds.map((t) => `<div class="pip" style="left:${t * 100}%"></div>`).join('');

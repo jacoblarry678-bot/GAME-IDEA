@@ -250,6 +250,6 @@ const STEPS = {
     sub: 'Close Glitch Rifts, find secrets and lore pages',
     loc: 'Battle City',
     cp: [0, 0, 30, Math.PI],
-    enter(m, g) { g.freeRoamEncounters = true; g.atmo.cycle = true; },
+    enter(m, g) { g.freeRoamEncounters = true; g.encounterT = 40; g.atmo.cycle = true; },
   },
 };

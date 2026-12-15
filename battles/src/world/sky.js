@@ -8,15 +8,15 @@ import { clamp, lerp, smooth, rng } from '../core/util.js';
  */
 const KEYS = [
   // t, top, horizon, sun colour, sun intensity, hemi intensity, fog
-  [0.0, 0x04050e, 0x191238, 0x8ea6ff, 0.45, 0.55, 0x0b0a1c],
-  [0.2, 0x0a0d2a, 0x3a2050, 0x9fb0ff, 0.4, 0.55, 0x141029],
+  [0.0, 0x04050e, 0x191238, 0x8ea6ff, 0.6, 0.85, 0x0b0a1c],
+  [0.2, 0x0a0d2a, 0x3a2050, 0x9fb0ff, 0.55, 0.8, 0x141029],
   [0.25, 0x1d2a5c, 0xd9825f, 0xffb27a, 1.1, 0.8, 0x6a5a6e],
   [0.32, 0x2a5fa8, 0x9cc4e6, 0xfff0dc, 2.0, 1.05, 0x8fa8c0],
   [0.5, 0x2d6ed0, 0xb6d4f0, 0xfff6ea, 2.5, 1.15, 0x9db6cf],
   [0.68, 0x2c5aa0, 0xa8bfd8, 0xffe7c8, 2.0, 1.0, 0x8a9db8],
   [0.75, 0x2a2766, 0xe06a52, 0xff9a6a, 1.0, 0.75, 0x5a4058],
-  [0.8, 0x0b0c26, 0x2c1a52, 0x9fb0ff, 0.45, 0.55, 0x120e26],
-  [1.0, 0x04050e, 0x191238, 0x8ea6ff, 0.45, 0.55, 0x0b0a1c],
+  [0.8, 0x0b0c26, 0x2c1a52, 0x9fb0ff, 0.6, 0.85, 0x120e26],
+  [1.0, 0x04050e, 0x191238, 0x8ea6ff, 0.6, 0.85, 0x0b0a1c],
 ];
 
 function sampleKeys(t) {
@@ -128,7 +128,7 @@ export class Atmosphere {
 
   buildFracture() {
     this.fractureMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
+      transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
       uniforms: { uOpen: { value: 0 }, uTime: this.uniforms.uTime, uRage: { value: 0 } },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: `
@@ -151,17 +151,20 @@ export class Atmosphere {
           float b2 = crack(uv, -0.2, 0.1, 0.02 * o, 0.5, 0.85);
           float b3 = crack(uv, 0.3, 0.08, 0.012 * o, 0.62, 0.8);
           float d = max(max(m, b1), max(b2, b3));
-          float inside = smoothstep(0.0, 0.01, d);
-          float edge = smoothstep(-0.035, 0.0, d) * (1.0 - inside * 0.6);
+          float inside = smoothstep(0.0, 0.006, d);
+          float edge = smoothstep(-0.01, 0.0, d) * (1.0 - smoothstep(0.0, 0.012, d));
+          float halo = d < 0.0 ? exp(d * 55.0) : 0.0;
           vec2 q = uv * vec2(8.0, 4.0);
           float sw = n(q + vec2(uTime * 0.3, -uTime * 0.2)) * 0.6 + n(q * 2.3 - uTime * 0.4) * 0.4;
-          vec3 inner = mix(vec3(0.15, 0.05, 0.4), vec3(0.3, 0.6, 1.0), sw);
-          inner += vec3(step(0.985, h(floor(uv * 300.0)))) * 1.5;
-          inner = mix(inner, vec3(1.0, 0.25, 0.5), uRage * 0.5 * sw);
-          vec3 ec = mix(vec3(0.6, 0.85, 1.0), vec3(1.0, 0.6, 1.0), sin(uTime * 3.0) * 0.5 + 0.5);
-          vec3 col = inner * inside * 1.4 + ec * edge * 2.2;
-          float a = clamp(inside + edge, 0.0, 1.0);
-          gl_FragColor = vec4(col * a, a);
+          // the other side: a deep void with drifting nebula and stars
+          vec3 inner = mix(vec3(0.03, 0.01, 0.1), vec3(0.25, 0.35, 0.95), sw * sw);
+          inner += vec3(0.5, 0.2, 0.9) * pow(sw, 4.0) * 0.8;
+          inner += vec3(step(0.985, h(floor(uv * 300.0)))) * 1.2;
+          inner = mix(inner, vec3(0.9, 0.2, 0.45), uRage * 0.5 * sw);
+          vec3 ec = mix(vec3(0.55, 0.85, 1.0), vec3(0.95, 0.55, 1.0), sin(uTime * 3.0) * 0.5 + 0.5);
+          vec3 col = inner * inside + ec * (edge * 1.6 + halo * 0.45);
+          float a = clamp(inside + edge + halo * 0.55, 0.0, 1.0);
+          gl_FragColor = vec4(col / max(a, 0.001), a);
         }`,
     });
     this.fracture = new THREE.Mesh(new THREE.PlaneGeometry(300, 160), this.fractureMat);

@@ -13,7 +13,7 @@ const PART_VS = `
   void main(){
     vColor = aColor; vShape = aShape;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * (300.0 / -mv.z);
+    gl_PointSize = min(aSize * (300.0 / -mv.z), 72.0); // keep particles near the camera from filling the screen
     gl_Position = projectionMatrix * mv;
   }`;
 const PART_FS = `

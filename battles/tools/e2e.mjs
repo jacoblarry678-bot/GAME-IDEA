@@ -32,7 +32,13 @@ const wait = (ms) => p.waitForTimeout(ms);
 const until = (fn, arg, ms = 60000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const step = () => ev(() => window.__battles.game.mission?.step);
 const skipCine = async () => { await until(() => window.__battles.game.director.active, null, 20000); await wait(400); await p.keyboard.press('Enter'); await until(() => !window.__battles.game.director.active, null, 10000); };
-const killAll = () => ev(() => { const g = window.__battles.game; for (const a of g.actors.filter((x) => x.team === 'enemy' && x.alive && !x.isBoss)) { a.untargetable = false; a.spawnT = 0; g.debugDamage(a, 9999); } });
+const killAll = async () => {
+  for (let i = 0; i < 6; i++) {
+    const left = await ev(() => { const g = window.__battles.game; for (const a of g.actors.filter((x) => x.team === 'enemy' && x.alive && !x.isBoss)) { a.untargetable = false; a.spawnT = 0; a.iframes = 0; g.debugDamage(a, 9999); } return g.enemiesAlive(); });
+    if (!left) return;
+    await wait(300);
+  }
+};
 
 await p.goto(url, { waitUntil: 'load' });
 await until(() => window.__battles, null, 120000);
@@ -188,7 +194,7 @@ const destroyed = await ev(() => window.__battles.game.city.destroyedCount);
 check('buildings can be destroyed', destroyed > 0, `${destroyed} sections`);
 
 // ---- boss
-await ev(() => window.__battles.game.debugTeleport(0, 0, 36, Math.PI));
+await ev(() => window.__battles.game.debugTeleport(0, 0, 28, Math.PI));
 await until(() => window.__battles.game.director.active, null, 15000);
 await wait(5000);
 await S('e2e-boss-intro');
@@ -241,6 +247,9 @@ await wait(500);
 check('keep exploring returns to play', await ev(() => window.__battles.state === 'playing'));
 
 // ---- pause, save to slot 1, quit, continue
+console.log('canSave:', JSON.stringify(await ev(() => window.__battles.game.canSave())));
+for (let i = 0; i < 40 && !(await ev(() => window.__battles.game.canSave().ok)); i++) { await killAll(); await wait(500); }
+check('saving allowed once the area is calm', await ev(() => window.__battles.game.canSave().ok));
 await ev(() => window.__battles.pause());
 await wait(300);
 check('pause menu opens', await ev(() => window.__battles.state === 'paused' && !document.getElementById('pause').classList.contains('hidden')));
