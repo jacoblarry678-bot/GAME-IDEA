@@ -228,11 +228,16 @@ check('phase III: enraged + rift sky', await ev(() => { const g = window.__battl
 await wait(2500);
 await S('e2e-boss-p3');
 // player death → reload at checkpoint
+// record the boss's health at the instant of respawn (Isaiah may hit him a moment later)
+await ev(() => { const g = window.__battles.game; const orig = g.respawnPlayer.bind(g); g.respawnPlayer = () => { orig(); window.__respawnBoss = { hp: g.boss?.hp, maxHp: g.boss?.maxHp, phase: g.boss?.phase }; }; });
 await ev(() => { const g = window.__battles.game; g.player.invuln = false; g.player.iframes = 0; g.player.hp = 1; g.player.receive({ dmg: 50, dir: g.player.forward, attacker: g.boss, poise: 50 }); });
 await wait(300);
 check('player death shows reality reload', await ev(() => document.getElementById('reload').classList.contains('on')));
 await until(() => window.__battles.game.player.alive, null, 15000);
-check('respawn at checkpoint; boss resets to phase start', await ev(() => { const g = window.__battles.game; return g.boss.hp >= Math.ceil(g.boss.maxHp * 0.33) - 1; }));
+{
+  const r = await ev(() => window.__respawnBoss);
+  check('respawn at checkpoint; boss resets to phase start', !!r && r.phase === 3 && r.hp >= Math.ceil(r.maxHp * 0.33), JSON.stringify(r));
+}
 // defeat
 await ev(() => { const g = window.__battles.game; g.boss.stunT = 0; g.debugDamage(g.boss, 99999); });
 await until(() => window.__battles.game.director.active, null, 10000);
