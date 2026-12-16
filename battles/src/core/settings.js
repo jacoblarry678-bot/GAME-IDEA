@@ -27,13 +27,25 @@ const DEFAULTS = {
   tutorialHints: true,
   difficulty: 'normal',
   fov: 70,
+  touchControls: 'auto', // auto: shown on touch screens; 'on' / 'off' to force
+  touchLook: 1, // camera speed for touch drags
+  touchSize: 1, // on-screen button size
 };
+
+/** Phones and tablets start on the Performance graphics mode (it can be changed in Settings). */
+function touchDefault() {
+  try { return matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 0; } catch { return false; }
+}
+export const TOUCH_MODES = { auto: 'Automatic', on: 'Always on', off: 'Off' };
 
 export class Settings {
   constructor() {
-    this.data = { ...DEFAULTS, ...(storage.get(KEY, {}) || {}) };
+    const saved = storage.get(KEY, {}) || {};
+    this.data = { ...DEFAULTS, ...saved };
+    if (saved.graphics == null && touchDefault()) this.data.graphics = 'performance';
     if (!GRAPHICS_MODES[this.data.graphics]) this.data.graphics = 'quality';
     if (!DIFFICULTY[this.data.difficulty]) this.data.difficulty = 'normal';
+    if (!TOUCH_MODES[this.data.touchControls]) this.data.touchControls = 'auto';
     this.listeners = new Set();
   }
   get(k) { return this.data[k]; }
@@ -45,5 +57,5 @@ export class Settings {
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   get gfx() { return GRAPHICS_MODES[this.data.graphics]; }
   get diff() { return DIFFICULTY[this.data.difficulty]; }
-  reset() { this.data = { ...DEFAULTS }; storage.set(KEY, this.data); for (const fn of this.listeners) fn('*'); }
+  reset() { this.data = { ...DEFAULTS }; if (touchDefault()) this.data.graphics = 'performance'; storage.set(KEY, this.data); for (const fn of this.listeners) fn('*'); }
 }

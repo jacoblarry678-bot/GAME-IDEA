@@ -204,7 +204,8 @@ export class Player extends Actor {
     if (g.inCombat && this.pressed('dodge') && this.dodgeCd <= 0) { this.startDodge(v, mag); return; }
     if (!g.inCombat && g.input.released('dodge') && (this.dodgeHeld || 0) < 0.22 && this.dodgeCd <= 0) { this.dodgeHeld = 0; this.startDodge(v, mag); return; }
     if (!this.down('dodge')) this.dodgeHeld = 0;
-    const sprint = this.down('dodge') && this.dodgeHeld > 0.22 && mag > 0.3 && !this.blocking && !this.aiming;
+    // touch: pushing the stick past its ring also sprints (the 'sprint' action)
+    const sprint = ((this.down('dodge') && this.dodgeHeld > 0.22) || this.down('sprint')) && mag > 0.3 && !this.blocking && !this.aiming;
     let speed = (sprint ? 10.8 : 7) * F.speed * (this.slowT > 0 ? 0.45 : 1); // quicksand (Chapter 4)
     if (this.blocking) speed = 1.8;
     if (this.aiming) speed = 3;

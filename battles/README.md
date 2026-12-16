@@ -84,6 +84,27 @@ to capture the mouse. Esc releases the mouse and pauses.
 | Skip cutscene | Enter | — |
 | Pause | Esc / P | Start |
 
+### Touch (phones and tablets)
+
+On a touch screen the game shows on-screen controls automatically; a keyboard,
+mouse or gamepad still works and hides them until the screen is touched again.
+Settings → Touch can force them on or off and changes camera speed and button
+size.
+
+- **Move:** touch and drag anywhere on the left side; a stick appears under
+  your thumb. Push it past its ring to sprint.
+- **Camera:** drag on the right side. A finger holding PORTAL, ENERGY, HEAVY,
+  ATTACK, BLOCK or ULT can slide off the button to aim at the same time.
+- **Buttons** (bottom right): ATTACK, JUMP, HEAVY, DODGE, BLOCK, ENERGY,
+  PORTAL (DOME for Isaiah), POWER, ULT, then LOCK, SWAP, TEAM and the numbered
+  friend-assist buttons. Tap and hold work like the keys: hold DODGE to sprint,
+  hold PORTAL to aim and release to open, hold POWER for Atomic Zero.
+- **USE** appears next to things you can interact with; the pause button is
+  top right and SKIP skips cutscenes. Tutorial hints name the buttons instead
+  of keys.
+- Portrait works (the camera widens its view), but landscape gives the widest
+  view. Phones start on the Performance graphics mode.
+
 **Combat basics.** Chain up to four light hits. Press heavy at the end of a
 chain for a finisher. Hold heavy to charge it: a short hold is a launcher, a
 full charge is a ground breaker. In the air, light attacks juggle and the third
@@ -157,7 +178,7 @@ src/
                     chapter2.js, chapter3.js, chapter4.js),
                     party switching, workshop upgrades, friend assists (assists.js)
   data/             forms, roster/worlds, story dialogue, lore, secrets, achievements
-  ui/               HUD + overlays, menus (main, pause, settings, extras), triangle FX
+  ui/               HUD + overlays, menus (main, pause, settings, extras), touch controls, triangle FX
 tools/              e2e test, smoke test, single-file build
 ```
 
@@ -182,6 +203,7 @@ node tools/e2e.mjs      # full flow: menus → Chapter 1 → boss phases → sav
 node tools/e2e2.mjs     # Chapter 2: switching, Isaiah, echoes, lab + workshop, Atomic Zero, Raylee, choice, save/load
 node tools/e2e3.mjs     # Chapter 3: rift gate, void falls, Wraiths, Timeline Locks, corrupted Coltons, Zero Colton, choice, Corrupted form
 node tools/e2e4.mjs     # Chapter 4: draft gate, rendering, Nulls, rescues + assists, ward defence, Storm Sand King, choice, secrets
+node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```
 

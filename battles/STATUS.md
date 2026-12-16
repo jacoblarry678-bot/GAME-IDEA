@@ -80,6 +80,7 @@ upgraded when they load.
 - **Dynamic soundtrack.** Original procedural music: menu theme, exploration, combat, a Maximum Power layer, three boss phases and an emotional theme. It reacts to combat, transformation and boss phases. Tracks unlock into the soundtrack gallery.
 - **GAME VOICE** lines are read by the browser's speech synthesis. You can turn this off.
 - **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, the Origins Season Two concept archive, and an unfinished TODO slab in the Forgotten Dimension. There are also 17 lore pages, 6 Memory Shards, 6 Lost Save Files, 5 Abandoned Memories and 73 achievements. There is no pay-to-win and there are no loot boxes.
+- **Mobile and touch support.** On-screen touch controls appear automatically on phones and tablets: a floating move stick (push past the ring to sprint), drag-to-look, an arc of action buttons with tap and hold like the keys, slide-to-aim from a held button, friend-assist buttons, a USE button for interactables, a pause button and a SKIP button for cutscenes. The HUD, menus, pause menu and cards are laid out for phone screens in landscape and portrait, and tutorial hints and objectives name the buttons. Settings → Touch: on / off / automatic, camera speed, button size, and fullscreen where the browser allows it.
 - Settings for graphics, FOV, camera shake, volumes, GAME VOICE, difficulty (Story, Normal, Hard), sensitivity, invert Y, subtitles and tutorial hints.
 
 ## Not in this build (planned only)
@@ -99,5 +100,6 @@ These features appear in menus as information, always marked
 ## Known limitations
 
 - This is a browser build and needs WebGL 2. Expect about 60 fps on a mid-range desktop GPU in Quality mode. Use Performance or Minimal on weaker machines.
+- On phones the game is a full 3D action game in the browser: expect it to run smoothly only on recent devices, and use the Performance or Minimal graphics mode. Fullscreen is offered only where the browser allows it (not on iPhone Safari or inside most embedded viewers). Touch controls are tested with emulated touch input in Chromium, not on physical devices.
 - Pointer lock is needed for normal mouse look. If the page host refuses pointer lock, the camera follows plain mouse movement instead.
 - Saves live in the browser's localStorage. Clearing site data deletes them.

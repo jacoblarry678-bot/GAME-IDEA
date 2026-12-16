@@ -8,6 +8,7 @@ import { Voice } from './audio/voice.js';
 import { UI, el } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { Triangles } from './ui/triangles.js';
+import { TouchControls, isTouchDevice } from './ui/touch.js';
 import { Game } from './game/game.js';
 import { LORE } from './data/lore.js';
 import { fmtTime } from './core/util.js';
@@ -33,6 +34,7 @@ export class App {
     this.ui = new UI(this);
     this.game = new Game(this);
     this.menus = new Menus(this);
+    this.touch = new TouchControls(this);
     this.state = 'gate';
     this.menus.showMain(false);
     this.input.onLockChange = (locked) => this.onLock(locked);
@@ -51,7 +53,8 @@ export class App {
   }
 
   buildGate() {
-    const gate = el('div', 'start-gate', '<div class="press">CLICK OR PRESS ANY KEY</div>');
+    const touch = isTouchDevice() && this.touch.active;
+    const gate = el('div', 'start-gate', `<div class="press">${touch ? 'TAP TO START' : 'CLICK OR PRESS ANY KEY'}</div>${touch ? '<div class="gate-tip">Touch controls are on. Landscape gives the widest view.</div>' : ''}`);
     document.body.appendChild(gate);
     this.ui.hudVisible(false);
     const go = () => {
@@ -135,6 +138,13 @@ export class App {
     else if (!open && this.state === 'modal') { this.state = 'playing'; this.input.clear(); this.input.freeLook = true; this.input.requestLock(); }
   }
 
+  /** Touch controls switched on or off (Settings, or the first touch / keypress in automatic mode). */
+  onTouchMode(on) {
+    this.ui.refreshKeys();
+    if (on) this.ui.showCapture(false);
+    else if (this.state === 'playing') this.input.freeLook = true;
+  }
+
   onLock(locked) {
     if (locked) { this.ui.showCapture(false); return; }
     // the browser released the mouse (Esc): treat it as a pause
@@ -182,7 +192,7 @@ export class App {
     } else if (this.state === 'playing') {
       if (this.input.rawPressed('pause') && !g.director.active) this.pause();
       else {
-        if (this.input.wantLock && !this.input.locked && !this.input.lockFailed) this.ui.showCapture(true);
+        if (this.input.wantLock && !this.input.locked && !this.input.lockFailed && !this.input.touchMode) this.ui.showCapture(true);
         g.update(dt, this.engine.realDt);
         this.ui.update(this.engine.realDt);
       }
@@ -191,6 +201,7 @@ export class App {
     } else if (this.state === 'modal') {
       if (this.input.rawPressed('pause') || this.input.rawPressed('skip') || this.input.rawPressed('interact')) this.menus.closeModal(0, true);
     }
+    this.touch.update();
     this.engine.render();
     if (this.fpsEl && this.engine.frame % 15 === 0) this.fpsEl.textContent = `${this.engine.fps.toFixed(0)} fps · ${this.engine.renderer.info.render.calls} calls`;
   }

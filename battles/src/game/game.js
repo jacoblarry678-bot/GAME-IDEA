@@ -36,7 +36,7 @@ import { Director, Seq, BARKS, readTime } from './cinematics.js';
 import { saves } from '../core/save.js';
 import { Mission } from './mission.js';
 import { ACHIEVEMENTS } from '../data/lore.js';
-import { rand, pick, clamp } from '../core/util.js';
+import { rand, pick, clamp, screenFov } from '../core/util.js';
 
 /**
  * One play session in Battle City. Owns the world, every actor and system,
@@ -236,7 +236,8 @@ export class Game {
     cam.lookAt(this._mcLook);
     // lift the ambient fill during the character preview so silhouettes are not lost against the sky
     this.atmo.previewBoost += ((who ? 0.9 : 0) - this.atmo.previewBoost) * Math.min(1, dt * 4);
-    if (cam.fov !== 55) { cam.fov = 55; cam.updateProjectionMatrix(); }
+    const mf = screenFov(55, cam.aspect);
+    if (cam.fov !== mf) { cam.fov = mf; cam.updateProjectionMatrix(); }
     if (Math.random() < (pl.transformed ? 0.9 : 0.15)) this.fx.aura(pl.pos, pl.transformed ? 0.55 : 3, pl.transformed ? 0xdff2ff : 0x5a8cff, pl.transformed ? 2 : 1, { h: pl.transformed ? 1.9 : 3, rise: 0.4, size: 0.8 });
   }
 

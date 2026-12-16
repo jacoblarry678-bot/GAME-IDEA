@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, damp, wrapAngle, lerp } from '../core/util.js';
+import { clamp, damp, wrapAngle, lerp, screenFov } from '../core/util.js';
 
 /**
  * Third-person orbit camera: mouse/stick look, wall collision, lock-on
@@ -152,6 +152,7 @@ export class CameraRig {
     this.cam.position.copy(camPos).add(off);
     this.cam.lookAt(lookAt);
     this.cam.rotateZ(Math.sin(tt * 0.9) * sh * 0.05);
+    fov = screenFov(fov, this.cam.aspect);
     if (Math.abs(this.cam.fov - fov) > 0.01) { this.cam.fov = fov; this.cam.updateProjectionMatrix(); }
     this.pos.copy(camPos);
     this.look.copy(lookAt);

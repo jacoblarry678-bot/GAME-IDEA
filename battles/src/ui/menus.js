@@ -1,7 +1,20 @@
 import { el } from './ui.js';
 import { saves, SLOTS } from '../core/save.js';
-import { GRAPHICS_MODES, DIFFICULTY } from '../core/settings.js';
+import { GRAPHICS_MODES, DIFFICULTY, TOUCH_MODES } from '../core/settings.js';
 import { CONTROLS_HELP } from '../core/input.js';
+
+/** On-screen controls (shown on the Controls screen while touch controls are on). */
+const TOUCH_HELP = [
+  ['Move', 'Touch and drag on the left side — a stick appears under your thumb'], ['Sprint', 'Push the stick past its ring, or hold DODGE'],
+  ['Camera', 'Drag on the right side of the screen'], ['Aim while holding a button', 'Slide the finger off the button (PORTAL, ENERGY, HEAVY, ATTACK, BLOCK, ULT)'],
+  ['Jump / double jump', 'JUMP (tap twice)'], ['Dodge', 'DODGE (tap)'], ['Light attack', 'ATTACK'], ['Heavy attack (hold to charge)', 'HEAVY'],
+  ['Block · Parry (tap on impact)', 'BLOCK'], ['Energy', 'ENERGY'], ['Colton: blink (tap) · portal (hold, slide to aim, release) · Isaiah: Barrier Dome', 'PORTAL / DOME'],
+  ['Colton: tap = Maximum Power, hold = Atomic Zero · Isaiah: Overcharge', 'POWER'], ['Ultimate', 'ULT'], ['Team combo', 'TEAM'], ['Switch hero', 'SWAP'], ['Lock on', 'LOCK'],
+  ['Friend assists (Chapter 4)', 'The numbered round buttons'], ['Interact', 'The USE button that appears next to things you can use'], ['Pause', 'The pause button, top right'], ['Skip a cutscene', 'SKIP'],
+];
+
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsOk = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 import { ROSTER, STATUS_LABEL, WORLDS, MP_MODES } from '../data/characters.js';
 import { FORMS, ARCHIVE } from '../data/forms.js';
 import { LORE, SECRETS, ACHIEVEMENTS } from '../data/lore.js';
@@ -40,7 +53,7 @@ export class Menus {
       <div class="left">
         <div class="logo"><div class="the">THE</div><div class="name">BATTLES</div><div class="sub">MULTIVERSAL COLLAPSE</div></div>
         <nav class="items"></nav>
-        <div class="menu-footer">Chapters 1–2 · “The First Glitch” and “Return to Battle City”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
+        <div class="menu-footer">Chapters 1–4 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline” and “Forgotten Friends”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
       </div>
       <div id="screen" class="panel hidden"><div class="head"><h2></h2><button class="btn small" data-act="close">Back</button></div><div class="body"></div></div>`;
     document.body.appendChild(m);
@@ -62,7 +75,7 @@ export class Menus {
     const latest = saves.latest();
     const items = [
       ['continue', 'Continue', latest ? `${esc(latest.location || 'Battle City')} · ${new Date(latest.savedAt).toLocaleString()}` : 'No save yet', !latest],
-      ['new', 'New Game', 'Chapters 1–3'],
+      ['new', 'New Game', 'Chapters 1–4'],
       ['multiverse', 'Multiverse', 'Battle City free roam'],
       ['multiplayer', 'Multiplayer', 'Not in this build'],
       ['sandbox', 'Sandbox', 'Custom battles'],
@@ -128,8 +141,8 @@ export class Menus {
       <div class="grid">${[['restore', 'Restored Raylee', 'She returns the favour: Raylee helps at the Zero Point and cleanses your corruption.'], ['absorb', 'Took her power', 'Corruption builds slower, and when it bursts it hurts Zero Colton instead of you.']].map(([id, n, d]) => `<div class="card click ${this.newRaylee === id ? 'sel' : ''}" data-rl="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>`
       : ch === 4 ? `<div class="section-title">YOUR CHAPTER 3 CHOICE</div>
       <p class="muted">${P.choices?.fragment ? 'Your saved choice from Chapter 3 is selected. ' : 'No Chapter 3 choice is saved on this profile — pick one. '}It changes how Chapter 4 opens and whether the Corrupted Colton form is available.</p>
-      <div class="grid">${[['keep', 'Kept the fragment', 'Colton carries it, and the Corrupted Colton form (hold T in Atomic Zero). The fragment hums names at night.'], ['give', 'Gave it to Bryar', 'Bryar keeps it sealed in the workshop, and the Zero Anchor upgrade is on sale.']].map(([id, n, d]) => `<div class="card click ${this.newFragment === id ? 'sel' : ''}" data-fr="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
-    b.innerHTML = `<p class="muted">Pick a chapter. Every chapter can be started directly. Cutscenes can be skipped with Enter. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
+      <div class="grid">${[['keep', 'Kept the fragment', `Colton carries it, and the Corrupted Colton form (hold ${this.app.touch?.active ? 'POWER' : 'T'} in Atomic Zero). The fragment hums names at night.`], ['give', 'Gave it to Bryar', 'Bryar keeps it sealed in the workshop, and the Zero Anchor upgrade is on sale.']].map(([id, n, d]) => `<div class="card click ${this.newFragment === id ? 'sel' : ''}" data-fr="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
+    b.innerHTML = `<p class="muted">Pick a chapter. Every chapter can be started directly. Cutscenes can be skipped with ${this.app.touch?.active ? 'the SKIP button' : 'Enter'}. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
       <div class="section-title">CHAPTER</div>
       <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>${pickRow}
       <div class="section-title">DIFFICULTY</div>
@@ -166,7 +179,7 @@ export class Menus {
       P.labFound ? 'Bryar\'s workshop is open (elevator at the construction site); shards you earn here are spent there.' : 'Bryar\'s workshop opens in Chapter 2.',
       P.chapter3Complete ? 'The rift gate in the plaza leads to the Fractured Multiverse.' : '',
       P.chapter4Complete ? 'The draft gate at the west intersection leads to the Forgotten Dimension.' : '',
-      (P.assists || []).length ? `Friend assists: ${(P.assists || []).length} (keys 1–4).` : '',
+      (P.assists || []).length ? `Friend assists: ${(P.assists || []).length} (${this.assistKeys}).` : '',
       P.corruptedForm ? 'Corrupted Colton is unlocked (hold T in Atomic Zero).' : '',
     ].filter(Boolean).join(' ');
   }
@@ -197,7 +210,7 @@ export class Menus {
       <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)']])}
       ${sel('bossPhase', 'Starting phase', [[1, 'Phase I'], [2, 'Phase II'], [3, 'Phase III']])}
       <div class="section-title">PLAYER</div>${chk('companion', 'Bring the second hero (C switches)')}${sel('playAs', 'Start as', [['colton', 'Colton'], ['isaiah', 'Isaiah']])}
-      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : [])])}${chk('atomic', 'Atomic Zero available (hold T)')}${chk('infiniteEnergy', 'Infinite energy and meters')}${nAssist ? chk('assists', 'Friend assists (keys 1–4)') : ''}
+      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : [])])}${chk('atomic', `Atomic Zero available (hold ${this.app.touch?.active ? 'POWER' : 'T'})`)}${chk('infiniteEnergy', 'Infinite energy and meters')}${nAssist ? chk('assists', `Friend assists (${this.assistKeys})`) : ''}
       <div class="section-title">ENVIRONMENT</div>
       ${sel('time', 'Time of day', [[0.92, 'Night'], [0.27, 'Dawn'], [0.45, 'Day'], [0.74, 'Dusk']])}
       ${sel('weather', 'Weather', [['clear', 'Clear'], ['rain', 'Storm']])}
@@ -320,8 +333,13 @@ export class Menus {
       }).join('') + '</div>';
   }
 
+  /** How friend assists are called with the current controls. */
+  get assistKeys() { return this.app.touch?.active ? 'their round buttons' : 'keys 1–4'; }
+
   controlsHtml() {
-    return `<table class="controls-table">${CONTROLS_HELP.map(([a, k]) => `<tr><td>${esc(a)}</td><td><span class="kbd">${esc(k)}</span></td></tr>`).join('')}</table>
+    const touch = this.app.touch?.active ? `<div class="section-title" style="margin-top:0">TOUCH CONTROLS</div><table class="controls-table">${TOUCH_HELP.map(([a, k]) => `<tr><td>${esc(a)}</td><td><span class="tkey">${esc(k)}</span></td></tr>`).join('')}</table>
+      <p class="muted" style="margin-top:10px">Button size and camera speed are in Settings → Touch. A keyboard, mouse or gamepad still works and switches the on-screen controls off until the screen is touched again.</p><div class="section-title">KEYBOARD AND MOUSE</div>` : '';
+    return `${touch}<table class="controls-table">${CONTROLS_HELP.map(([a, k]) => `<tr><td>${esc(a)}</td><td><span class="kbd">${esc(k)}</span></td></tr>`).join('')}</table>
       <p class="muted" style="margin-top:12px">Combat tips: chain light attacks (up to 4) and press heavy at the end of a chain for a finisher. Hold heavy to charge: a short hold launches enemies, a full charge is a ground breaker. In the air, light attacks juggle and the third spikes. Tap Q right before a hit to parry, then attack to counter. Dodge at the last moment for a perfect dodge. Gamepad: left stick move, right stick camera, A jump, B dodge, X light, Y heavy, LB block, RB energy, LT portal, RT transform, D-pad up ultimate, D-pad down team, D-pad left interact, D-pad right switch hero, R3 lock, View call friend, L3 next friend, Start pause.</p>
       <p class="muted">Isaiah: his blocks refill energy, and his heavy finisher is a shield hammer. Atomic Zero hits hardest but drains fast — if energy hits zero you suffer a meltdown, so drop out (tap T) before it runs dry.</p>`;
   }
@@ -363,6 +381,11 @@ export class Menus {
       ${row('Invert Y axis', chk('invertY'))}
       ${row('Subtitles', chk('subtitles'))}
       ${row('Tutorial hints', chk('tutorialHints'))}
+      <div class="section-title">TOUCH</div>
+      ${row('On-screen touch controls', `<select data-k="touchControls">${Object.entries(TOUCH_MODES).map(([k, l]) => `<option value="${k}" ${S.get('touchControls') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
+      ${row('Touch camera speed', range('touchLook', 0.4, 2.5, 0.05, (v) => (+v).toFixed(2)))}
+      ${row('Button size', range('touchSize', 0.75, 1.3, 0.05, pct))}
+      ${fsOk() ? row('Fullscreen', `<button class="btn small" data-act="fs">${fsEl() ? 'Exit fullscreen' : 'Go fullscreen'}</button>`) : ''}
       <div style="margin-top:16px"><button class="btn small danger" data-act="reset">Reset to defaults</button></div>`;
     container.querySelectorAll('[data-k]').forEach((inp) => {
       const k = inp.dataset.k;
@@ -373,11 +396,23 @@ export class Menus {
         else v = inp.value;
         S.set(k, v);
         const lab = container.querySelector(`[data-v="${k}"]`);
-        if (lab) lab.textContent = ['masterVolume', 'musicVolume', 'sfxVolume', 'cameraShake'].includes(k) ? Math.round(v * 100) + '%' : k === 'sensitivity' ? v.toFixed(2) : v;
+        if (lab) lab.textContent = ['masterVolume', 'musicVolume', 'sfxVolume', 'cameraShake', 'touchSize'].includes(k) ? Math.round(v * 100) + '%' : k === 'sensitivity' || k === 'touchLook' ? v.toFixed(2) : v;
       };
       inp.oninput = apply; inp.onchange = apply;
     });
     container.querySelector('[data-act=reset]').onclick = () => { this.click(); S.reset(); this.settingsPanel(container); };
+    const fs = container.querySelector('[data-act=fs]');
+    if (fs) fs.onclick = () => { this.click(); this.toggleFullscreen().finally(() => setTimeout(() => this.settingsPanel(container), 300)); };
+  }
+
+  /** Fullscreen (where the browser allows it); on a phone it also asks for landscape. */
+  async toggleFullscreen() {
+    try {
+      if (fsEl()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const root = document.documentElement;
+      await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      if (this.app.touch?.active) await screen.orientation?.lock?.('landscape').catch(() => {});
+    } catch { this.app.ui?.toast('Fullscreen is not available here', 'warn'); }
   }
 
   // ================================================================ pause
@@ -494,7 +529,7 @@ export class Menus {
     if (ch === 4) {
       this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 4 COMPLETE</h2><p>Four deleted friends have a camp, a team and their names back. Somewhere past the edge of the unfinished world, something without a face is reading what you did.</p>
         ${st}
-        <p class="muted">Chapters 5–12 are not in this build. All three of your choices are stored in this save. You can keep exploring: the draft gate at the west intersection leads back to the Forgotten Dimension, your friends can still be called (keys 1–4), and Lost Save Files and Abandoned Memories are still out there.</p></div>`,
+        <p class="muted">Chapters 5–12 are not in this build. All three of your choices are stored in this save. You can keep exploring: the draft gate at the west intersection leads back to the Forgotten Dimension, your friends can still be called (${this.assistKeys}), and Lost Save Files and Abandoned Memories are still out there.</p></div>`,
       [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
       return;
     }
@@ -507,7 +542,7 @@ export class Menus {
   /** A decision that must be made: no Close button, Esc does not pick for you. */
   choiceModal({ title, text, options }, cb) {
     this.modalBox.innerHTML = `<div class="choice"><div class="section-title">DECISION</div><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>
-      <div class="options">${options.map((o, i) => `<button class="card click opt" data-o="${i}"><h3>${esc(o.label)}</h3><p>${esc(o.desc)}</p></button>`).join('')}</div></div>`;
+      <div class="options">${options.map((o, i) => `<button class="card click opt" data-o="${i}"><h3>${esc(o.label)}</h3><p>${esc(this.app.ui.plainKeys(o.desc))}</p></button>`).join('')}</div></div>`;
     this.modalEl.classList.remove('hidden');
     this.modalOpen = true;
     this.modalLocked = true;

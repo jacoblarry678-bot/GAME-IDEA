@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SPEAKERS } from '../data/story.js';
 import { escapeHtml, clamp } from '../core/util.js';
+import { touchText } from './touch.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 export function el(tag, cls = '', html = '') {
@@ -158,13 +159,35 @@ export class UI {
   }
 
   // ------------------------------------------------------------ text channels
-  objective(title, text, sub) { this.e.objT.textContent = title; this.e.objO.textContent = text; this.e.objO.style.display = text ? '' : 'none'; this.e.objS.textContent = sub || ''; }
+  objective(title, text, sub) {
+    this._obj = [title, text, sub];
+    const k = (t) => this.plainKeys(t || '');
+    this.e.objT.textContent = title; this.e.objO.textContent = k(text); this.e.objO.style.display = text ? '' : 'none'; this.e.objS.textContent = k(sub);
+  }
+  /** Redraw text that names keys (after touch controls switch on or off). */
+  refreshKeys() { if (this._obj) this.objective(...this._obj); }
+  /** Plain text with keys named for the current controls (touch: on-screen button names). */
+  plainKeys(text) {
+    if (!this.app.touch?.active || !text) return text;
+    return touchText(text, this.game?.player?.kit).replace(/[\u0001\u0002]/g, '');
+  }
   waypoint(pos) { this.waypointPos = pos ? pos.clone() : null; this.e.wp.classList.toggle('hidden', !pos); }
   hint(text, dur = 6) {
     if (!this.settings.get('tutorialHints')) return;
-    this.e.hint.innerHTML = escapeHtml(text).replace(/\b(WASD|Space|Shift|Esc|Tab|Enter|[A-Z])\b(?=[ ,.:)/—–-])/g, '<span class="kbd">$1</span>');
+    this.e.hint.innerHTML = this.keyHtml(text);
     this.e.hint.classList.add('on');
     this.hintT = dur;
+  }
+  /** Tutorial text with its keys styled; with touch controls on, keys become the on-screen button names. */
+  keyHtml(text) {
+    if (this.app.touch?.active) {
+      return escapeHtml(touchText(text, this.game?.player?.kit)).replace(/\u0001([^\u0002]*)\u0002/g, '<span class="tkey">$1</span>');
+    }
+    return escapeHtml(text).replace(/\b(WASD|Space|Shift|Esc|Tab|Enter|[EFTRVCQGJKLXZP]|[1-4])\b(?=[ ,.:)/—–-])/g, (m, k, i, str) => {
+      // digits only in "key" contexts such as "press 1" or "keys 1–3"
+      if (/^[1-4]$/.test(k) && !/(?:press|keys?|tap)\s$/i.test(str.slice(Math.max(0, i - 6), i))) return m;
+      return `<span class="kbd">${k}</span>`;
+    });
   }
   subtitle({ who, text }, dur = 3) {
     if (!this.settings.get('subtitles') && who !== 'game') { this.subT = 0; return; }
@@ -176,7 +199,8 @@ export class UI {
   clearSubtitle() { this.e.sub.classList.remove('on'); this.subT = 0; }
   popup(text, kind = 'info') {
     const p = el('div', 'popup ' + kind);
-    p.textContent = text;
+    if (this.app.touch?.active && /[(][A-Z][)]/.test(text)) p.innerHTML = this.keyHtml(text);
+    else p.textContent = text;
     this.e.popups.appendChild(p);
     while (this.e.popups.children.length > 3) this.e.popups.firstChild.remove();
     setTimeout(() => p.remove(), 1650);

@@ -1,7 +1,8 @@
 /**
- * Input: keyboard + mouse (pointer lock) + standard gamepad, mapped to named
- * actions. Systems ask `down(action)`, `pressed(action)` (this frame) and
- * `released(action)`; mouse look accumulates into lookX/lookY.
+ * Input: keyboard + mouse (pointer lock) + standard gamepad + touch, mapped to
+ * named actions. Systems ask `down(action)`, `pressed(action)` (this frame) and
+ * `released(action)`; mouse and touch look accumulate into lookX/lookY. Touch
+ * controls (ui/touch.js) attach as `input.touch` and are merged in update().
  */
 const KEYMAP = {
   forward: ['KeyW', 'ArrowUp'],
@@ -53,6 +54,8 @@ export class Input {
     this.padAxes = { mx: 0, my: 0, lx: 0, ly: 0 };
     this.lastDevice = 'kbm';
     this.onLockChange = null;
+    this.touch = null; // TouchControls, when attached
+    this.touchMode = false; // touch layout active: no pointer lock
 
     addEventListener('keydown', (e) => {
       if (e.code === 'Tab') e.preventDefault();
@@ -88,6 +91,7 @@ export class Input {
   }
 
   requestLock() {
+    if (this.touchMode) return;
     try {
       if (!this.canvas.requestPointerLock) { this.lockFailed = true; return; }
       const p = this.canvas.requestPointerLock();
@@ -109,6 +113,7 @@ export class Input {
     if (btn(2)) this.cur.add('heavy');
     if (btn(1)) this.cur.add('lock');
     this.tapKeys.clear(); this.tapMouse.clear();
+    this.touch?.sample(this.cur);
     this.pollPad();
   }
 
@@ -143,6 +148,7 @@ export class Input {
     if (this.cur.has('forward')) y += 1;
     if (this.cur.has('back')) y -= 1;
     x += this.padAxes.lx; y -= this.padAxes.ly;
+    if (this.touch?.active) { x += this.touch.axis.x; y += this.touch.axis.y; }
     const l = Math.hypot(x, y);
     if (l > 1) { x /= l; y /= l; }
     return { x, y };
@@ -157,7 +163,7 @@ export class Input {
     return { x, y };
   }
 
-  clear() { this.keys.clear(); this.mouse.clear(); this.tapKeys.clear(); this.tapMouse.clear(); this.cur.clear(); this.prev.clear(); this.lookX = this.lookY = 0; }
+  clear() { this.keys.clear(); this.mouse.clear(); this.tapKeys.clear(); this.tapMouse.clear(); this.cur.clear(); this.prev.clear(); this.lookX = this.lookY = 0; this.touch?.releaseAll(); }
 }
 
 export const CONTROLS_HELP = [

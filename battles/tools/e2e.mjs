@@ -167,8 +167,8 @@ check('autosave written at checkpoint', await ev(() => !!localStorage.getItem('b
 // transform
 await wait(500);
 await p.keyboard.press('KeyT');
-await wait(2600);
-check('T transforms into Maximum Power', await ev(() => window.__battles.game.player.form === 'maxpower'));
+// the transformation animation runs in game time: poll rather than wait a fixed time
+check('T transforms into Maximum Power', await until(() => window.__battles.game.player.form === 'maxpower', null, 12000).then(() => true, () => false));
 await S('e2e-maxpower');
 check('energy drains in Maximum Power', await ev(async () => { const pl = window.__battles.game.player; const e0 = pl.energy; await new Promise((r) => setTimeout(r, 1500)); return pl.energy < e0; }));
 await p.keyboard.press('KeyT'); await wait(600);

@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { screenFov } from './util.js';
 
 /** Full-screen grading pass: vignette, chromatic split on impacts, glitch bands, colour tint. */
 const GradeShader = {
@@ -62,7 +63,7 @@ export class Engine {
     addEventListener('resize', () => this.resize());
     settings.onChange((k) => {
       if (k === 'graphics' || k === '*') this.applyQuality();
-      if (k === 'fov' || k === '*') { this.camera.fov = settings.get('fov'); this.camera.updateProjectionMatrix(); }
+      if (k === 'fov' || k === '*') this.applyFov();
     });
   }
 
@@ -106,6 +107,11 @@ export class Engine {
     // bloom at half resolution is plenty and much cheaper
     this.bloom.resolution.set(w / 2, h / 2);
     this.camera.aspect = w / h;
+    this.applyFov();
+  }
+
+  applyFov() {
+    this.camera.fov = screenFov(this.settings.get('fov'), this.camera.aspect);
     this.camera.updateProjectionMatrix();
   }
 

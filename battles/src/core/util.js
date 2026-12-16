@@ -45,3 +45,13 @@ export function fmtTime(sec) {
 export function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+/**
+ * FOVs in the game are vertical. On a tall (portrait) phone screen that leaves a
+ * sliver of the world either side, so widen it to keep most of the horizontal view.
+ */
+export function screenFov(f, aspect = 1) {
+  if (!(aspect < 1)) return f;
+  const t = Math.tan((f * Math.PI) / 360);
+  return Math.min(100, Math.max(f, (Math.atan((t * 0.8) / aspect) * 360) / Math.PI));
+}
