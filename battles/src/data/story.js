@@ -1,3 +1,5 @@
+import { SPEAKERS2, BARKS2 } from './story2.js';
+
 /**
  * Original dialogue for this non-canon continuity. Speakers: game (GAME VOICE),
  * colton, isaiah, ezra. Nothing here retells or alters events of the films.
@@ -115,3 +117,7 @@ export const LINES = {
   ],
   complete: 'Chapter 1 complete. Progress saved.',
 };
+
+// Chapter 2 speakers and barks join the shared tables
+Object.assign(SPEAKERS, SPEAKERS2);
+for (const [who, keys] of Object.entries(BARKS2)) BARKS[who] = { ...(BARKS[who] || {}), ...keys };

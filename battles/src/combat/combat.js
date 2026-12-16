@@ -12,16 +12,17 @@ export function hostiles(game, team) {
   return game.actors.filter((a) => a.alive && a.team !== team && !a.untargetable);
 }
 
-function scaleDamage(game, attacker, target, dmg) {
+function scaleDamage(game, attacker, target, dmg, type) {
   const d = game.settings.diff;
-  if (attacker?.team === 'hero') dmg *= d.dmgDealt * (attacker.dmgMul || 1);
+  // level scaling, then Bryar's workshop upgrades (energy vs physical)
+  if (attacker?.team === 'hero') dmg *= d.dmgDealt * (attacker.dmgMul || 1) * ((type === 'energy' ? attacker.energyMul : attacker.meleeMul) || 1);
   if (target.team === 'hero') dmg *= d.dmgTaken;
   return Math.round(dmg);
 }
 
 export function applyHit(game, attacker, target, spec, dir) {
   const hit = {
-    attacker, dmg: scaleDamage(game, attacker, target, spec.dmg), poise: spec.poise ?? spec.dmg, knock: spec.knock ?? 2,
+    attacker, dmg: scaleDamage(game, attacker, target, spec.dmg, spec.type), poise: spec.poise ?? spec.dmg, knock: spec.knock ?? 2,
     launch: spec.launch ?? 0, juggle: spec.juggle, stun: spec.stun, dir: dir.clone().setY(0).normalize(), type: spec.type || 'light',
     unblockable: !!spec.unblockable, parryable: spec.parryable !== false, flashColor: spec.flash ?? 0xffffff, spike: spec.spike,
   };

@@ -11,6 +11,8 @@ import { FLOOR_H } from './layout.js';
 const LORE_SPOTS = {
   lore1: [16, 1.3, 93], lore2: [40, 1.3, 101], lore3: [66, 29.3, 18], lore4: [-48, 1.3, 30],
   lore5: [80, 1.3, -60], lore6: [-66, 73.3, -66], lore7: [0, 1.3, -32], lore8: [-92, 141.3, 92],
+  // Chapter 2: the underground facility, the park and the construction site
+  lore9: [11, 1.3, 389], lore10: [62, 1.3, -86], lore11: [-62, 1.3, 70],
 };
 
 function canvasTex(w, h, draw) {
@@ -282,6 +284,7 @@ export class Secrets {
     let best = null, bd = Infinity;
     const t = g.time;
     for (const it of this.items) {
+      if (it.active && !it.active()) continue;
       if (it.requireTop) {
         // rooftop secrets go with their roof if the building is brought down
         const b = g.city.byName[it.requireTop];

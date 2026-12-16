@@ -29,6 +29,7 @@ export class Director {
     if (this.cur) this.finish(false);
     const g = this.game;
     g.flushTalk();
+    g.party?.forceColton(); // scripts address g.player as Colton and g.companion as Isaiah
     this.cur = { gen, wait: 0, until: null, skippable, lock, onEnd };
     if (lock) {
       const pl = g.player;
@@ -123,7 +124,7 @@ export const shots = {
 };
 
 /** Position relative to an actor's facing: (right, up, forward). */
-function rel(actor, r, u, f) {
+export function rel(actor, r, u, f) {
   const fw = actor.forward, rt = V(-fw.z, 0, fw.x);
   return actor.pos.clone().addScaledVector(rt, r).addScaledVector(fw, f).add(V(0, u, 0));
 }

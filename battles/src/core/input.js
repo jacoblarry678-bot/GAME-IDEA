@@ -18,6 +18,7 @@ const KEYMAP = {
   transform: ['KeyT'],
   ultimate: ['KeyR'],
   team: ['KeyV'],
+  switch: ['KeyC'],
   lock: ['Tab', 'KeyL'],
   interact: ['KeyG'],
   pause: ['Escape', 'KeyP'],
@@ -27,7 +28,7 @@ const KEYMAP = {
 // Standard gamepad layout indices.
 const PADMAP = {
   jump: [0], dodge: [1], light: [2], heavy: [3], block: [4], energy: [5],
-  portal: [6], transform: [7], ultimate: [12], team: [13], interact: [14], lock: [11], pause: [9], skip: [0],
+  portal: [6], transform: [7], ultimate: [12], team: [13], interact: [14], lock: [11], pause: [9], skip: [0], switch: [15],
 };
 
 export class Input {

@@ -338,4 +338,14 @@ export const CHARACTER_LOOKS = {
   glitchling: { skin: 0x1a1424, headShape: 'tri', top: 0x161220, pants: 0x120f1a, shoes: 0x0a0a0f, accent: 0xb04cff, eye: 0xff4fd8, gloves: 0x1a1424, build: { limbs: 0.9, torso: 0.92 } },
   brute: { skin: 0x1a1424, headShape: 'tri', top: 0x1d1628, pants: 0x150f1e, shoes: 0x0a0a0f, accent: 0xff3a6a, eye: 0xff3a6a, gloves: 0x241a30, shards: true, scale: 1.7, build: { shoulders: 1.3, torso: 1.25, limbs: 1.3 } },
   ezra: { skin: 0xc9a58a, hair: 0xd8dbe6, hairStyle: 'swept', top: 0x1a1020, shirt: 0x0c0a10, coat: 0x2a1438, pants: 0x14101a, shoes: 0x0c0c0c, accent: 0xc040ff, eye: 0xff3a8a, mask: true, scale: 1.28, gloves: 0x1a1020 },
+  // Chapter 2 — original procedural designs for this non-canon continuity
+  zander: { skin: 0xc8946e, hair: 0x5a3a1e, hairStyle: 'crest', top: 0x6a2420, shirt: 0x1a1a1a, pants: 0x2a2a30, shoes: 0x1a1a1a, accent: 0xff7a3a, eye: 0xffb07a, gloves: 0x2a1a14, scale: 1.08, build: { shoulders: 1.22, torso: 1.1, limbs: 1.1 } },
+  echoZander: { skin: 0x8a6a5a, hair: 0x1a0c08, hairStyle: 'crest', top: 0x2a0c0c, shirt: 0x0c0808, pants: 0x140c10, shoes: 0x0a0a0a, accent: 0xff5a2a, eye: 0xff5a2a, gloves: 0x1a0a0a, shards: true, scale: 1.18, build: { shoulders: 1.3, torso: 1.15, limbs: 1.15 } },
+  gabe: { skin: 0xe0b090, hair: 0x2a1a10, hairStyle: 'swept', top: 0x1f4a2e, shirt: 0x0e1a12, pants: 0x22262c, shoes: 0xe8e8e8, accent: 0x4cff8a, eye: 0x9affc0, build: { limbs: 0.98, torso: 0.94 } },
+  echoGabe: { skin: 0x8a7a6a, hair: 0x0a0806, hairStyle: 'swept', top: 0x0c2014, shirt: 0x060c08, pants: 0x0e1014, shoes: 0x1a1a1a, accent: 0x2aff7a, eye: 0x6affa8, shards: true, hood: true, build: { limbs: 1.0, torso: 0.92 } },
+  mason: { skin: 0xb07a55, hair: 0x141414, hairStyle: 'short', top: 0x2a2d4a, shirt: 0x14161e, pants: 0x1c1e26, shoes: 0x2a2a2a, accent: 0xffd24c, eye: 0xffe39a, gloves: 0x1c1c22, scale: 1.12, build: { shoulders: 1.28, torso: 1.18, limbs: 1.12 } },
+  echoMason: { skin: 0x6a5a4e, hair: 0x080808, hairStyle: 'short', top: 0x14141e, shirt: 0x0a0a0e, coat: 0x1e1a10, pants: 0x0e0e12, shoes: 0x0a0a0a, accent: 0xffb81a, eye: 0xffc84a, gloves: 0x14120a, shards: true, scale: 1.24, build: { shoulders: 1.36, torso: 1.22, limbs: 1.15 } },
+  raylee: { skin: 0xe6bfa0, hair: 0xe8dcc8, hairStyle: 'long', top: 0xe8e8f4, shirt: 0xc8c8dc, coat: 0xd8d8ec, pants: 0x3a3a4a, shoes: 0xe0e0e0, accent: 0xfff0a0, eye: 0xfff0a0, build: { shoulders: 0.92, torso: 0.95 } },
+  darkRaylee: { skin: 0xd8b49a, hair: 0x140c1c, hairStyle: 'long', top: 0x0e0a14, shirt: 0x060408, coat: 0x1a1024, pants: 0x0a080e, shoes: 0x0a0a0a, accent: 0xfff0a0, eye: 0xfff0a0, gloves: 0x0e0a14, scale: 1.12, build: { shoulders: 0.95, torso: 0.95 } },
+  bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },
 };

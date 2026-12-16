@@ -46,6 +46,8 @@ export class Atmosphere {
     this.daySeconds = 1200;
     this.rift = 0; // 0 = normal sky, 1 = corrupted dimension
     this.riftTarget = 0;
+    this.veil = 0; this.veilTarget = 0; // Darth Raylee's darkness (Chapter 2)
+    this.indoor = 0; // underground facility: no sun, dim fill
     this.rain = 0; this.rainTarget = 0;
     this.lightningT = 4;
     this.flash = 0;
@@ -273,13 +275,14 @@ export class Atmosphere {
     this.skyMat.uniforms.uSunDir.value.copy(dir);
     this.sunDir = dir;
     this.sun.color.copy(k.sun);
-    this.sun.intensity = k.sunI * (1 - this.rain * 0.5) * (1 - this.rift * 0.5);
+    this.sun.intensity = k.sunI * (1 - this.rain * 0.5) * (1 - this.rift * 0.5) * (1 - this.veil * 0.8) * (1 - this.indoor * 0.92);
     this.hemi.color.copy(k.top).lerp(new THREE.Color(0xffffff), 0.35).lerp(new THREE.Color(0x7a4cff), this.rift * 0.6);
     this.hemi.groundColor.set(0x1a1420);
-    this.hemi.intensity = k.hemiI * (1 + this.flash * 3 + this.previewBoost);
+    this.hemi.intensity = k.hemiI * (1 + this.flash * 3 + this.previewBoost) * (1 - this.veil * 0.5) * (1 - this.indoor * 0.35);
     const fog = this.scene.fog;
     fog.color.copy(k.fog).lerp(new THREE.Color(0x3a3d4a), this.rain * 0.4).lerp(riftC, this.rift);
-    fog.density = 0.0036 + this.rain * 0.004 + this.rift * 0.004 + night * 0.0008;
+    fog.color.lerp(new THREE.Color(0x0a0612), this.veil * 0.85);
+    fog.density = 0.0036 + this.rain * 0.004 + this.rift * 0.004 + night * 0.0008 + this.veil * 0.014;
     this.riftLight.intensity = 0.25 + this.fractureMat.uniforms.uOpen.value * 0.35 + this.rift * 1.2;
     this.engine.renderer.toneMappingExposure = lerp(1.0, 1.12, night);
     if (forceEnv || Math.abs(this.time - this.lastEnvT) > 0.02 || this._lastRift !== this.rift) this.updateEnv();
@@ -313,9 +316,10 @@ export class Atmosphere {
         r.rotation.x += dt * u.rot; r.rotation.y += dt * u.rot * 0.7;
       }
     }
+    this.veil += (this.veilTarget - this.veil) * Math.min(1, dt * 0.9);
     // weather
     this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.4);
-    this.rainMesh.visible = this.rain > 0.03;
+    this.rainMesh.visible = this.rain > 0.03 && this.indoor < 0.5;
     if (this.rainMesh.visible) this.updateRain(dt, focus);
     if (this.rain > 0.5) {
       this.lightningT -= dt;

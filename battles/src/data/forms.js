@@ -1,6 +1,7 @@
 /**
  * Colton's transformations. Only forms with `playable: true` exist in this
- * build; the rest are listed in the Transformation Archive as not yet built.
+ * build (Base, Maximum Power, Atomic Zero); the rest are listed in the
+ * Transformation Archive as not yet built.
  */
 export const FORMS = {
   base: {
@@ -15,6 +16,18 @@ export const FORMS = {
     desc: 'The Zero Point fragment cranks Colton past his limit. Everything hits harder and faster, but energy no longer regenerates on its own — it only comes back from landing hits. When it runs out, the form collapses and leaves him exhausted.',
     traits: ['+50% damage, +25% speed, higher jumps', 'Super armour against light hits', 'Every light hit releases a shockwave', 'Maximum Blast: bigger, piercing energy blasts that level buildings', 'Flash Step dodge', 'Ultimate: Maximum Overdrive Wave', 'Drains 5.5 energy/s; no passive regen; reverting early avoids exhaustion'],
   },
+  atomic: {
+    id: 'atomic', name: 'Atomic Zero', playable: true, chapter: 2,
+    speed: 1.38, dmg: 1.95, jump: 1.45, armor: 50, drain: 9.5, color: 0x6ffff0, glow: 4.6, hair: 0x9ffff4,
+    desc: 'The second Zero Point fragment splits Colton\'s power down to its core. Atomic Zero is the strongest form in this build and the hardest to keep alive: it burns energy almost twice as fast as Maximum Power, and running dry causes a meltdown that hurts him and leaves him exhausted for longer.',
+    traits: ['+95% damage, +38% speed, highest jumps', 'Heavy super armour', 'Zero Pulse: every hit you land sets off a small atomic shock', 'Atomic Blast: a three-way spread of piercing blasts (30 energy)', 'Ultimate: Atomic Overdrive — a wider, stronger beam', 'Drains 9.5 energy/s; at zero energy: MELTDOWN (lose 20% health, exhausted 10 s)', 'Enter: hold T from Base Form or Maximum Power (needs a full charge from Base Form)'],
+  },
+};
+
+/** Isaiah's states, shaped like forms so shared player code can read them. */
+export const ISAIAH_FORMS = {
+  base: { id: 'base', name: 'Isaiah', speed: 0.96, dmg: 1, jump: 0.95, armor: 30, drain: 0, color: 0xffa23a, glow: 0.8 },
+  overcharge: { id: 'overcharge', name: 'Overcharged', speed: 1.08, dmg: 1.35, jump: 1.05, armor: 60, drain: 0, color: 0xffd27a, glow: 2.8 },
 };
 
 export const ARCHIVE = [

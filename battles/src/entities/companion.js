@@ -11,9 +11,13 @@ import { damp, wrapAngle, rand } from '../core/util.js';
  * he is downed for a few seconds and gets back up.
  */
 export class Companion extends Actor {
-  constructor(game) {
-    super(game, { team: 'hero', name: 'Isaiah', hp: 420, radius: 0.45, height: 1.85, poise: 80 });
-    this.rig = new Rig(CHARACTER_LOOKS.isaiah);
+  constructor(game, opts = {}) {
+    super(game, { team: 'hero', name: opts.name || 'Isaiah', hp: opts.hp || 420, radius: 0.45, height: 1.85, poise: 80 });
+    this.rig = new Rig(opts.look || CHARACTER_LOOKS.isaiah);
+    this.speaker = opts.speaker || 'isaiah';
+    this.color = opts.color ?? 0xffa23a;
+    this.hitColor = this.color;
+    this.baseHp = opts.hp || 420;
     game.scene.add(this.rig.root);
     this.mode = 'follow';
     this.target = null;
@@ -39,7 +43,7 @@ export class Companion extends Actor {
       this.physics(dt);
       if (this.downTimer <= 0) {
         this.downed = false; this.alive = true; this.hp = this.maxHp * 0.5; this.setState('idle'); this.iframes = 1.5;
-        g.bark('isaiah', 'revive');
+        g.bark(this.speaker, 'revive');
       }
       return this.finish(dt);
     }
@@ -56,9 +60,10 @@ export class Companion extends Actor {
     if (this.scripted) { this.tickScripted(dt); this.physics(dt); return this.finish(dt); }
     if (this.action) { this.tickAction(dt); this.physics(dt); return this.finish(dt); }
 
-    // keep up with Colton across rooftops and portals
+    // keep up with the player across rooftops and portals
     const dPl = this.pos.distanceTo(pl.pos);
     if (dPl > 38 || (Math.abs(this.pos.y - pl.pos.y) > 6 && dPl > 10 && this.stateT > 2)) this.warpTo(pl);
+    if (this.special?.(dt, pl)) { this.physics(dt); return this.finish(dt); }
 
     // defensive barrier
     if (pl.alive && pl.hp < pl.maxHp * 0.4 && this.barrierCd <= 0 && dPl < 26) return this.castBarrier(pl);
@@ -124,9 +129,9 @@ export class Companion extends Actor {
     const to = pl.pos.clone().addScaledVector(pl.forward, -2.5).add(new THREE.Vector3(1.5, 0, 0));
     to.y = g.col.groundHeight(to.x, to.z, pl.pos.y + 1, 0.4);
     if (Math.abs(to.y - pl.pos.y) > 1) to.copy(pl.pos).add(new THREE.Vector3(0.8, 0, 0.8));
-    g.fx.burst(this.center, 20, 0xffa23a, { speed: 6, size: 0.4, tri: true });
+    g.fx.burst(this.center, 20, this.color, { speed: 6, size: 0.4, tri: true });
     this.pos.copy(to); this.vel.set(0, 0, 0);
-    g.fx.burst(this.center, 20, 0xffa23a, { speed: 6, size: 0.4, tri: true });
+    g.fx.burst(this.center, 20, this.color, { speed: 6, size: 0.4, tri: true });
     g.audio.play('portalEnter', { at: to, vol: 0.5 });
     this.stateT = 0;
   }
@@ -145,9 +150,9 @@ export class Companion extends Actor {
       if (!a.fired && k > 0.3) {
         a.fired = true;
         g.audio.play('swing', { at: this.pos, pitch: 0.85 });
-        g.fx.slash(this.center.addScaledVector(this.forward, 0.6), this.yaw, 0xffa23a, 1, 0.2);
-        const r = melee(g, this, { range: 2.5, arc: 1.8, dmg: 18, knock: 4, poise: 18, flash: 0xffc070 }, a.hit);
-        for (const h of r) if (h.res === 'hit') { g.fx.burst(h.target.center, 10, 0xffa23a, { speed: 6, size: 0.3 }); this.game.player.team2 = Math.min(100, this.game.player.team2 + 3); }
+        g.fx.slash(this.center.addScaledVector(this.forward, 0.6), this.yaw, this.color, 1, 0.2);
+        const r = melee(g, this, { range: 2.5, arc: 1.8, dmg: this.punchDmg ?? 18, knock: 4, poise: 18, flash: this.color }, a.hit);
+        for (const h of r) if (h.res === 'hit') { g.fx.burst(h.target.center, 10, this.color, { speed: 6, size: 0.3 }); this.game.player.team2 = Math.min(100, this.game.player.team2 + 3); }
         if (a.anim === 'jab' && Math.random() < 0.5) { a.t = 0.05; a.anim = 'cross'; a.fired = false; a.hit.clear(); }
       }
       if (a.t >= a.dur) { this.action = null; this.punchCd = rand(0.9, 1.5); }
@@ -159,7 +164,7 @@ export class Companion extends Actor {
         const from = this.rig.handPos('R');
         const tgt = a.target?.alive ? a.target.center : from.clone().addScaledVector(this.forward, 10);
         const dir = tgt.sub(from).normalize();
-        g.projectiles.spawn({ pos: from, vel: dir.multiplyScalar(30), team: 'hero', owner: this, dmg: 16, radius: 0.45, size: 0.5, life: 2, color: 0xffa23a, explode: 1.6, destroy: 15, knock: 5, homing: 1.5, target: a.target });
+        g.projectiles.spawn({ pos: from, vel: dir.multiplyScalar(a.big ? 40 : 30), team: 'hero', owner: this, dmg: a.big ? 40 : this.boltDmg ?? 16, radius: a.big ? 0.7 : 0.45, size: a.big ? 0.9 : 0.5, life: 2, color: this.color, explode: a.big ? 3.2 : 1.6, destroy: a.big ? 40 : 15, knock: a.big ? 12 : 5, homing: 1.5, target: a.target });
         g.audio.play('energy', { at: this.pos, pitch: 1.3, vol: 0.6 });
       }
       if (a.t >= a.dur) { this.action = null; this.boltCd = rand(1.8, 2.8); }
@@ -173,12 +178,12 @@ export class Companion extends Actor {
     const g = this.game;
     this.barrierCd = 22;
     this.action = { kind: 'barrier', t: 0, dur: 0.8 };
-    pl.shield = 90; pl.shieldT = 7;
+    pl.shield = Math.max(pl.shield, pl.shieldMax || 90); pl.shieldT = 7;
     g.fx.flash(pl.center, 0xffa23a, 0.5, 2.6, 0.6, 0.6);
     g.fx.ring(pl.pos.clone().setY(pl.pos.y + 0.1), 0xffa23a, 0.5, 3.5, 0.6);
     g.fx.ring(pl.center, 0xffc070, 0.5, 2.5, 0.6, pl.forward);
     g.audio.play('shield', { at: pl.pos });
-    g.bark('isaiah', 'barrier');
+    g.bark(this.speaker, 'barrier');
     g.events.emit('barrier');
   }
 
@@ -196,7 +201,7 @@ export class Companion extends Actor {
     this.combo = true;
     const side = new THREE.Vector3(pl.forward.z, 0, -pl.forward.x);
     const to = pl.pos.clone().addScaledVector(side, 1.6);
-    this.game.fx.burst(this.center, 16, 0xffa23a, { speed: 5, size: 0.4 });
+    this.game.fx.burst(this.center, 16, this.color, { speed: 5, size: 0.4 });
     this.pos.copy(to); this.yaw = pl.yaw; this.vel.set(0, 0, 0);
   }
   endCombo() { this.combo = false; }
@@ -210,7 +215,7 @@ export class Companion extends Actor {
     // Isaiah is never killed outright
     this.downed = true; this.downTimer = 8; this.hp = 0; this.alive = false;
     this.setState('down');
-    this.game.bark('isaiah', 'downed');
+    this.game.bark(this.speaker, 'downed');
   }
 
   finish(dt) {
@@ -222,6 +227,13 @@ export class Companion extends Actor {
     }
     this.rig.update(dt);
     this.syncRig();
+  }
+
+  /** Health follows the party level and Bryar's suit upgrades. */
+  recalcStats(level = 1) {
+    const frac = this.maxHp > 0 ? this.hp / this.maxHp : 1;
+    this.maxHp = Math.round((this.baseHp + (level - 1) * 22) * (1 + 0.1 * (this.game.upgrades?.tier('suit') || 0)));
+    if (this.alive) this.hp = Math.max(1, Math.min(this.maxHp, Math.round(this.maxHp * frac)));
   }
 
   reset(pos, yaw) {

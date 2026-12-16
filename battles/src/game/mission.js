@@ -3,6 +3,7 @@ import { LANDMARKS } from '../world/layout.js';
 import { LINES } from '../data/story.js';
 import { Seq } from './cinematics.js';
 import { rand } from '../core/util.js';
+import { CH2_STEPS, CH2_RESUME } from './chapter2.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const L = LANDMARKS;
@@ -15,27 +16,30 @@ const L = LANDMARKS;
 const RESUME = { opening: 'basics', fragment: 'breach', bossIntro: 'toPlaza', boss: 'toPlaza' };
 
 export class Mission {
-  constructor(game) {
+  constructor(game, chapter = 1) {
     this.g = game;
+    this.chapter = CHAPTERS[chapter] ? chapter : 1;
+    this.C = CHAPTERS[this.chapter];
     this.step = null;
     this.t = 0;
     this.sub = 0;
     this.flags = {};
   }
 
-  get S() { return STEPS[this.step]; }
+  get S() { return this.C.steps[this.step]; }
+  get title() { return this.C.title; }
 
-  begin(id) { this.go(id); }
+  begin(id = this.C.first) { this.go(id); }
   resume(step) {
-    const id = RESUME[step] || step || 'basics';
-    this.go(STEPS[id] ? id : 'basics', { resumed: true });
+    const id = this.C.resume[step] || step || this.C.fallback;
+    this.go(this.C.steps[id] ? id : this.C.fallback, { resumed: true });
   }
 
   go(id, opts = {}) {
     this.step = id; this.t = 0; this.sub = 0; this.flags = {};
-    const s = STEPS[id];
+    const s = this.C.steps[id];
     const g = this.g;
-    g.ui.objective('Chapter 1 — The First Glitch', s.obj || '', s.sub || '');
+    g.ui.objective(this.C.title, s.obj || '', s.sub || '');
     g.ui.waypoint(s.wp ? s.wp(g) : null);
     s.enter?.(this, g, opts);
     g.events.emit('missionStep', id);
@@ -57,7 +61,7 @@ export class Mission {
   saveStep() { return this.step; }
   locationLabel() { return this.S.loc || 'Battle City'; }
 
-  obj(text, sub = '') { this.g.ui.objective('Chapter 1 — The First Glitch', text, sub); }
+  obj(text, sub = '') { this.g.ui.objective(this.C.title, text, sub); }
 
   spawnGroup(list, center, spread = 6) {
     for (const t of list) {
@@ -252,4 +256,9 @@ const STEPS = {
     cp: [0, 0, 30, Math.PI],
     enter(m, g) { g.freeRoamEncounters = true; g.encounterT = 40; g.atmo.cycle = true; },
   },
+};
+
+export const CHAPTERS = {
+  1: { title: 'Chapter 1 — The First Glitch', steps: STEPS, resume: RESUME, first: 'opening', fallback: 'basics' },
+  2: { title: 'Chapter 2 — Return to Battle City', steps: CH2_STEPS, resume: CH2_RESUME, first: 'c2_open', fallback: 'c2_switch' },
 };

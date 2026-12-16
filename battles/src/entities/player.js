@@ -3,6 +3,8 @@ import { Actor } from './actor.js';
 import { Rig, P, ANIMS, sampleAnim, CHARACTER_LOOKS } from './rig.js';
 import { melee, blast, sweep, hostiles } from '../combat/combat.js';
 import { FORMS } from '../data/forms.js';
+
+const FORM_HAIR = { maxpower: [0x7fd0ff, 1.6, 1.45], atomic: [0x6ffff0, 2.6, 1.7] };
 import { clamp, wrapAngle, damp, rand } from '../core/util.js';
 
 /**
@@ -29,15 +31,19 @@ const ATK = {
 };
 
 export class Player extends Actor {
-  constructor(game) {
-    super(game, { team: 'hero', name: 'Colton', hp: 300, radius: 0.42, height: 1.8, poise: 60 });
-    this.rig = new Rig(CHARACTER_LOOKS.colton);
+  constructor(game, opts = {}) {
+    super(game, { team: 'hero', name: opts.name || 'Colton', hp: opts.hp || 300, radius: 0.42, height: 1.8, poise: 60 });
+    this.rig = new Rig(opts.look || CHARACTER_LOOKS.colton);
     game.scene.add(this.rig.root);
-    this.aura = new THREE.PointLight(0x7fc8ff, 0, 9, 2);
-    this.aura.position.y = 1.2;
-    this.rig.root.add(this.aura);
+    if (opts.auraLight === false) this.aura = { intensity: 0, color: new THREE.Color(), position: new THREE.Vector3() };
+    else {
+      // lives in the scene (not the rig) so hiding the rig on a character switch never changes the
+      // scene's light count, which would force every material to recompile
+      this.aura = new THREE.PointLight(0x7fc8ff, 0, 9, 2);
+      game.scene.add(this.aura);
+    }
     this.level = 1; this.xp = 0;
-    this.baseHp = 300;
+    this.baseHp = opts.hp || 300;
     this.maxEnergy = 100; this.energy = 100; this.energyDelay = 0;
     this.charge = 0; this.ult = 0; this.team2 = 0;
     this.form = 'base'; this.exhausted = 0;
@@ -55,10 +61,33 @@ export class Player extends Actor {
     this.lastCombatT = -99;
     this.comboFinisherReady = false;
     this.stats = { hits: 0, perfectDodges: 0, parries: 0, blinks: 0, portals: 0 };
-    this.dmgMul = 1;
+    this.dmgMul = 1; this.meleeMul = 1; this.energyMul = 1;
+    // per-character kit data (Isaiah's controller overrides these)
+    this.kit = 'colton';
+    this.atkTable = ATK;
+    this.blockArc = 0.3; this.chipMul = 0.12;
+    this.shieldMax = 90;
+    this.hitColor = 0x5aa8ff;
+    this.speaker = 'colton';
+    this.pulseCd = 0;
   }
 
   get F() { return FORMS[this.form]; }
+  get costMul() { return 1 - 0.15 * (this.game.upgrades?.tier('stabilizer') || 0); }
+  get chargeMul() { return 1 + 0.2 * (this.game.upgrades?.tier('capacitor') || 0); }
+
+  /** Level + workshop upgrades → health, energy and damage multipliers. */
+  recalcStats() {
+    const up = (id) => this.game.upgrades?.tier(id) || 0;
+    const frac = this.maxHp > 0 ? this.hp / this.maxHp : 1;
+    this.maxHp = Math.round((this.baseHp + (this.level - 1) * 20) * (1 + 0.1 * up('suit')));
+    if (this.alive) this.hp = Math.max(1, Math.min(this.maxHp, Math.round(this.maxHp * frac)));
+    this.maxEnergy = 100 + 12 * up('cell');
+    this.dmgMul = (1 + (this.level - 1) * 0.03) * (this.game.choices?.raylee === 'absorb' ? 1.1 : 1);
+    this.meleeMul = 1 + 0.08 * up('gauntlets');
+    this.energyMul = 1 + 0.12 * up('lens');
+    this.shieldMax = 90 * (1 + 0.25 * up('matrix'));
+  }
   get transformed() { return this.form !== 'base'; }
 
   // ------------------------------------------------------------------ input helpers
@@ -122,7 +151,7 @@ export class Player extends Actor {
       return;
     }
 
-    this.dodgeCd -= dt; this.blinkCd -= dt; this.perfectCd -= dt; this.counterT -= dt; this.parryWindow -= dt;
+    this.dodgeCd -= dt; this.blinkCd -= dt; this.perfectCd -= dt; this.counterT -= dt; this.parryWindow -= dt; this.pulseCd -= dt;
 
     if (this.action) this.tickAction(dt);
     else this.tickFree(dt);
@@ -137,7 +166,7 @@ export class Player extends Actor {
       if (this.exhausted > 0) this.exhausted -= dt;
       if (this.energyDelay <= 0) this.energy = Math.min(this.maxEnergy, this.energy + dt * (this.exhausted > 0 ? 5 : 13));
     } else if (!this.locked) {
-      this.energy -= this.F.drain * dt * (g.infiniteEnergy ? 0 : 1);
+      this.energy -= this.F.drain * dt * (g.infiniteEnergy ? 0 : 1) * (g.choices?.raylee === 'absorb' ? 0.9 : 1);
       if (this.energy <= 0) { this.energy = 0; this.revert(true); }
     }
     if (g.infiniteEnergy) this.energy = this.maxEnergy;
@@ -145,7 +174,7 @@ export class Player extends Actor {
     // out-of-combat recovery
     if (g.time - this.lastCombatT > 6 && this.alive && this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + dt * 14);
     // the team meter fills while Isaiah fights at your side
-    if (g.companion?.alive && g.inCombat) this.team2 = Math.min(100, this.team2 + dt * 2.2);
+    if (g.companion?.alive && g.companion.enabled && g.inCombat) this.team2 = Math.min(100, this.team2 + dt * 2.2 * (g.choices?.raylee === 'restore' ? 1.25 : 1));
   }
 
   physicsDamp(dt, k) { const f = Math.exp(-k * dt); this.vel.x *= f; this.vel.z *= f; }
@@ -158,17 +187,8 @@ export class Player extends Actor {
     if (this.pressed('block')) { this.parryWindow = 0.22; this.blockT = 0; }
     if (this.blocking) this.blockT += dt;
 
-    // portal: tap = blink, hold = aim
-    if (this.pressed('portal')) this.portalHold = 0;
-    if (this.portalHold >= 0) {
-      this.portalHold += dt;
-      if (this.down('portal')) {
-        if (this.portalHold > 0.22 && !this.aiming) { this.aiming = true; g.camera.setAim(true); }
-      } else {
-        if (this.aiming) this.openPortalAtAim(); else this.blink(v, mag);
-        this.aiming = false; g.camera.setAim(false); this.portalHold = -1;
-      }
-    }
+    this.tickPortalInput(dt, v, mag);
+    if (this.action) return;
 
     // Shift: tap = dodge, hold = sprint. In a fight the dodge fires on press.
     if (this.down('dodge')) this.dodgeHeld = (this.dodgeHeld || 0) + dt;
@@ -228,6 +248,21 @@ export class Player extends Actor {
     if (this.buffered('team')) { this.consume('team'); this.tryTeam(); return; }
   }
 
+  /** F: tap = blink, hold = aim a portal pair. */
+  tickPortalInput(dt, v, mag) {
+    const g = this.game;
+    if (this.pressed('portal')) this.portalHold = 0;
+    if (this.portalHold >= 0) {
+      this.portalHold += dt;
+      if (this.down('portal')) {
+        if (this.portalHold > 0.22 && !this.aiming) { this.aiming = true; g.camera.setAim(true); }
+      } else {
+        if (this.aiming) this.openPortalAtAim(); else this.blink(v, mag);
+        this.aiming = false; g.camera.setAim(false); this.portalHold = -1;
+      }
+    }
+  }
+
   // ------------------------------------------------------------------ dodge
   startDodge(v, mag) {
     const g = this.game, F = this.F;
@@ -261,7 +296,7 @@ export class Player extends Actor {
   // ------------------------------------------------------------------ attacks
   startAttack(name) {
     const g = this.game;
-    const def = ATK[name];
+    const def = this.atkTable[name];
     const tgt = this.assistTarget(def.blink ? 10 : 7);
     if (tgt) this.yaw = Math.atan2(tgt.pos.x - this.pos.x, tgt.pos.z - this.pos.z);
     else { const { v, mag } = this.moveDir(); if (mag > 0.2) this.yaw = Math.atan2(v.x, v.z); }
@@ -337,7 +372,8 @@ export class Player extends Actor {
   energyWave(def) {
     const g = this.game;
     const p = this.pos.clone().setY(this.pos.y + 1.1).addScaledVector(this.forward, 0.8);
-    g.projectiles.spawn({ pos: p, vel: this.forward.multiplyScalar(30), team: 'hero', owner: this, dmg: (def.wave ? 18 : 7) * this.F.dmg, radius: 0.7, size: def.wave ? 0.9 : 0.5, life: def.wave ? 0.35 : 0.16, color: this.transformed ? 0xd8f0ff : 0x5aa8ff, pierce: true, knock: 6, destroy: def.wave ? 10 : 0 });
+    const color = this.kit === 'isaiah' ? 0xffb050 : this.form === 'atomic' ? 0x8ffff2 : this.transformed ? 0xd8f0ff : 0x5aa8ff;
+    g.projectiles.spawn({ pos: p, vel: this.forward.multiplyScalar(30), team: 'hero', owner: this, dmg: (def.wave ? 18 : 7) * this.F.dmg, radius: 0.7, size: def.wave ? 0.9 : 0.5, life: def.wave ? 0.35 : 0.16, color, pierce: true, knock: 6, destroy: def.wave ? 10 : 0 });
   }
 
   doAoe(def) {
@@ -400,7 +436,7 @@ export class Player extends Actor {
   startBlast() {
     const g = this.game;
     const mp = this.transformed;
-    if (!this.spend(mp ? 24 : 18)) return;
+    if (!this.spend(this.form === 'atomic' ? 30 : mp ? 24 : 18)) return;
     const tgt = this.lockTarget?.alive ? this.lockTarget : this.assistTarget(30);
     if (tgt) this.yaw = Math.atan2(tgt.pos.x - this.pos.x, tgt.pos.z - this.pos.z);
     else if (this.aimingAllowed !== false) this.yaw = g.camera.yaw;
@@ -421,7 +457,12 @@ export class Player extends Actor {
       let dir;
       if (a.target?.alive) dir = a.target.center.sub(from).normalize();
       else { dir = g.camera.aimDir(); if (dir.y < -0.3) dir.y = -0.3; dir.normalize(); }
-      g.projectiles.spawn({ pos: from, vel: dir.multiplyScalar(mp ? 46 : 38), team: 'hero', owner: this, dmg: mp ? 58 : 30, radius: mp ? 0.8 : 0.5, size: mp ? 1.1 : 0.6, life: 2.2, color: mp ? 0xd8f0ff : 0x4a9bff, explode: mp ? 4.2 : 2.6, destroy: mp ? 85 : 42, knock: mp ? 12 : 7, pierce: mp, homing: a.target ? 2.5 : 0, target: a.target });
+      const atomic = this.form === 'atomic';
+      const shots = atomic ? [-0.22, 0, 0.22] : [0];
+      for (const off of shots) {
+        const d2 = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), off);
+        g.projectiles.spawn({ pos: from.clone(), vel: d2.multiplyScalar(atomic ? 50 : mp ? 46 : 38), team: 'hero', owner: this, dmg: atomic ? 44 : mp ? 58 : 30, radius: mp ? 0.8 : 0.5, size: atomic ? 0.95 : mp ? 1.1 : 0.6, life: 2.2, color: atomic ? 0x8ffff2 : mp ? 0xd8f0ff : 0x4a9bff, explode: atomic ? 3.4 : mp ? 4.2 : 2.6, destroy: atomic ? 70 : mp ? 85 : 42, knock: mp ? 12 : 7, pierce: mp, homing: a.target && off === 0 ? 2.5 : 0, target: off === 0 ? a.target : null });
+      }
       g.audio.play('energy', { at: this.pos, pitch: mp ? 0.75 : 1 });
       g.fx.flash(from, this.F.color, 0.2, 0.9, 0.2);
       g.fx.light(from, this.F.color, 25, 0.25);
@@ -445,7 +486,7 @@ export class Player extends Actor {
   blink(v, mag) {
     const g = this.game;
     if (this.blinkCd > 0) return;
-    if (!this.spend(12)) return;
+    if (!this.spend(Math.round(12 * this.costMul))) return;
     const dir = mag > 0.2 ? v.clone().normalize() : this.forward;
     const dist = this.transformed ? 13 : 9;
     const from = this.pos.clone();
@@ -465,7 +506,7 @@ export class Player extends Actor {
     const g = this.game;
     const aim = g.camera.aimHit(95);
     if (!aim) { g.popup('No surface to anchor a portal', 'warn'); g.audio.play('ui_deny'); return; }
-    if (!this.spend(25)) return;
+    if (!this.spend(Math.round(25 * this.costMul))) return;
     const fwd = this.forward;
     const aPos = this.pos.clone().addScaledVector(fwd, 2.4);
     aPos.y = g.col.groundHeight(aPos.x, aPos.z, this.pos.y + 0.5, 0.4);
@@ -504,43 +545,87 @@ export class Player extends Actor {
   }
 
   // ------------------------------------------------------------------ transformation
+  /**
+   * T. Base: tap = Maximum Power, hold = Atomic Zero (once unlocked).
+   * Maximum Power: tap = revert, hold = ascend to Atomic Zero. Atomic: tap = revert.
+   */
   tryTransform() {
     const g = this.game;
-    if (this.transformed) { this.revert(false); return; }
+    const atomicOk = !!g.unlocks.atomic;
+    if (this.form === 'atomic') { this.revert(false); return; }
+    if (this.form === 'maxpower') {
+      if (!atomicOk) { this.revert(false); return; }
+      this.action = { kind: 'gather', t: 0, from: 'maxpower' };
+      return;
+    }
     if (!g.unlocks.maxpower) { g.popup('Transformation locked — find the Zero Point fragment', 'warn'); g.audio.play('ui_deny'); return; }
     if (this.exhausted > 0) { g.popup('Too exhausted to transform', 'warn'); g.audio.play('ui_deny'); return; }
     if (this.charge < 100 && !g.freeTransform) { g.popup('Transformation charge not full', 'warn'); g.audio.play('ui_deny'); return; }
-    this.action = { kind: 'transform', t: 0, dur: 1.75 };
+    if (atomicOk) { this.action = { kind: 'gather', t: 0, from: 'base' }; return; }
+    this.beginTransform('maxpower');
+  }
+
+  /** Holding T decides between the two forms (0.45 s). */
+  tickGather(dt) {
+    const a = this.action, g = this.game;
+    a.t += dt;
+    this.physicsDamp(dt, 10);
+    this.rig.pose(P.charge(g.time), 16);
+    if (a.t > 0.12) g.fx.aura(this.pos, 0.6, Math.random() < 0.5 ? 0x6ffff0 : 0xbfe6ff, 2, { h: 1.9, rise: 1 });
+    const held = this.down('transform');
+    if (a.t >= 0.45 && held) {
+      if (a.from === 'maxpower' && !g.infiniteEnergy && this.energy < 25) { this.action = null; g.popup('Need 25 energy to reach Atomic Zero', 'warn'); g.audio.play('ui_deny'); return; }
+      if (a.from === 'maxpower') this.energy -= g.infiniteEnergy ? 0 : 25;
+      return this.beginTransform('atomic');
+    }
+    if (!held) {
+      this.action = null;
+      if (a.from === 'maxpower') this.revert(false);
+      else this.beginTransform('maxpower');
+    }
+  }
+
+  beginTransform(form) {
+    const g = this.game;
+    const fromBase = this.form === 'base';
+    this.action = { kind: 'transform', t: 0, dur: fromBase ? 1.75 : 1.3, form, fromBase };
     this.invuln = true;
     this.vel.set(0, 0, 0);
-    g.audio.play('transform');
-    g.events.emit('transformStart', { form: 'maxpower' });
+    g.audio.play('transform', { pitch: form === 'atomic' ? 0.8 : 1 });
+    g.events.emit('transformStart', { form });
   }
+
   tickTransform(dt) {
     const a = this.action, g = this.game;
+    const form = a.form || 'maxpower';
+    const F2 = FORMS[form];
     a.t += dt;
     this.rig.pose(P.power(g.time), 10);
     const k = a.t / a.dur;
-    g.fx.aura(this.pos, 0.8 + k, k < 0.7 ? 0x6aa8ff : 0xffffff, 4 + Math.floor(k * 8), { h: 2.4, rise: 1 + k * 2 });
-    this.rig.setGlow(0.8 + k * 3, 0xbfe6ff);
+    const atomic = form === 'atomic';
+    g.fx.aura(this.pos, 0.8 + k, k < 0.7 ? (atomic ? 0x2fd8c8 : 0x6aa8ff) : 0xffffff, 4 + Math.floor(k * 8), { h: 2.4, rise: 1 + k * 2 });
+    this.rig.setGlow(0.8 + k * (atomic ? 4 : 3), F2.color);
     this.aura.intensity = k * 6;
-    if (a.t > 0.2 && a.t < 1.2 && Math.random() < 0.35) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.1), 0x7fc8ff, 0.5, 2 + k * 4, 0.4);
-    if (!a.burst && a.t >= 1.25) {
+    if (a.t > 0.2 && a.t < a.dur - 0.5 && Math.random() < 0.35) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.1), atomic ? 0x6ffff0 : 0x7fc8ff, 0.5, 2 + k * 4, 0.4);
+    const burstAt = a.dur - 0.5;
+    if (!a.burst && a.t >= burstAt) {
       a.burst = true;
-      this.setForm('maxpower');
-      this.charge = 0;
+      this.setForm(form);
+      if (a.fromBase) this.charge = 0;
       const c = this.pos.clone().setY(this.pos.y + 1);
-      g.fx.flash(c, 0xffffff, 1, 9, 0.5);
-      g.fx.ring(this.pos.clone().setY(this.pos.y + 0.15), 0xbfe6ff, 1, 18, 0.8);
-      g.fx.ring(this.pos.clone().setY(this.pos.y + 0.15), 0x6a5cff, 1, 12, 0.6);
-      g.fx.burst(c, 120, 0xdff2ff, { speed: 22, size: 0.6 });
+      g.fx.flash(c, 0xffffff, 1, atomic ? 12 : 9, 0.5);
+      g.fx.ring(this.pos.clone().setY(this.pos.y + 0.15), F2.color, 1, atomic ? 24 : 18, 0.8);
+      g.fx.ring(this.pos.clone().setY(this.pos.y + 0.15), atomic ? 0xa070ff : 0x6a5cff, 1, 12, 0.6);
+      g.fx.burst(c, atomic ? 160 : 120, atomic ? 0xc8fff8 : 0xdff2ff, { speed: 22, size: 0.6 });
       g.fx.dust(this.pos, 3);
-      g.fx.light(c, 0xbfe6ff, 120, 0.8, 40);
-      blast(g, this, 'hero', c, 8, { dmg: 40, knock: 16, poise: 100, destroy: 35, propPower: 80, type: 'heavy' });
-      g.shake(0.9, c);
-      g.flash(0xffffff, 0.6);
+      g.fx.light(c, F2.color, 120, 0.8, 40);
+      blast(g, this, 'hero', c, atomic ? 10 : 8, { dmg: atomic ? 60 : 40, knock: 16, poise: 100, destroy: atomic ? 60 : 35, propPower: 80, type: 'heavy' });
+      g.shake(atomic ? 1 : 0.9, c);
+      g.flash(atomic ? 0xc8fff8 : 0xffffff, 0.6);
+      if (atomic) g.glitch(0.6);
       g.profile.stat('transformations');
-      g.events.emit('transformed', { form: 'maxpower' });
+      g.profile.unlockForm?.(form);
+      g.events.emit('transformed', { form });
     }
     if (a.t >= a.dur) { this.action = null; this.invuln = false; }
   }
@@ -548,10 +633,12 @@ export class Player extends Actor {
   setForm(id, quiet = false) {
     this.form = id;
     const F = FORMS[id];
-    this.rig.setGlow(F.glow, id === 'base' ? 0x3fa0ff : 0xbfe6ff);
-    if (id === 'base') { this.rig.setHairGlow(0x000000, 0, 1); this.aura.intensity = 0; }
-    else { this.rig.setHairGlow(0x7fd0ff, 1.6, 1.45); this.aura.intensity = 3; }
-    this.rig.eyeMat.emissive.set(id === 'base' ? 0x8fd0ff : 0xffffff);
+    this.rig.setGlow(F.glow, id === 'base' ? 0x3fa0ff : F.color);
+    const hair = FORM_HAIR[id];
+    if (!hair) { this.rig.setHairGlow(0x000000, 0, 1); this.aura.intensity = 0; }
+    else { this.rig.setHairGlow(hair[0], hair[1], hair[2]); this.aura.intensity = 3; }
+    this.aura.color.set(id === 'atomic' ? 0x6ffff0 : 0x7fc8ff);
+    this.rig.eyeMat.emissive.set(id === 'base' ? 0x8fd0ff : id === 'atomic' ? 0xc8fff8 : 0xffffff);
     this.rig.eyeMat.emissiveIntensity = id === 'base' ? 0.5 : 4;
     this.armor = F.armor;
     if (!quiet) this.game.music.setFlags({ maxpower: id !== 'base' });
@@ -560,14 +647,26 @@ export class Player extends Actor {
   revert(exhaust) {
     const g = this.game;
     if (!this.transformed) return;
+    const was = this.form;
     this.setForm('base');
     g.audio.play('revert', { at: this.pos });
-    g.fx.burst(this.pos.clone().setY(this.pos.y + 1), 40, 0x7fc8ff, { speed: 8, size: 0.4 });
-    if (exhaust) {
+    g.fx.burst(this.pos.clone().setY(this.pos.y + 1), 40, was === 'atomic' ? 0x6ffff0 : 0x7fc8ff, { speed: 8, size: 0.4 });
+    if (exhaust && was === 'atomic') {
+      // meltdown: the core destabilises
+      this.exhausted = 10;
+      this.hp = Math.max(1, this.hp - Math.round(this.maxHp * 0.2));
+      const c = this.center;
+      g.fx.flash(c, 0x6ffff0, 0.6, 5, 0.5);
+      g.fx.ring(this.pos.clone().setY(this.pos.y + 0.1), 0x6ffff0, 0.5, 9, 0.7);
+      g.audio.play('explosion', { at: c, size: 0.8, vol: 0.7 });
+      g.glitch(1); g.shake(0.6, c);
+      g.popup('ATOMIC MELTDOWN — EXHAUSTED', 'warn');
+      g.events.emit('meltdown');
+    } else if (exhaust) {
       this.exhausted = 6;
       g.popup('MAXIMUM POWER DEPLETED — EXHAUSTED', 'warn');
     } else g.popup('Reverted to Base Form');
-    g.events.emit('reverted', { exhaust });
+    g.events.emit('reverted', { exhaust, from: was });
   }
 
   // ------------------------------------------------------------------ ultimate
@@ -647,12 +746,13 @@ export class Player extends Actor {
       let dir = this.forward;
       if (tgt) dir = tgt.center.sub(from).normalize();
       const to = from.clone().addScaledVector(dir, 75);
-      if (!a.beam) { a.beam = g.fx.beam(from, to, 2.4, 0x8fd0ff, 2.3); g.audio.play('beam', { at: this.pos, dur: 2.2 }); g.audio.play('explosion', { at: this.pos, size: 1.4 }); }
+      const atomic = this.form === 'atomic';
+      if (!a.beam) { a.beam = g.fx.beam(from, to, atomic ? 3.2 : 2.4, atomic ? 0x6ffff0 : 0x8fd0ff, 2.3); g.audio.play('beam', { at: this.pos, dur: 2.2 }); g.audio.play('explosion', { at: this.pos, size: 1.4 }); }
       g.fx.placeBeam(a.beam, from, to);
       a.tick = (a.tick || 0) - dt;
       if (a.tick <= 0) {
         a.tick = 0.1;
-        sweep(g, this, 'hero', from, to, 2.6, { dmg: 26, knock: 10, poise: 60, type: 'energy', stun: 0.3 });
+        sweep(g, this, 'hero', from, to, atomic ? 3.4 : 2.6, { dmg: atomic ? 34 : 26, knock: 10, poise: 60, type: 'energy', stun: 0.3 });
         for (let s = 6; s < 75; s += 5) {
           const p = from.clone().addScaledVector(dir, s);
           g.city.damageSphere(p, 3.5, 70, { dir });
@@ -669,8 +769,9 @@ export class Player extends Actor {
   // ------------------------------------------------------------------ team combo
   tryTeam() {
     const g = this.game, ally = g.companion;
-    if (!ally || !ally.alive || ally.downed) { g.popup('Isaiah is not available', 'warn'); g.audio.play('ui_deny'); return; }
-    if (ally.pos.distanceTo(this.pos) > 28) { g.popup('Isaiah is too far away', 'warn'); g.audio.play('ui_deny'); return; }
+    const nm = ally?.name || 'Your partner';
+    if (!ally || !ally.enabled || !ally.alive || ally.downed) { g.popup(`${nm} is not available`, 'warn'); g.audio.play('ui_deny'); return; }
+    if (ally.pos.distanceTo(this.pos) > 28) { g.popup(`${nm} is too far away`, 'warn'); g.audio.play('ui_deny'); return; }
     if (this.team2 < 100 && !g.infiniteEnergy) { g.popup('Team combo not charged', 'warn'); g.audio.play('ui_deny'); return; }
     this.team2 = 0;
     const tgt = this.assistTarget(30) || this.lockTarget;
@@ -727,6 +828,7 @@ export class Player extends Actor {
       case 'dive': if (!a.y0) a.y0 = this.pos.y; a.fallH = Math.max(0, (a.y0 - this.pos.y) / 6); return this.tickDive(dt);
       case 'blast': return this.tickBlast(dt);
       case 'transform': return this.tickTransform(dt);
+      case 'gather': return this.tickGather(dt);
       case 'barrage': return this.tickBarrage(dt);
       case 'overdrive': return this.tickOverdrive(dt);
       case 'team': return this.tickTeam(dt);
@@ -776,7 +878,7 @@ export class Player extends Actor {
     if (!this.alive || this.invuln) return 'immune';
     if (this.iframes > 0) { if (this.dodging && this.dodgeT < 0.24) this.perfectDodge(); return 'dodged'; }
     this.lastCombatT = g.time;
-    const frontal = hit.dir ? -(hit.dir.x * this.forward.x + hit.dir.z * this.forward.z) > 0.3 : true;
+    const frontal = hit.dir ? -(hit.dir.x * this.forward.x + hit.dir.z * this.forward.z) > this.blockArc : true;
     if (this.blocking && frontal) {
       if (this.parryWindow > 0 && hit.parryable) {
         this.stats.parries++;
@@ -792,7 +894,7 @@ export class Player extends Actor {
         return 'parried';
       }
       if (!hit.unblockable) {
-        const chip = Math.round(hit.dmg * 0.12);
+        const chip = Math.round(hit.dmg * this.chipMul);
         this.hp = Math.max(1, this.hp - chip);
         this.vel.addScaledVector(hit.dir, 3);
         g.audio.play('block', { at: this.pos });
@@ -807,10 +909,11 @@ export class Player extends Actor {
       const absorbed = Math.min(this.shield, dmg);
       this.shield -= absorbed; dmg -= absorbed;
       g.fx.burst(this.center, 8, 0xffa23a, { speed: 5, size: 0.3 });
+      if (this.shield <= 0) this.shieldT = 0;
       if (dmg <= 0) return 'blocked';
     }
     hit.dmg = dmg;
-    if (this.action && ['transform', 'barrage', 'overdrive', 'team'].includes(this.action.kind)) return 'immune';
+    if (this.action && ['transform', 'barrage', 'overdrive', 'team', 'nova'].includes(this.action.kind)) return 'immune';
     const r = super.receive(hit);
     this.charge = Math.min(100, this.charge + hit.dmg * 0.35);
     this.ult = Math.min(100, this.ult + hit.dmg * 0.12);
@@ -829,10 +932,19 @@ export class Player extends Actor {
     this.stats.hits++;
     this.lastCombatT = this.game.time;
     const heavy = hit.type === 'heavy';
-    if (!this.transformed) this.charge = Math.min(100, this.charge + hit.dmg * 0.28);
+    if (!this.transformed) this.charge = Math.min(100, this.charge + hit.dmg * 0.28 * this.chargeMul);
     this.ult = Math.min(100, this.ult + (heavy ? 3.5 : 2) + hit.dmg * 0.03);
     if (this.transformed) this.energy = Math.min(this.maxEnergy, this.energy + (heavy ? 3 : 1.6));
     if (spec?.type !== 'energy') this.hitstop = heavy ? 0.085 : 0.045;
+    // Atomic Zero: Zero Pulse — landed hits set off a small atomic shock
+    if (this.form === 'atomic' && !spec?.zeroPulse && this.pulseCd <= 0 && target?.alive !== undefined) {
+      this.pulseCd = 0.18;
+      const c = target.center;
+      const g = this.game;
+      g.fx.ring(c, 0x6ffff0, 0.2, 2.6, 0.25);
+      g.fx.burst(c, 8, 0xc8fff8, { speed: 7, size: 0.3 });
+      blast(g, this, 'hero', c, 2.6, { dmg: 12, knock: 3, poise: 18, type: 'energy', zeroPulse: true, propPower: 0 });
+    }
   }
 
   addXp(n) {
@@ -841,9 +953,8 @@ export class Player extends Actor {
     while (this.xp >= need) {
       this.xp -= need;
       this.level++;
-      this.maxHp = this.baseHp + (this.level - 1) * 20;
+      this.recalcStats();
       this.hp = this.maxHp;
-      this.dmgMul = 1 + (this.level - 1) * 0.03;
       this.game.onLevelUp(this.level);
       need = this.xpNeeded();
     }
@@ -851,7 +962,7 @@ export class Player extends Actor {
   xpNeeded() { return Math.round(120 * this.level ** 1.4); }
 
   respawn(pos, yaw) {
-    this.alive = true; this.hp = this.maxHp; this.energy = this.maxEnergy;
+    this.alive = true; this.recalcStats(); this.hp = this.maxHp; this.energy = this.maxEnergy;
     this.pos.copy(pos); this.vel.set(0, 0, 0); this.yaw = yaw;
     this.setState('idle'); this.action = null; this.iframes = 2; this.invuln = false; this.locked = false;
     this.dodging = false; this.blocking = false; this.exhausted = 0;
@@ -878,11 +989,33 @@ export class Player extends Actor {
     }
     this.rig.update(dt);
     this.syncRig();
+    this.aura.position.set(this.pos.x, this.pos.y + 1.2, this.pos.z);
     if (this.transformed && this.alive) {
       g.fx.aura(this.pos, 0.55, Math.random() < 0.7 ? 0xdff2ff : 0x6aa8ff, 2, { h: 1.9, size: 1.1 });
       this.aura.intensity = 3 + Math.sin(g.time * 14) * 0.8;
     }
     if (this.shield > 0 && Math.random() < 0.6) g.fx.aura(this.pos, 1.1, 0xffa23a, 1, { h: 2, rise: 0.3 });
+    if (this.form === 'atomic' && this.alive && Math.random() < 0.25) g.fx.burst(this.center, 1, 0xa070ff, { speed: 3, size: 0.25, tri: true });
+  }
+
+  /** Rows for the HUD ability strip. */
+  abilityRows(g) {
+    const en = g.infiniteEnergy ? 999 : this.energy;
+    const atomic = this.form === 'atomic';
+    const blastCost = atomic ? 30 : this.transformed ? 24 : 18;
+    const tLocked = !g.unlocks.maxpower;
+    const c = g.companion;
+    const teamOk = c.enabled && c.alive && !c.downed;
+    const bc = Math.round(12 * this.costMul), pc = Math.round(25 * this.costMul);
+    let tLabel = tLocked ? 'Locked' : this.form === 'maxpower' ? (g.unlocks.atomic ? 'Revert · hold: Atomic' : 'Revert') : atomic ? 'Revert' : g.unlocks.atomic ? 'Max Power · hold: Atomic' : 'Maximum Power';
+    return [
+      { id: 'energy', k: 'E', label: atomic ? 'Atomic Blast' : this.transformed ? 'Maximum Blast' : 'Energy Blast', cost: String(blastCost), off: en < blastCost },
+      { id: 'blink', k: 'F', label: 'Blink / Portal', cost: `${bc}/${pc}`, off: en < bc || this.blinkCd > 0 },
+      { id: 'dodge', k: '⇧', label: this.transformed ? 'Flash Step' : 'Dodge', off: this.dodgeCd > 0 },
+      { id: 'transform', k: 'T', label: tLabel, locked: tLocked, ready: !tLocked && !this.transformed && (this.charge >= 100 || g.freeTransform) && !(this.exhausted > 0), meter: this.charge / 100 },
+      { id: 'ultimate', k: 'R', label: atomic ? 'Atomic Overdrive' : this.transformed ? 'Overdrive Wave' : 'Rift Barrage', ready: this.ult >= 100 || g.infiniteEnergy, meter: this.ult / 100 },
+      { id: 'team', k: 'V', label: 'Supernova Breaker', ready: teamOk && (this.team2 >= 100 || g.infiniteEnergy), off: !teamOk, meter: this.team2 / 100 },
+    ];
   }
 
   onLand(impact) {

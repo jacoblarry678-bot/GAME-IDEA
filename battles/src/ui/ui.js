@@ -45,7 +45,8 @@ export class UI {
       <div class="popups"></div>
       <div class="combo hidden"><div class="n">0</div><div class="l">HITS</div></div>
       <div class="bossbar hidden"><div class="n"></div><div class="bar"><div class="ghost"></div><div class="fill"></div><div class="pips"></div></div><div class="ph"></div></div>
-      <div class="mate hidden"><div class="n"><span>Isaiah</span><span class="st"></span></div><div class="bar"><div class="fill"></div></div></div>
+      <div class="mate hidden"><div class="n"><span class="nm">Isaiah</span><span class="st"></span></div><div class="bar"><div class="fill"></div></div></div>
+      <div class="shards hidden"><span class="ico"></span><span class="v">0</span><span class="l">GLITCH SHARDS</span></div>
       <div class="meters">
         <div class="who"><span class="n">COLTON</span><span class="lv">LV 1</span><span class="form">Base Form</span></div>
         <div class="bar hp"><div class="ghost"></div><div class="fill"></div><span class="txt"></span></div>
@@ -67,14 +68,15 @@ export class UI {
       vig: q('.vignette'), toasts: q('.toasts'), objT: q('.objective .t'), objO: q('.objective .o'), objS: q('.objective .s'),
       wp: q('.waypoint'), wpD: q('.waypoint .d'), cross: q('.crosshair'), ret: q('.reticle'), popups: q('.popups'),
       combo: q('.combo'), comboN: q('.combo .n'), boss: q('.bossbar'), bossN: q('.bossbar .n'), bossBar: q('.bossbar .bar'), bossFill: q('.bossbar .fill'), bossGhost: q('.bossbar .ghost'), bossPips: q('.bossbar .pips'), bossPh: q('.bossbar .ph'),
-      mate: q('.mate'), mateFill: q('.mate .fill'), mateSt: q('.mate .st'),
+      mate: q('.mate'), mateFill: q('.mate .fill'), mateSt: q('.mate .st'), mateN: q('.mate .nm'), who: q('.meters .who .n'), meters: q('.meters'),
+      shards: q('.shards'), shardsV: q('.shards .v'),
       lv: q('.meters .lv'), form: q('.meters .form'), hp: q('.bar.hp'), hpFill: q('.bar.hp .fill'), hpGhost: q('.bar.hp .ghost'), hpTxt: q('.bar.hp .txt'),
       sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
       abil: q('.abilities'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
     };
     const AB = [
       ['energy', 'E', 'Energy Blast', '18'], ['blink', 'F', 'Blink / Portal', '12/25'], ['dodge', '⇧', 'Dodge', ''],
-      ['transform', 'T', 'Maximum Power', ''], ['ultimate', 'R', 'Ultimate', ''], ['team', 'V', 'Team Combo', ''],
+      ['transform', 'T', 'Maximum Power', ''], ['ultimate', 'R', 'Ultimate', ''], ['team', 'V', 'Team Combo', ''], ['switch', 'C', 'Switch', ''],
     ];
     this.ab = {};
     for (const [id, k, l, c] of AB) {
@@ -82,6 +84,8 @@ export class UI {
       this.e.abil.appendChild(d);
       this.ab[id] = { el: d, meter: $('.meter', d), label: $('.l', d), cost: $('.cost', d) };
     }
+    this.fadeEl = el('div', 'fadecover');
+    document.body.appendChild(this.fadeEl);
     this.letterbox = el('div', 'letterbox');
     document.body.appendChild(this.letterbox);
     this.skipEl = el('div', 'skip', 'Enter — skip');
@@ -133,6 +137,22 @@ export class UI {
     this.reloadEl.classList.remove('on');
     this.bosscardEl.classList.remove('on');
     this.e.vig.style.opacity = 0;
+    this.fadeEl.classList.remove('on');
+    this._shards = -1;
+  }
+
+  /** Black fade: fn runs at full black, then the screen fades back in. */
+  fade(dur, fn) {
+    this.fadeEl.style.transitionDuration = dur + 's';
+    this.fadeEl.classList.add('on');
+    clearTimeout(this._fadeT);
+    this._fadeT = setTimeout(() => { try { fn?.(); } finally { setTimeout(() => this.fadeEl.classList.remove('on'), 120); } }, dur * 1000);
+  }
+
+  /** Glitch Shards gained (Chapter 2 workshop currency). */
+  shards(total, n, reason) {
+    if (n >= 20) this.toast(`+${n} Glitch Shards${reason ? ' — ' + reason : ''}`, 'save');
+    this.e.shards.classList.remove('pop'); void this.e.shards.offsetWidth; this.e.shards.classList.add('pop');
   }
 
   // ------------------------------------------------------------ text channels
@@ -193,7 +213,8 @@ export class UI {
     this.hud.classList.toggle('bossing', !!boss);
     if (!boss) return;
     this.e.bossN.textContent = boss.name.toUpperCase();
-    this.e.bossPips.innerHTML = boss.phaseThresholds.map((t) => `<div class="pip" style="left:${t * 100}%"></div>`).join('');
+    this.e.bossPips.innerHTML = (boss.phaseThresholds || []).map((t) => `<div class="pip" style="left:${t * 100}%"></div>`).join('');
+    this.e.boss.classList.toggle('elite', !!boss.isElite);
   }
   cinematic(on, letterbox = true, skippable = true) {
     this.cine = on;
@@ -206,7 +227,7 @@ export class UI {
   // delegate modal content to the menu layer
   showLore(l) { this.app.menus.loreModal(l); }
   showSecret(s) { this.app.menus.secretModal(s); }
-  endCard() { this.app.endCard(); }
+  endCard(ch = 1) { this.app.endCard(ch); }
 
   // ------------------------------------------------------------ per-frame
   update(dt) {
@@ -225,12 +246,13 @@ export class UI {
     e.hpTxt.textContent = `${Math.ceil(pl.hp)} / ${pl.maxHp}`;
     e.hp.classList.toggle('low', low);
     e.sh.classList.toggle('hidden', !(pl.shield > 0));
-    if (pl.shield > 0) e.shFill.style.transform = `scaleX(${clamp(pl.shield / 90, 0, 1)})`;
+    if (pl.shield > 0) e.shFill.style.transform = `scaleX(${clamp(pl.shield / (pl.shieldMax || 90), 0, 1)})`;
     e.enFill.style.transform = `scaleX(${clamp(pl.energy / pl.maxEnergy, 0, 1)})`;
     e.enTxt.textContent = g.infiniteEnergy ? '∞' : pl.exhausted > 0 ? 'EXHAUSTED' : `${Math.floor(pl.energy)}`;
     e.en.classList.toggle('mp', pl.transformed);
     e.chFill.style.transform = `scaleX(${clamp(pl.charge / 100, 0, 1)})`;
-    e.ch.classList.toggle('full', pl.charge >= 100 && g.unlocks.maxpower && !pl.transformed);
+    e.ch.classList.toggle('full', pl.charge >= 100 && (g.unlocks.maxpower || pl.kit === 'isaiah') && !pl.transformed);
+    e.en.classList.toggle('atomic', pl.form === 'atomic');
     e.xp.style.width = `${clamp(pl.xp / pl.xpNeeded(), 0, 1) * 100}%`;
     e.lv.textContent = `LV ${pl.level}`;
     e.form.textContent = pl.F.name;
@@ -244,23 +266,29 @@ export class UI {
       if (label != null && a.label.textContent !== label) a.label.textContent = label;
       if (cost != null && a.cost.textContent !== cost) a.cost.textContent = cost;
     };
-    const en = g.infiniteEnergy ? 999 : pl.energy;
-    const blastCost = pl.transformed ? 24 : 18;
-    setAb('energy', { off: en < blastCost, cost: String(blastCost), label: pl.transformed ? 'Maximum Blast' : 'Energy Blast' });
-    setAb('blink', { off: en < 12 || pl.blinkCd > 0 });
-    setAb('dodge', { off: pl.dodgeCd > 0, label: pl.transformed ? 'Flash Step' : 'Dodge' });
-    const tLocked = !g.unlocks.maxpower;
-    setAb('transform', { locked: tLocked, ready: !tLocked && !pl.transformed && (pl.charge >= 100 || g.freeTransform) && !(pl.exhausted > 0), meter: pl.charge / 100, label: pl.transformed ? 'Revert' : tLocked ? 'Locked' : 'Maximum Power' });
-    setAb('ultimate', { ready: pl.ult >= 100 || g.infiniteEnergy, meter: pl.ult / 100, label: pl.transformed ? 'Overdrive Wave' : 'Rift Barrage' });
+    for (const r of pl.abilityRows(g)) {
+      setAb(r.id, r);
+      const k = A[r.id].el.querySelector('.k');
+      if (k.textContent !== r.k) k.textContent = r.k;
+    }
     const c = g.companion;
-    const teamOk = c.enabled && c.alive && !c.downed;
-    setAb('team', { ready: teamOk && (pl.team2 >= 100 || g.infiniteEnergy), off: !teamOk, meter: pl.team2 / 100, label: 'Supernova Breaker' });
+    const sw = g.party?.blocked();
+    A.switch.el.classList.toggle('hidden', !g.unlocks.switch);
+    if (g.unlocks.switch) setAb('switch', { off: !!sw && sw !== 'Switch recharging', label: `Switch to ${g.party.other === 'isaiah' ? 'Isaiah' : 'Colton'}` });
     // teammate
     e.mate.classList.toggle('hidden', !c.enabled);
     if (c.enabled) {
+      if (e.mateN.textContent !== c.name) e.mateN.textContent = c.name;
       e.mateFill.style.transform = `scaleX(${clamp(c.hp / c.maxHp, 0, 1)})`;
       e.mateSt.textContent = c.downed ? `DOWN ${Math.ceil(Math.max(0, c.downTimer))}s` : c.pos.distanceTo(pl.pos) > 30 ? 'catching up' : '';
     }
+    e.mate.classList.toggle('colton', c.name === 'Colton');
+    const nm = pl.name.toUpperCase();
+    if (e.who.textContent !== nm) { e.who.textContent = nm; e.meters.classList.toggle('isaiah', pl.kit === 'isaiah'); }
+    // glitch shards
+    const showSh = !!g.shardsOn;
+    e.shards.classList.toggle('hidden', !showSh);
+    if (showSh && g.upgrades.shards !== this._shards) { this._shards = g.upgrades.shards; e.shardsV.textContent = this._shards; }
     // combo
     const cn = g.combo.n;
     e.combo.classList.toggle('hidden', cn < 3);
@@ -272,7 +300,10 @@ export class UI {
       const k = clamp(b.hp / b.maxHp, 0, 1);
       e.bossFill.style.transform = `scaleX(${k})`; e.bossGhost.style.transform = `scaleX(${k})`;
       e.bossBar.classList.toggle('shield', !!b.shielded);
-      e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''}${b.shielded ? ' — SHIELDED' : ''}${b.state === 'stunned' || b.state === 'fallen' ? ' — VULNERABLE' : ''}` : 'DEFEATED';
+      const vul = b.state === 'stunned' || b.state === 'fallen' ? ' — VULNERABLE' : '';
+      if (b.isElite) e.bossPh.textContent = b.alive ? `ECHO${b.guardBroken > 0 ? ' — GUARD BROKEN' : ''}${vul}` : 'DESTABILISED';
+      else if (b.kind === 'raylee') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
+      else e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''}${b.shielded ? ' — SHIELDED' : ''}${vul}` : 'DEFEATED';
     }
     // prompt
     const it = g.secrets.prompt;
