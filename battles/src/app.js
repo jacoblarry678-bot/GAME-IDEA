@@ -89,6 +89,7 @@ export class App {
     const saved = this.profile.data.choices || {};
     if (chapter >= 3 && !choices?.raylee) choices = { ...(choices || {}), raylee: saved.raylee || 'restore' };
     if (chapter >= 4 && !choices?.fragment) choices = { ...(choices || {}), fragment: saved.fragment || 'give' };
+    if (chapter >= 5 && !choices?.king) choices = { ...(choices || {}), king: saved.king || 'seal' };
     if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; this.onModal(false); }
     if (this.state !== 'menu') this.game.stop();
     this.beginPlay(); this.game.start('story', { chapter, choices: choices || {} });
@@ -175,6 +176,14 @@ export class App {
         ['Friends rescued', `${['spencer', 'paisley', 'boadie'].filter((id) => g.assists.has(id)).length} / 3`],
         ['Friend assists called', g.assists.uses],
         ['Lost Save Files', `${g.forgotten.savesFound} / 6`], ['Abandoned Memories', `${g.forgotten.memoriesViewed} / 5`]);
+    }
+    if (ch === 5) {
+      const k = g.choices?.king, h = g.choices?.hand;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 4 choice', k === 'ally' ? 'Allied with the Storm Sand King' : k === 'seal' ? 'Sealed him away' : '—'],
+        ['Chapter 5 choice', h === 'destroy' ? 'Destroyed the Devil\'s Hand' : h === 'bind' ? 'Bound it to the fragments' : '—'],
+        ['Hidden chambers', `${g.temple.chambersFound} / 4`], ['Temple Relics', `${g.temple.relicsFound} / 6`],
+        ['Guardians cracked (all time)', p.stats.guardiansCracked || 0], ['Grasping Hands broken (all time)', p.stats.graspsBroken || 0]);
     }
     this.menus.endCard(stats, ch);
   }

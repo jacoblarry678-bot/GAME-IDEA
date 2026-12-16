@@ -30,7 +30,8 @@ export const ROSTER = [
     detail: 'Blinks through portals with a purple ring marking where he lands. Three blinks in a row leave him rift-sick and vulnerable. Summons Glitchlings through doors.' },
   { id: 'paisley', name: 'Paisley Robinson', style: 'Mysterious supernatural abilities and illusions', status: 'assist', look: 'paisley',
     detail: 'Met in Chapter 4 as a version from a deleted timeline, split into backup copies in the Memory Archive. Friend assist (key 2) — Mirage: three copies of you that enemies prefer to attack; a copy that is hit bursts and stuns. Not yet playable.' },
-  { id: 'brady', name: 'Brady', style: 'Devil\'s Hand abilities and corrupted energy', status: 'planned' },
+  { id: 'brady', name: 'Brady', style: 'Devil\'s Hand abilities and corrupted energy', status: 'boss', look: 'brady',
+    detail: 'An explorer who found the Ancient Temple first. In Chapter 5 the Devil\'s Hand takes him as Corrupted Brady: three phases — the lantern and the Hand, the Hand fighting on its own (break it to expose him), then Brady fighting back from inside. If you destroy the Hand he becomes a friend assist (Sunflare, key 5). Not yet playable.' },
   { id: 'gavin', name: 'Gavin', style: 'Unpredictable abilities and allegiance mechanics', status: 'planned' },
   { id: 'zander', name: 'Zander Story', style: 'Maximum Strength and environmental interaction', status: 'echo', look: 'zander',
     detail: 'Fought in Chapter 2 as Echo Zander, an alternate-timeline version: haymakers that leave him open when they miss, ground quakes, and chunks of the street thrown at you. The real Zander is not yet playable.' },
@@ -67,14 +68,14 @@ export const STATUS_LABEL = {
   secret: 'Secret — not in this build',
 };
 
-/** Worlds for the Multiverse screen. Battle City, the first part of the Fractured Multiverse and the Forgotten Dimension exist in this build. */
+/** Worlds for the Multiverse screen. Battle City, the first part of the Fractured Multiverse, the Forgotten Dimension and the Ancient Temple exist in this build. */
 export const WORLDS = [
   { id: 'battlecity', name: 'Battle City', desc: 'One district of the city: streets, rooftops, the plaza, a construction site, a park — fully destructible — and Bryar\'s underground workshop.', available: true },
   { id: 'original', name: 'The Original World', desc: 'A nostalgic take on the early Battles universe.', available: false },
   { id: 'afterlife', name: 'The Gaming Afterlife', desc: 'Floating platforms, glowing blue triangles and forgotten memories.', available: false },
   { id: 'spored', name: 'The Spored Universe', desc: 'An abandoned world of enormous fungal structures.', available: false },
   { id: 'fractured', name: 'The Fractured Multiverse', desc: 'A shifting landscape of destroyed timelines. In this build: its first stretch — seven floating islands of broken seconds (a frozen fight, an endless fire, a grey street, a door graveyard, a quiet bench) around the Zero Point.', available: true },
-  { id: 'temple', name: 'The Ancient Temple', desc: 'Resting place of the Devil\'s Hand: puzzles and guardians.', available: false },
+  { id: 'temple', name: 'The Ancient Temple', desc: 'The original resting place of the Devil\'s Hand: a dark Hall of Glyphs read by lantern light, four hidden chambers behind cracked walls, a Gallery of Mirrors that bends sunlight to a seal, the Guardian Court and the Sanctum of the Hand.', available: true },
   { id: 'forgotten', name: 'The Forgotten Dimension', desc: 'An unfinished reality of missing characters, abandoned memories and deleted timelines: grey-box slabs over a level-editor grid, wireframe bridges that energy renders solid, a Memory Archive, Jluws and Chaos\'s camp and the Deleted Desert under a giant hourglass.', available: true },
   { id: 'shorts', name: 'Animated Shorts Universe', desc: 'A comedic bonus world.', available: false },
 ];

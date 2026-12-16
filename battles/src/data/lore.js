@@ -20,6 +20,8 @@ export const LORE = [
   { id: 'lore15', title: 'Page 15 — Placeholder', text: 'Somebody started building this place and stopped halfway. The buildings are labelled like files: BLDG_02, kiosk_final_v2, shop_A — no interior. Some of the windows are just the word WINDOW. It is not abandoned. It was never finished, which is somehow lonelier.' },
   { id: 'lore16', title: 'Page 16 — Scratched Back In', text: 'Every morning the names on the stone are fainter. Every morning Jluws and Chaos scratch them back in, a little deeper. Chaos says it is stubbornness. Jluws says it is the only proof they were here yesterday.' },
   { id: 'lore17', title: 'Page 17 — Sand', text: 'The sand in the Deleted Desert is not sand. Look closely and every grain is a tiny piece of something: half a window, a single letter, one second of a song. The King counts them. He says somebody has to.' },
+  { id: 'lore18', title: 'Page 18 — The Hand', text: 'Nobody knows who made the Devil\'s Hand. The carvings in the temple only show who buried it: twelve figures, one of them holding a sun. It does not hunger for blood or souls. It reaches for whatever burns brightest. For a very long time, nothing burned brighter than the sun. Then someone carried a Zero Point fragment into the world.' },
+  { id: 'lore19', title: 'Page 19 — Stone That Listens', text: 'The guardians in the court are not statues that come alive. They are guards who chose to become statues, so they could keep watch longer than a life lasts. They wake only when the Hand calls them. They do not want to. You can hear it in the way they move.' },
 ];
 
 export const SECRETS = {
@@ -35,6 +37,7 @@ export const SECRETS = {
   quiet: { title: 'The Quiet Timeline', text: 'A bench, a tree and two paper cups, still warm. In this timeline nobody fought anything that day. Two friends sat here, finished their drinks, and went home. It is the only piece of the Fractured Multiverse with no cracks in it.', ach: 'secret_quiet' },
   afterlife: { title: 'A Memory of the Gaming Afterlife', text: 'A glowing blue triangle, humming with something that feels like a memory you never had. When you touch it you hear, faintly, a menu sound.', ach: 'secret_afterlife' },
   todo: { title: 'TODO', text: 'A sticky note pinned to nothing, on a slab that is only the missing-texture checkerboard: "// TODO: finish this world". Underneath, in different handwriting: "we are still here."', ach: 'secret_todo' },
+  journal: { title: "Brady's Journal", text: 'Day 1: the rubbing of the Hand on my map moved. Day 2: it moved again, toward Battle City. Toward the plaza. Day 3: it points at Colton. Every time. Day 4: found the temple. It found me first, I think. Note to self: bring a bigger flashlight. — B.', ach: 'secret_journal' },
 };
 
 export const ACHIEVEMENTS = [
@@ -98,6 +101,23 @@ export const ACHIEVEMENTS = [
   { id: 'ally_king', name: 'Unlikely Ally', desc: 'Offer the Storm Sand King an alliance.' },
   { id: 'seal_king', name: 'Under a Lid', desc: 'Seal the Storm Sand King away.' },
   { id: 'chapter4', name: 'Forgotten Friends', desc: 'Complete Chapter 4.' },
+  // Chapter 5
+  { id: 'temple', name: 'Older Than the Desert', desc: 'Step into the Ancient Temple.' },
+  { id: 'glyphs', name: 'Light-Writing', desc: 'Reveal the three Sun Glyphs and open the Glyph Door.' },
+  { id: 'sunseal', name: 'Carry the Sun', desc: 'Bring the sunlight to the Sun Seal in the Mirror Gallery.' },
+  { id: 'chambers', name: 'Every Wall a Door', desc: 'Open all four hidden chambers in the temple.' },
+  { id: 'relics', name: 'Sun Coins', desc: 'Collect all six Temple Relics.' },
+  { id: 'inscriptions', name: 'Reader of Stone', desc: 'Read the inscriptions in all four hidden chambers.' },
+  { id: 'cracked', name: 'Stonebreaker', desc: 'Crack the stone skin of 10 Ancient Guardians.' },
+  { id: 'grasps', name: 'Hands Off', desc: 'Break 25 Grasping Hands.' },
+  { id: 'handbreak', name: 'Let Go', desc: "Break the Devil's Hand while it fights on its own." },
+  { id: 'resist', name: 'Fight Back', desc: 'Hit Corrupted Brady while he is resisting the Hand.' },
+  { id: 'brady', name: 'Hand Released', desc: 'Defeat Corrupted Brady.' },
+  { id: 'destroy_hand', name: 'Nobody Carries It', desc: "Destroy the Devil's Hand." },
+  { id: 'bind_hand', name: 'Bound by the Fragments', desc: "Bind the Devil's Hand to the Zero Point fragments." },
+  { id: 'sunflare', name: 'Brightest Flashlight', desc: "Call Brady's Sunflare." },
+  { id: 'devilsgrasp', name: 'Firm Handshake', desc: "Use the Devil's Grasp ultimate." },
+  { id: 'chapter5', name: "The Devil's Hand", desc: 'Complete Chapter 5.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -110,5 +130,6 @@ export const ACHIEVEMENTS = [
   { id: 'secret_afterlife', name: 'Menu Sound', desc: 'Touch a memory of the Gaming Afterlife.', secret: true },
   { id: 'secret_quiet', name: 'Nobody Fought Today', desc: 'Find the quiet timeline.', secret: true },
   { id: 'secret_todo', name: 'Still Here', desc: 'Read the note on the unfinished slab.', secret: true },
+  { id: 'secret_journal', name: 'Bring a Bigger Flashlight', desc: "Read Brady's journal at his camp.", secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
 ];

@@ -25,7 +25,7 @@ const KEYMAP = {
   pause: ['Escape', 'KeyP'],
   skip: ['Enter'],
   // Chapter 4 friend assists
-  assist1: ['Digit1'], assist2: ['Digit2'], assist3: ['Digit3'], assist4: ['Digit4'],
+  assist1: ['Digit1'], assist2: ['Digit2'], assist3: ['Digit3'], assist4: ['Digit4'], assist5: ['Digit5'],
   assistCall: ['KeyX'], assistNext: ['KeyZ'],
 };
 
@@ -171,5 +171,5 @@ export const CONTROLS_HELP = [
   ['Light attack', 'Left click / J'], ['Heavy attack (hold to charge)', 'Right click / K'], ['Block · Parry (tap on impact)', 'Q'],
   ['Energy (Colton: blast · Isaiah: homing volley)', 'E'], ['Colton: portal (tap blink, hold pair) · Isaiah: Barrier Dome', 'F'],
   ['Colton: tap = Maximum Power, hold = Atomic Zero · Isaiah: Overcharge', 'T'],
-  ['Ultimate', 'R'], ['Team combo', 'V'], ['Switch hero (Colton ⇄ Isaiah)', 'C'], ['Friend assists (Chapter 4): call a friend', '1 2 3 4'], ['Call the selected friend · next friend', 'X · Z'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
+  ['Ultimate', 'R'], ['Team combo', 'V'], ['Switch hero (Colton ⇄ Isaiah)', 'C'], ['Friend assists (Chapters 4–5): call a friend', '1 2 3 4 5'], ['Call the selected friend · next friend', 'X · Z'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
 ];

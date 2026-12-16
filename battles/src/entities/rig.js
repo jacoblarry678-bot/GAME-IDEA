@@ -400,6 +400,10 @@ export const CHARACTER_LOOKS = {
   nullForm: { skin: 0xd8dce4, headShape: 'tri', top: 0xc8ccd4, pants: 0xb8bcc4, shoes: 0xa8acb4, accent: 0x4a8cff, eye: 0x2a5aff, gloves: 0xc8ccd4, build: { limbs: 0.96, torso: 0.9 } },
   sandSoldier: { skin: 0x9a7a4a, headShape: 'tri', top: 0x6a5230, pants: 0x4a3a22, shoes: 0x3a2a1a, accent: 0xffb040, eye: 0xffd080, gloves: 0x5a4020, shards: true, build: { shoulders: 1.12, torso: 1.04 } },
   sandKing: { skin: 0x8a6a4a, hair: 0xd8b878, hairStyle: 'long', top: 0x6a4a24, shirt: 0x3a2a14, coat: 0xb08a4a, pants: 0x4a3a22, shoes: 0x3a2a1a, accent: 0xffc040, eye: 0xffe080, gloves: 0x5a4020, crown: 0xffc040, scale: 1.5, build: { shoulders: 1.3, torso: 1.15, limbs: 1.1 } },
+  // Chapter 5 (original stylised figures for this alternate timeline)
+  brady: { skin: 0xd8a482, hair: 0x6a4626, hairStyle: 'swept', top: 0x55603a, shirt: 0x2a2a24, openJacket: true, pants: 0x3e3a2c, shoes: 0x5a4632, accent: 0xffd070, eye: 0xfff0c0, gloves: 0x3a3a30 },
+  corruptedBrady: { skin: 0xa8806e, hair: 0x2a1610, hairStyle: 'swept', top: 0x2e1614, shirt: 0x120808, openJacket: true, pants: 0x1c1210, shoes: 0x2a1a14, accent: 0xff3a2a, eye: 0xff5a3a, gloves: 0x2a1010, shards: true, scale: 1.2, build: { shoulders: 1.14, torso: 1.04, limbs: 1.04 } },
+  guardian: { skin: 0x9a8a72, headShape: 'tri', hairStyle: 'none', top: 0x8a7a62, pants: 0x766a54, shoes: 0x665a46, accent: 0xff9a3a, eye: 0xffc060, gloves: 0x8a7a62, crown: 0xb89a6a, scale: 1.45, build: { shoulders: 1.32, torso: 1.2, limbs: 1.18 } },
   faceless: { skin: 0xdcdce2, hairStyle: 'none', top: 0xe4e4ea, shirt: 0xd0d0d8, pants: 0xc4c4cc, shoes: 0xd0d0d0, accent: 0xffffff, eye: 0xdcdce2 },
   hollowCitizen: { skin: 0xbcbcc0, hair: 0xa0a0a6, hairStyle: 'short', top: 0xc4c4c8, shirt: 0xb0b0b4, pants: 0x9a9aa0, shoes: 0xaaaaaa, accent: 0xdddddd, eye: 0xeeeeee },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },

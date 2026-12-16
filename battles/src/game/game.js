@@ -22,6 +22,11 @@ import { Fractured } from '../world/fractured.js';
 import { Forgotten } from '../world/forgotten.js';
 import '../entities/forgotten-enemies.js';
 import { SandKing } from '../entities/sand-king.js';
+import { Temple } from '../world/temple.js';
+import { raiseGrasps } from '../entities/temple-enemies.js';
+import { CorruptedBrady } from '../entities/corrupted-brady.js';
+import { Seq5 } from './cinematics5.js';
+import { LINES5 } from '../data/story5.js';
 import { Assists } from './assists.js';
 import { Seq4 } from './cinematics4.js';
 import { Seq3 } from './cinematics3.js';
@@ -80,6 +85,8 @@ export class Game {
     this.lab = new Lab(this);
     this.fractured = new Fractured(this);
     this.forgotten = new Forgotten(this);
+    this.temple = new Temple(this);
+    this.templeLines = LINES5;
     this.assists = new Assists(this);
     this.corruption = null;
     this.camera = new CameraRig(this.engine, this);
@@ -126,6 +133,14 @@ export class Game {
     ev.on('kingUnearthed', () => this.unlock('unearthed'));
     ev.on('sheltered', () => this.unlock('shelter'));
     ev.on('miragePop', () => { if (this.profile.stat('miragePops') >= 10) this.unlock('mirage_pop'); });
+    // Chapter 5
+    ev.on('zone', (z) => { if (z === 'temple') this.unlock('temple'); });
+    ev.on('guardianCracked', () => { if (this.profile.stat('guardiansCracked') >= 10) this.unlock('cracked'); });
+    ev.on('graspBroken', () => { if (this.profile.stat('graspsBroken', 0) >= 25) this.unlock('grasps'); });
+    ev.on('handBroken', () => this.unlock('handbreak'));
+    ev.on('resistHit', () => this.unlock('resist'));
+    ev.on('ultimate', (e) => { if (e?.kind === 'grasp') this.unlock('devilsgrasp'); });
+    ev.on('assist', (id) => { if (id === 'brady') this.unlock('sunflare'); });
   }
 
   buildWorld() {
@@ -178,7 +193,7 @@ export class Game {
   menuFocus(id, form) {
     this.menuFocusId = id;
     // other characters get a preview rig beside the heroes on the roof
-    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton', spencer: 'spencer', paisley: 'paisley', boadie: 'boadie', jluws: 'jluws', chaos: 'chaos', sandking: 'sandKing' };
+    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton', spencer: 'spencer', paisley: 'paisley', boadie: 'boadie', jluws: 'jluws', chaos: 'chaos', sandking: 'sandKing', brady: 'brady', bradyc: 'corruptedBrady' };
     this.previews = this.previews || {};
     if (PREVIEW[id] && !this.previews[id]) {
       const r = new Rig(CHARACTER_LOOKS[PREVIEW[id]]);
@@ -252,6 +267,7 @@ export class Game {
     this.lab.resetState();
     this.fractured.resetState();
     this.forgotten.resetState();
+    this.temple.resetState();
     this.assists.reset();
     this.assistKinds = new Set();
     this.corruption = null;
@@ -272,7 +288,7 @@ export class Game {
     this.atmo.rainTarget = 0; this.atmo.rain = 0;
     this.atmo.cycle = mode !== 'story';
     this.musicOverride = null;
-    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false, forgotten: false };
+    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false, forgotten: false, temple: false, grasp: false };
     this.shardsOn = mode === 'freeroam' || (mode === 'story' && this.chapter >= 2);
     this.infiniteEnergy = false; this.freeTransform = false;
     this.enraged = false;
@@ -297,7 +313,23 @@ export class Game {
     this.mission = null;
     if (mode === 'story') {
       this.mission = new Mission(this, this.chapter);
-      if (this.chapter === 4) {
+      if (this.chapter === 5) {
+        // Chapter 5 picks up after Chapter 4: the rescued friends, level 14, and whatever
+        // the earlier choices left behind (the Corrupted form, the King as an ally)
+        this.atmo.setTime(0.72);
+        this.atmo.setFracture(1);
+        Object.assign(this.unlocks, { maxpower: true, atomic: true, switch: true, lab: true, workshop: true, forgotten: true, corrupted: this.choices.fragment === 'keep' });
+        if (!opts.save) {
+          this.temple.storyStart();
+          for (const id of ['spencer', 'paisley', 'boadie']) this.assists.unlock(id, { quiet: true });
+          if (this.choices.king === 'ally') this.assists.unlock('king', { quiet: true });
+          pl.level = 14; pl.recalcStats(); pl.hp = pl.maxHp; this.party.syncLevels();
+          this.upgrades.add(240, 'Carried over from Chapter 4');
+          pl.respawn(new THREE.Vector3(-24, 0, -48), -Math.PI / 2);
+          this.companion.reset(new THREE.Vector3(-23, 0, -45.5), -Math.PI / 2);
+          this.refreshStats();
+        }
+      } else if (this.chapter === 4) {
         // Chapter 4 picks up after Chapter 3: both fragments, the workshop, level 11, and
         // the Corrupted form if Colton kept the fragment
         this.atmo.setTime(0.22);
@@ -349,12 +381,16 @@ export class Game {
       this.unlocks.fractured = !!P2.chapter3Complete;
       this.unlocks.corrupted = !!P2.corruptedForm;
       this.unlocks.forgotten = !!P2.chapter4Complete;
+      this.unlocks.temple = !!P2.chapter5Complete;
+      this.unlocks.grasp = !!P2.devilsGrasp;
       if (this.unlocks.fractured) this.fractured.restoreAll();
       if (this.unlocks.forgotten) this.forgotten.restoreAll();
+      if (this.unlocks.temple) this.temple.restoreAll();
       for (const id of P2.assists || []) this.assists.unlock(id, { quiet: true });
       if (opts.save) this.applySave(opts.save);
       else if (opts.zone === 'fractured' && this.unlocks.fractured) this.fractured.setZone('fractured', { move: true });
       else if (opts.zone === 'forgotten' && this.unlocks.forgotten) this.forgotten.setZone('forgotten', { move: true });
+      else if (opts.zone === 'temple' && this.unlocks.temple) this.temple.setZone('temple', { move: true });
       this.freeRoamObjective();
     } else if (mode === 'sandbox') {
       this.setupSandbox(opts.sandbox || {});
@@ -368,6 +404,7 @@ export class Game {
     this.lab.resetState();
     this.fractured.resetState();
     this.forgotten.resetState();
+    this.temple.resetState();
     this.assists.clearActive();
     this.corruption = null;
     this.atmo.veil = this.atmo.veilTarget = 0;
@@ -452,6 +489,7 @@ export class Game {
     this.lab.update(dt);
     this.fractured.update(dt);
     this.forgotten.update(dt);
+    this.temple.update(dt);
     if (this.mode) this.assists.update(dt);
     for (let i = this.actors.length - 1; i >= 0; i--) if (this.actors[i].removeMe) { this.actors[i].dispose?.(); this.actors.splice(i, 1); }
 
@@ -483,12 +521,13 @@ export class Game {
     let want;
     if (this.musicOverride === 'silence') { if (this.music.trackId) this.music.stop(1.5); return; }
     if (this.musicOverride) want = this.musicOverride;
-    else if (this.boss?.alive && this.bossFight) want = ({ raylee: 'raylee', zero: 'zero', sandking: 'king' }[this.boss.kind] || 'boss') + this.boss.phase;
+    else if (this.boss?.alive && this.bossFight) want = ({ raylee: 'raylee', zero: 'zero', sandking: 'king', brady: 'brady' }[this.boss.kind] || 'boss') + this.boss.phase;
     else if (this.elite?.alive && this.inCombat) want = 'echo';
     else if (this.inCombat) want = 'combat';
     else if (this.lab.inside) want = 'lab';
     else if (this.fractured.inside) want = 'fractured';
     else if (this.forgotten.inside) want = 'forgotten';
+    else if (this.temple.inside) want = 'temple';
     else want = this.chapter >= 2 ? 'explore2' : 'explore';
     const inten = Math.round(this.atmo.rain * 10) / 10;
     if (inten !== this._musInt) { this._musInt = inten; this.music.setFlags({ intensity: inten }); }
@@ -601,7 +640,7 @@ export class Game {
     if (!this.mode) return;
     const cp = this.mission?.checkpoint() || this.sandboxSpawn || { pos: new THREE.Vector3(LANDMARKS.start.x, 0, LANDMARKS.start.z), yaw: Math.PI };
     // a checkpoint in a pocket zone (or back in the city) brings its zone with it
-    if (!this.lab.inside) this.enterZone(cp.pos.x > 300 ? 'fractured' : cp.pos.x < -300 ? 'forgotten' : 'city');
+    if (!this.lab.inside) this.enterZone(cp.pos.x > 300 ? 'fractured' : cp.pos.x < -300 ? 'forgotten' : cp.pos.z < -300 ? 'temple' : 'city');
     this.player.respawn(cp.pos.clone(), cp.yaw);
     this.player.setForm('base');
     const c = this.companion;
@@ -698,12 +737,14 @@ export class Game {
 
   /** Switch between the city and the pocket zones (the Fractured Multiverse, the Forgotten Dimension). */
   enterZone(z) {
+    if (z !== 'temple' && this.temple.inside) this.temple.setZone('city');
+    if (z === 'temple') { if (!this.temple.inside) this.temple.setZone('temple'); return; }
     if (z === 'fractured') { if (!this.fractured.inside) this.fractured.setZone('fractured'); return; }
     if (z === 'forgotten') { if (!this.forgotten.inside) this.forgotten.setZone('forgotten'); return; }
     if (this.fractured.inside) this.fractured.setZone('city');
     if (this.forgotten.inside) this.forgotten.setZone('city');
   }
-  get zoneName() { return this.lab.inside ? 'lab' : this.fractured.inside ? 'fractured' : this.forgotten.inside ? 'forgotten' : 'city'; }
+  get zoneName() { return this.lab.inside ? 'lab' : this.fractured.inside ? 'fractured' : this.forgotten.inside ? 'forgotten' : this.temple.inside ? 'temple' : 'city'; }
 
   /** Chapter 4 boss in the Deleted Desert. */
   spawnKing(pos, phase = 1) {
@@ -720,6 +761,22 @@ export class Game {
   }
   setupKingPhase2(b) { b.exposedT = 0; b.startStorm(); }
   setupKingPhase3(b) { b.exposedT = 0; b.startHourglass(); this.popup('THE HOURGLASS TURNS — render a shelter (E) or call Boadie\'s Ward before Sandfall', 'warn'); }
+
+  /** Chapter 5 boss in the Sanctum of the Hand. */
+  spawnBrady(pos, phase = 1) {
+    const A = this.temple.arena(4);
+    const b = new CorruptedBrady(this, { arena: new THREE.Vector3(A.x, this.temple.spot('arena').y, A.z), arenaR: A.r });
+    b.pos.copy(pos);
+    b.pos.y = this.col.groundHeight(pos.x, pos.z, pos.y + 2, 0.4);
+    b.yaw = Math.atan2(this.player.pos.x - pos.x, this.player.pos.z - pos.z);
+    b.phase = phase;
+    b.syncRig();
+    this.boss = b;
+    this.actors.push(b);
+    return b;
+  }
+  setupBradyPhase2(b) { b.detachHand(); }
+  setupBradyPhase3(b) { b.fightBack(); }
 
   /** Chapter 3 boss on the Zero Point island. */
   spawnZero(pos, phase = 1) {
@@ -754,7 +811,7 @@ export class Game {
   beginBossFight() {
     this.bossFight = true;
     this.ui.bossBar(this.boss);
-    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : this.boss?.kind === 'sandking' ? this.forgotten.arena(0) : { x: 0, z: 0, r: 62 };
+    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : this.boss?.kind === 'sandking' ? this.forgotten.arena(0) : this.boss?.kind === 'brady' ? this.temple.arena(0) : { x: 0, z: 0, r: 62 };
   }
 
   onBossPhase(boss, n) {
@@ -765,6 +822,7 @@ export class Game {
     if (boss.kind === 'raylee') this.director.run(n === 2 ? Seq2.rayleePhase2(this, boss) : Seq2.rayleePhase3(this, boss));
     else if (boss.kind === 'zero') this.director.run(n === 2 ? Seq3.zeroPhase2(this, boss) : Seq3.zeroPhase3(this, boss));
     else if (boss.kind === 'sandking') this.director.run(n === 2 ? Seq4.kingPhase2(this, boss) : Seq4.kingPhase3(this, boss));
+    else if (boss.kind === 'brady') this.director.run(n === 2 ? Seq5.bradyPhase2(this, boss) : Seq5.bradyPhase3(this, boss));
     else this.director.run(n === 2 ? Seq.bossPhase2(this, boss) : Seq.bossPhase3(this, boss));
   }
 
@@ -850,6 +908,12 @@ export class Game {
       if (b.phase === 3) this.corruption = 0;
       b.overheatT = 0;
     }
+    if (b.kind === 'brady') {
+      b.clearHazards(true);
+      b.exposedT = 0; b.resistT = 0; b.yank = null;
+      if (b.phase === 2 && !b.handOut) b.spawnHandPart();
+      if (b.phase === 3) { b.resistCd = 9; b.stoneT = 3; }
+    }
     if (b.kind === 'sandking') {
       b.clearHazards(true);
       b.exposedT = 0;
@@ -863,6 +927,14 @@ export class Game {
     this.profile.stat('bossesDefeated');
     for (const a of this.actors) if (a.team === 'enemy' && a !== boss && a.alive) { a.alive = false; a.removeMe = true; this.fx.burst(a.center, 20, 0xb04cff, { speed: 6, tri: true }); }
     this.hazards.clear();
+    if (boss.kind === 'brady') {
+      this.unlock('brady');
+      if (this.mode === 'sandbox') { this.ui.bossBar(null); this.popup('CORRUPTED BRADY DEFEATED', 'perfect'); setTimeout(() => this.removeBoss(), 2500); return; }
+      if (this.player.lockTarget === boss) { this.camera.lock = null; this.player.lockTarget = null; }
+      if (this.mission) this.mission.step = 'c5_choice';
+      this.director.run(Seq5.bradyDefeat(this, boss), { skippable: true, onEnd: () => this.openChoice5(boss) });
+      return;
+    }
     if (boss.kind === 'sandking') {
       this.unlock('sandking');
       this.forgotten.setStorm(0);
@@ -969,6 +1041,32 @@ export class Game {
     });
   }
 
+  /** End of Chapter 5: what happens to the Devil's Hand. */
+  openChoice5(boss) {
+    const g = this;
+    g.switchLocked = 'Not now';
+    g.player.locked = true;
+    g.app.menus.choiceModal({
+      title: 'The Devil\'s Hand',
+      text: 'The fragments tore the Hand away from Brady. It is weak, but it is not dead. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      options: [
+        { id: 'destroy', label: 'Destroy it', desc: 'Nobody carries it. +100 Glitch Shards, and Brady joins as a friend assist: Sunflare (key 5), a blinding flash that stuns enemies in front of you and cracks stone skin.' },
+        { id: 'bind', label: 'Bind it to the fragments', desc: 'The Zero Point fragments hold it. Colton\'s base-form ultimate (R) becomes Devil\'s Grasp: a giant hand that drags enemies together, pins them and slams down.' },
+      ],
+    }, (id) => {
+      g.player.locked = false;
+      g.switchLocked = null;
+      g.choices.hand = id;
+      g.profile.data.choices = { ...(g.profile.data.choices || {}), hand: id };
+      if (id === 'bind') { g.unlocks.grasp = true; g.profile.data.devilsGrasp = true; }
+      g.profile.save();
+      if (id === 'destroy') { g.upgrades.add(100, 'The Hand, broken'); g.assists.unlock('brady', { quiet: true }); }
+      g.unlock(id === 'destroy' ? 'destroy_hand' : 'bind_hand');
+      g.refreshStats();
+      g.director.run(Seq5.aftermath(g, boss, id), { skippable: true });
+    });
+  }
+
   removeBoss() {
     const b = this.boss;
     if (!b) return;
@@ -977,12 +1075,12 @@ export class Game {
     this.boss = null;
     this.bossFight = false;
     this.ui.bossBar(null);
-    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : this.forgotten.inside ? this.forgotten.zoneBound() : null;
+    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : this.forgotten.inside ? this.forgotten.zoneBound() : this.temple.inside ? this.temple.zoneBound() : null;
   }
 
   onChapterComplete(ch = 1) {
     const p = this.profile;
-    if (ch === 4) { p.data.chapter4Complete = true; p.data.labFound = true; } else if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
+    if (ch === 5) { p.data.chapter5Complete = true; p.data.labFound = true; } else if (ch === 4) { p.data.chapter4Complete = true; p.data.labFound = true; } else if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
     p.save();
     this.unlock(`chapter${ch}`);
     this.mission?.go('complete');
@@ -1007,6 +1105,7 @@ export class Game {
     if (this.upgrades.maxed(id)) this.unlock('upgrade_max');
   }
   freeRoamObjective() {
+    if (this.temple.inside) { this.ui.objective('Ancient Temple — Free Roam', 'Find the hidden chambers and the Temple Relics', `Temple Relics ${this.temple.relicsFound}/6 · Hidden chambers ${this.temple.chambersFound}/4 · the gate in the Sun Court leads home`); return; }
     if (this.forgotten.inside) this.ui.objective('Forgotten Dimension — Free Roam', 'Render the drafts, replay abandoned memories, find Lost Save Files', `Lost Save Files ${this.forgotten.savesFound}/6 · Memories ${this.forgotten.memoriesViewed}/5 · the gate on the Loading Edge leads home`);
     else if (this.fractured.inside) this.ui.objective('Fractured Multiverse — Free Roam', 'Explore the islands, find Memory Shards, survive the Rewind Wraiths', `Memory Shards ${this.fractured.memoriesFound}/6 · the gate on the first island leads home`);
     else this.ui.objective('Battle City — Free Roam', 'Explore, find secrets, close Glitch Rifts', this.freeRoamNote());
@@ -1017,6 +1116,7 @@ export class Game {
     if (!this.unlocks.lab) n.push('Bryar\'s workshop opens in Chapter 2');
     if (!this.unlocks.fractured) n.push('The rift gate to the Fractured Multiverse opens after Chapter 3');
     if (!this.unlocks.forgotten) n.push('The draft gate to the Forgotten Dimension opens after Chapter 4');
+    if (!this.unlocks.temple) n.push('The temple gate to the Ancient Temple opens after Chapter 5');
     return n.join(' · ') || 'Press C to switch between Colton and Isaiah';
   }
 
@@ -1113,6 +1213,19 @@ export class Game {
     if (this.inCombat || this.director.active || this.lab.inside) return;
     this.encounterT -= dt;
     if (this.encounterT > 0) return;
+    if (this.temple.inside) {
+      // the guardians wake again (and the floor grows hands) in the big rooms
+      const R = this.temple.roomAt(pl.pos.x, pl.pos.z);
+      if (!R || R.small || R.id === 'court') { this.encounterT = 6; return; }
+      const list = ['guardian'];
+      if (pl.level >= 14 || R.id === 'guard' || R.id === 'sanctum') list.push('guardian');
+      for (const t of list) this.spawnEnemy(t, this.temple.spotIn(R.id, pl.pos, 6, 14), { fromRift: true, encounter: true });
+      for (const gr of raiseGrasps(this, pl.pos.clone(), 2, { dmg: 14, life: 5, delay: 2.4 })) gr.encounter = true;
+      this.encounter = { pos: pl.pos.clone() };
+      this.popup('The Hand\'s last guardians stir — crack their stone!', 'warn');
+      this.audio.play('rumble');
+      return;
+    }
     if (this.forgotten.inside) {
       // unrendered things wander in (and, in the desert, the King's old guard)
       const S = this.forgotten.slabAt(pl.pos.x, pl.pos.z);
@@ -1210,6 +1323,24 @@ export class Game {
       const ph = o.bossPhase || 1;
       if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupZeroPhase2(b); }
       if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupZeroPhase3(b); }
+    } else if (boss === 'brady') {
+      // the Sanctum of the Hand in the Ancient Temple
+      this.temple.restoreAll();
+      this.temple.setZone('temple');
+      this.temple.placeNpc('brady', 'hidden');
+      const A = this.temple.arena(0);
+      const start5 = new THREE.Vector3(A.x, this.temple.spot('arena').y, A.z + 14);
+      pl.respawn(start5, Math.PI);
+      this.sandboxSpawn = { pos: start5, yaw: Math.PI };
+      if (this.companion.enabled) this.companion.reset(start5.clone().add(new THREE.Vector3(2, 0, 1)), Math.PI);
+      this.camera.yaw = Math.PI; this.camera.snap();
+      this.clearActors();
+      this.spawnSandboxWave();
+      const b = this.spawnBrady(new THREE.Vector3(A.x, start5.y, A.z - 6));
+      this.beginBossFight();
+      const ph = o.bossPhase || 1;
+      if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupBradyPhase2(b); }
+      if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupBradyPhase3(b); }
     } else if (boss === 'king') {
       // the Deleted Desert in the Forgotten Dimension
       this.forgotten.restoreAll();
@@ -1231,21 +1362,23 @@ export class Game {
     // friends earned in the story can be called in the sandbox too
     if (o.assists !== false) for (const id of this.profile.data.assists || []) this.assists.unlock(id, { quiet: true });
     if (o.echo && (ECHO_CLASSES[o.echo] || VARIANT_CLASSES[o.echo])) {
-      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : this.forgotten.inside ? this.forgotten.spotOn('desert', this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
+      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : this.forgotten.inside ? this.forgotten.spotOn('desert', this.player.pos, 6, 14) : this.temple.inside ? this.temple.spotIn('sanctum', this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
       this.beginEliteFight(e);
     }
     if (o.playAs === 'isaiah' && this.companion.enabled) this.party.switchTo('isaiah', { quiet: true });
-    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : this.forgotten.inside ? 'Custom battle in the Deleted Desert' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
+    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : this.forgotten.inside ? 'Custom battle in the Deleted Desert' : this.temple.inside ? 'Custom battle in the Sanctum of the Hand' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
   }
   spawnSandboxWave() {
     const o = this.sandbox;
-    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0, null: o.null ?? 0, sandsoldier: o.sandsoldier ?? 0 };
-    const fr = this.fractured.inside, fd = this.forgotten.inside;
+    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0, null: o.null ?? 0, sandsoldier: o.sandsoldier ?? 0, guardian: o.guardian ?? 0 };
+    const fr = this.fractured.inside, fd = this.forgotten.inside, tp = this.temple.inside;
     for (const [type, n] of Object.entries(counts)) for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, r = rand(8, 22);
-      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : fd ? this.forgotten.spotOn('desert', this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
+      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : fd ? this.forgotten.spotOn('desert', this.player.pos, 6, 18) : tp ? this.temple.spotIn('sanctum', this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
       this.spawnEnemy(type, p, { fromRift: true, encounter: true });
     }
+    // Grasping Hands are not enemies that wander in: they rise under you
+    if (o.grasp > 0) for (const gr of raiseGrasps(this, this.player.pos.clone(), o.grasp, { dmg: 14, life: 6, delay: 1.6 })) gr.encounter = true;
   }
   updateSandbox(dt) {
     if (!this.sandbox?.waves) return;
@@ -1287,7 +1420,7 @@ export class Game {
     if (!this.mode || this.mode === 'sandbox') return { ok: false, why: 'Sandbox battles are not saved' };
     if (this.director.active) return { ok: false, why: 'Not during a cutscene' };
     if (this.inCombat || this.bossFight || this.elite?.alive) return { ok: false, why: 'Not during combat' };
-    if (['c2_choice', 'c3_choice', 'c4_choice'].includes(this.mission?.step)) return { ok: false, why: 'Make your choice first' };
+    if (['c2_choice', 'c3_choice', 'c4_choice', 'c5_choice'].includes(this.mission?.step)) return { ok: false, why: 'Make your choice first' };
     if (!this.player.alive) return { ok: false, why: 'Not right now' };
     return { ok: true };
   }
@@ -1302,6 +1435,7 @@ export class Game {
       lab: this.lab.serialize(),
       fractured: this.fractured.serialize(),
       forgotten: this.forgotten.serialize(),
+      temple: this.temple.serialize(),
       assists: this.assists.serialize(),
       choices: { ...this.choices },
       step: this.mission?.saveStep() ?? null,
@@ -1328,6 +1462,8 @@ export class Game {
     if (s.fractured?.zone === 'fractured') this.fractured.setZone('fractured');
     this.forgotten.deserialize(s.forgotten);
     if (s.forgotten?.zone === 'forgotten') this.forgotten.setZone('forgotten');
+    this.temple.deserialize(s.temple);
+    if (s.temple?.zone === 'temple') this.temple.setZone('temple');
     for (const id of s.assists?.unlocked || []) this.assists.unlock(id, { quiet: true });
     if (s.assists?.sel != null) this.assists.sel = s.assists.sel;
     pl.level = s.player?.level || 1; pl.xp = s.player?.xp || 0;

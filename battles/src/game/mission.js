@@ -6,6 +6,7 @@ import { rand } from '../core/util.js';
 import { CH2_STEPS, CH2_RESUME } from './chapter2.js';
 import { CH3_STEPS, CH3_RESUME } from './chapter3.js';
 import { CH4_STEPS, CH4_RESUME } from './chapter4.js';
+import { CH5_STEPS, CH5_RESUME } from './chapter5.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const L = LANDMARKS;
@@ -265,4 +266,5 @@ export const CHAPTERS = {
   2: { title: 'Chapter 2 — Return to Battle City', steps: CH2_STEPS, resume: CH2_RESUME, first: 'c2_open', fallback: 'c2_switch' },
   3: { title: 'Chapter 3 — The Broken Timeline', steps: CH3_STEPS, resume: CH3_RESUME, first: 'c3_open', fallback: 'c3_gate' },
   4: { title: 'Chapter 4 — Forgotten Friends', steps: CH4_STEPS, resume: CH4_RESUME, first: 'c4_open', fallback: 'c4_gate' },
+  5: { title: 'Chapter 5 — The Devil\'s Hand', steps: CH5_STEPS, resume: CH5_RESUME, first: 'c5_open', fallback: 'c5_gate' },
 };

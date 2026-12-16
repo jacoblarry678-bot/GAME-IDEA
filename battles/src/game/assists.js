@@ -17,7 +17,10 @@ import { rand } from '../core/util.js';
  *     heal, the King's storm cannot reach you, and it shelters from Sandfall.
  *   4 The Storm Sand King — Sandstorm (only after the alliance ending): a storm
  *     around you that grinds and slows enemies.
- * Keys: 1–4 call a friend directly; X calls the selected one and Z cycles it
+ *   5 Brady — Sunflare (Chapter 5, only if the Devil's Hand is destroyed): his
+ *     lantern flares in a cone in front of you, stunning enemies and cracking
+ *     the stone skin of temple guardians.
+ * Keys: 1–5 call a friend directly; X calls the selected one and Z cycles it
  * (gamepad: View calls, left-stick click cycles).
  */
 export const ASSISTS = [
@@ -25,6 +28,7 @@ export const ASSISTS = [
   { id: 'paisley', key: '2', name: 'Mirage', who: 'Paisley', cd: 35, color: '#ff9ae8', desc: 'Three copies of you draw enemy attacks for 6 s; a copy that is hit bursts and stuns.' },
   { id: 'boadie', key: '3', name: 'Ward', who: 'Boadie', cd: 40, color: '#8affb0', desc: 'A dome for 6 s: 80% less damage and healing inside; shelters from Sandfall.' },
   { id: 'king', key: '4', name: 'Sandstorm', who: 'The Storm Sand King', cd: 45, color: '#ffc860', desc: 'A sandstorm around you for 8 s that grinds and slows enemies. Alliance ending only.' },
+  { id: 'brady', key: '5', name: 'Sunflare', who: 'Brady', cd: 32, color: '#ffd070', desc: 'A blinding flash in front of you: stuns enemies for 3 s and cracks guardians\' stone skin. Chapter 5, "destroy the Hand" ending only.' },
 ];
 const BY_ID = Object.fromEntries(ASSISTS.map((a) => [a.id, a]));
 
@@ -157,6 +161,7 @@ export class Assists {
     else if (id === 'paisley') this.spawnMirages();
     else if (id === 'boadie') this.spawnWard();
     else if (id === 'king') this.spawnStorm();
+    else if (id === 'brady') this.sunflare();
     return true;
   }
 
@@ -295,6 +300,35 @@ export class Assists {
       for (const e of inRange) applyHit(g, S.src, e, { dmg: 9, knock: 1, poise: 8, type: 'energy', flash: 0xffc860 }, new THREE.Vector3(e.pos.x - S.grp.position.x, 0, e.pos.z - S.grp.position.z).normalize());
     }
     if (S.t <= 0) { S.grp.removeFromParent(); S.wall.geometry.dispose(); S.mat.dispose(); this.storm = null; }
+  }
+
+  // ---------------------------------------------------------------- 5 · Brady's Sunflare
+  sunflare() {
+    const g = this.g, pl = g.player;
+    const src = new AssistSource(g, 'brady', 0xffd070);
+    // towards the lock target, else where the camera looks
+    const yaw = pl.lockTarget?.alive ? Math.atan2(pl.lockTarget.pos.x - pl.pos.x, pl.lockTarget.pos.z - pl.pos.z) : g.camera.yaw;
+    const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    src.pos.copy(pl.pos);
+    const at = pl.center.clone().addScaledVector(fwd, 1.2);
+    // the cone: 14 m, about 70°
+    let n = 0;
+    for (const e of hostiles(g, 'hero')) {
+      if (e.isDecoy) continue;
+      const dx = e.pos.x - pl.pos.x, dz = e.pos.z - pl.pos.z, d = Math.hypot(dx, dz);
+      if (d > 14 + (e.radius || 0.5) || (d > 1.5 && (dx * fwd.x + dz * fwd.z) / d < 0.57)) continue;
+      const dir = new THREE.Vector3(dx, 0, dz).normalize();
+      applyHit(g, src, e, { dmg: 18, knock: 2, poise: 200, stun: e.isBoss ? 0.6 : 3, type: 'energy', flash: 0xffd070 }, dir);
+      if (e.crack && !e.cracked) e.crack('flare');
+      n++;
+    }
+    g.fx.flash(at, 0xfff0b0, 1.4, 16, 0.35);
+    for (let i = 0; i < 4; i++) g.fx.ring(at.clone().addScaledVector(fwd, i * 3), 0xffd070, 0.4, 2 + i * 1.6, 0.4 + i * 0.05, true, 0.7);
+    g.fx.burst(at, 50, 0xffe090, { speed: 14, size: 0.35, dir: fwd, spread: 0.5 });
+    g.audio.play('beam', { pitch: 1.4, vol: 0.7 });
+    g.audio.play('perfect', { vol: 0.4 });
+    g.talk([['brady', pickLine(['Eyes shut!', 'Light\'s up!', 'Hey — over here!', 'Sun\'s out.'])]]);
+    if (n >= 3) g.profile.stat('sunflareMulti');
   }
 
   // ---------------------------------------------------------------- per frame

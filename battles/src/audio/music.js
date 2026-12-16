@@ -73,6 +73,27 @@ const KING_MOTIF = [
   [[0, 72, 4], [4, 71, 2], [6, 69, 2], [8, 68, 4], [12, 65, 4]],
   [[0, 64, 10], [10, 65, 2], [12, 68, 4]],
 ];
+// Chapter 5: a slow Phrygian line for the temple, and Brady's own figure
+const TEMPLE_MOTIF = [
+  [[0, 62, 6], [6, 63, 2], [8, 65, 8]],
+  [[0, 67, 4], [4, 65, 4], [8, 63, 8]],
+  [[0, 62, 6], [6, 63, 2], [8, 67, 4], [12, 70, 4]],
+  [[0, 69, 8], [8, 67, 4], [12, 63, 4]],
+  [[0, 62, 6], [6, 63, 2], [8, 65, 8]],
+  [[0, 70, 4], [4, 69, 4], [8, 67, 8]],
+  [[0, 65, 4], [4, 63, 4], [8, 62, 4], [12, 63, 4]],
+  [[0, 62, 16]],
+];
+const BRADY_MOTIF = [
+  [[0, 66, 4], [4, 69, 2], [6, 71, 2], [8, 73, 8]],
+  [[0, 71, 4], [4, 69, 4], [8, 66, 8]],
+  [[0, 66, 4], [4, 69, 2], [6, 71, 2], [8, 74, 4], [12, 73, 4]],
+  [[0, 71, 8], [8, 70, 8]],
+  [[0, 66, 4], [4, 69, 2], [6, 71, 2], [8, 73, 8]],
+  [[0, 74, 4], [4, 73, 4], [8, 71, 8]],
+  [[0, 69, 4], [4, 67, 4], [8, 66, 4], [12, 67, 4]],
+  [[0, 66, 16]],
+];
 
 export const TRACKS = {
   menu: {
@@ -218,6 +239,34 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 5 ----------------
+  temple: {
+    title: 'The Ancient Temple', bpm: 72,
+    chords: [chord(50), chord(51, 'M'), chord(50), chord(48, 'sus')],
+    melody: TEMPLE_MOTIF, piano: true, arp: { rate: 4, oct: 12 }, bassRate: 16, taiko: true, hats: '................',
+    mix: (f) => ({ pad: 1, bass: 0.6, arp: 0.35, lead: 0.6, drums: 0.15 + f.intensity * 0.4, power: 0, choir: 0.45 }),
+  },
+  brady1: {
+    title: 'Corrupted Brady — I. The Lantern', bpm: 136,
+    chords: [chord(54), chord(55, 'M'), chord(52, 'M'), chord(50, 'M')],
+    melody: BRADY_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true,
+    kick: 'x.......x..x....', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 0.8, bass: 1, arp: 0.6, drums: 1, power: 0.6, lead: 0.85, choir: f.maxpower ? 0.5 : 0.25 }),
+  },
+  brady2: {
+    title: 'Corrupted Brady — II. The Hand', bpm: 144,
+    chords: [chord(54), chord(55, 'M'), chord(54), chord(52, 'M')],
+    melody: shift(BRADY_MOTIF, -12), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true, glitch: true,
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.85, drums: 1, power: 0.85, lead: 0.55, choir: 0.65 }),
+  },
+  brady3: {
+    title: 'Corrupted Brady — III. Hold On', bpm: 150,
+    chords: [chord(54), chord(50, 'M'), chord(52, 'M'), chord(49, 'M')],
+    melody: shift(BRADY_MOTIF, 2), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -244,6 +293,10 @@ export const GALLERY = [
   { id: 'king1', track: 'king1', flags: {} },
   { id: 'king2', track: 'king2', flags: {} },
   { id: 'king3', track: 'king3', flags: {} },
+  { id: 'temple', track: 'temple', flags: { intensity: 0.3 } },
+  { id: 'brady1', track: 'brady1', flags: {} },
+  { id: 'brady2', track: 'brady2', flags: {} },
+  { id: 'brady3', track: 'brady3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

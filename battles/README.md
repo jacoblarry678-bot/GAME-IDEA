@@ -1,8 +1,9 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–4
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–5
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
-first stretch of the Fractured Multiverse and the Forgotten Dimension.
+first stretch of the Fractured Multiverse, the Forgotten Dimension and the
+Ancient Temple.
 
 - **Chapter 1 — The First Glitch.** You play Colton, with Isaiah fighting
   beside you. It ends in a three-phase fight against **Rift Master Ezra**.
@@ -31,6 +32,20 @@ first stretch of the Fractured Multiverse and the Forgotten Dimension.
   giant hourglass for Sandfall, then a third saved choice: make him an ally
   (a fourth assist) or seal him away. The Chapter 3 choice changes how the
   chapter opens.
+- **Chapter 5 — The Devil's Hand.** Brady, an explorer, finds that an ancient
+  artifact is reacting to the Zero Point fragments. A temple gate at the
+  north-west intersection leads to the **Ancient Temple**, the Hand's original
+  resting place: a dark Hall of Glyphs read with Brady's lantern (it shines
+  where you aim the camera), four **hidden chambers** behind cracked walls, a
+  Gallery of Mirrors where you turn mirrors (G or an energy blast) to carry
+  sunlight to a seal, and a Guardian Court whose stone **guardians** only crack
+  when parried or caught after a slam. **Grasping Hands** rise from the floor
+  and hold you. The Hand takes Brady: **Corrupted Brady** is a three-phase boss
+  (the lantern and the Hand; the Hand fights on its own and shields him until
+  you break it; Brady fights back from inside, opening double-damage windows).
+  A fourth saved choice: destroy the Hand (Brady becomes friend assist 5,
+  Sunflare) or bind it to the fragments (Colton's base ultimate becomes
+  **Devil's Grasp**). The Chapter 4 choice changes how the chapter opens.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -77,7 +92,7 @@ to capture the mouse. Esc releases the mouse and pauses.
 | Ultimate | R | D-pad up |
 | Team combo | V | D-pad down |
 | Switch hero (Chapter 2 on) | C | D-pad right |
-| Call a friend assist (Chapter 4 on) | 1 / 2 / 3 / 4 | — |
+| Call a friend assist (Chapter 4 on) | 1 / 2 / 3 / 4 / 5 | — |
 | Call the selected friend · next friend | X · Z | View · L3 |
 | Lock on | Tab / middle click | R3 |
 | Interact | G | D-pad left |
@@ -145,7 +160,9 @@ recharges. Spencer (1) sends a turret drone that fires energy bolts. Paisley
 hit bursts and stuns. Boadie (3) drops a ward that cuts damage by 80%, heals,
 keeps the King's storm off you and shelters you from Sandfall. The Storm Sand
 King (4, alliance ending only) raises a sandstorm that grinds and slows
-enemies. The Friendship Weave upgrade (seal ending) shortens every recharge.
+enemies. Brady (5, Chapter 5 "destroy" ending only) flares his lantern in a
+cone in front of you: enemies there are stunned for 3 s and guardians' stone
+skin cracks. The Friendship Weave upgrade (seal ending) shortens every recharge.
 Friends earned in a story run stay available in free roam and the sandbox.
 
 **Isaiah** plays defensively. His blocks refill energy, and his heavy
@@ -203,6 +220,7 @@ node tools/e2e.mjs      # full flow: menus → Chapter 1 → boss phases → sav
 node tools/e2e2.mjs     # Chapter 2: switching, Isaiah, echoes, lab + workshop, Atomic Zero, Raylee, choice, save/load
 node tools/e2e3.mjs     # Chapter 3: rift gate, void falls, Wraiths, Timeline Locks, corrupted Coltons, Zero Colton, choice, Corrupted form
 node tools/e2e4.mjs     # Chapter 4: draft gate, rendering, Nulls, rescues + assists, ward defence, Storm Sand King, choice, secrets
+node tools/e2e5.mjs     # Chapter 5: temple gate, lantern glyphs, hidden chambers, mirrors + seal, guardians, Grasping Hands, Corrupted Brady, choice, Sunflare, Devil's Grasp
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

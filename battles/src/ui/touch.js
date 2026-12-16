@@ -41,7 +41,7 @@ const PHRASES = [
     "Isaiah's buttons: E fires his Energy Volley · \u0001DOME\u0002 raises the Barrier Dome (blocks projectiles) · Q is a wide guard · T is Overcharge · R is Bastion Nova."],
   [/Left click \/ J/g, 'J'], [/hold Right click/gi, 'hold K'], [/Right click \/ K/g, 'K'], [/Right click/g, 'K'],
   [/Tab or the middle mouse button/g, 'Tab'], [/\s*\(or the gamepad's D-pad right\)/g, ''], [/\s*\(X calls the selected friend, Z switches\)/g, ''],
-  [/:\s*keys 1–[34]\./g, ' — tap their buttons.'], [/\bkeys 1–[34]\b/g, 'the friend buttons'], [/\bpress 1 to call Spencer's drone\b/gi, "tap Spencer's button to call his drone"],
+  [/:\s*keys 1–[345]\./g, ' — tap their buttons.'], [/\bkeys 1–[345]\b/g, 'the friend buttons'], [/\bPress 5 to call\./g, 'Tap his round button to call.'], [/\bpress 1 to call Spencer's drone\b/gi, "tap Spencer's button to call his drone"],
   [/hold F and aim\b/g, 'hold F and slide your thumb to aim'], [/hold F to aim\b/g, 'hold F and slide to aim'], [/hold F, aim high/g, 'hold F and slide to aim high'],
   [/\b([Pp])ress(?= (?:[EFTRVCQGJK]|Shift|Space|Tab|Esc|Enter)\b)/g, (m, p) => (p === 'P' ? 'Tap' : 'tap')],
 ];

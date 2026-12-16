@@ -16,7 +16,7 @@ const LORE_SPOTS = {
   // Chapter 3: the Fractured Multiverse (zone origin x 420, island tops y 20)
   lore12: [413, 21.3, 72], lore13: [446.5, 14.3, 52.5], lore14: [341.5, 24.3, 79.5],
   // Chapter 4: the Forgotten Dimension (zone origin x -420, slab tops y 12)
-  lore15: [-438, 13.3, 6], lore16: [-497, 13.3, -47.5], lore17: [-428, 13.3, -98],
+  lore15: [-438, 13.3, 6], lore16: [-497, 13.3, -47.5], lore17: [-428, 13.3, -98], lore18: [-14, 17.3, -346], lore19: [22, 17.3, -476],
 };
 
 function canvasTex(w, h, draw) {

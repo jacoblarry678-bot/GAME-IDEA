@@ -315,7 +315,7 @@ await until(() => window.__battles.state === 'modal' && /CHAPTER 4 COMPLETE/.tes
 check('chapter 4 end card', await ev(() => window.__battles.profile.data.chapter4Complete && window.__battles.game.mission.step === 'complete' && /CHAPTER 4 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box').textContent)));
 check('achievements: sandking, chapter4, ally_king', await ev(() => { const a = window.__battles.profile.data.achievements; return ['sandking', 'chapter4', 'ally_king', 'forgotten', 'render', 'assist', 'unearthed', 'shelter'].every((k) => a[k]); }));
 await S('c4-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: the camp, the shortcut rendered, gate home open', await ev(() => { const g = window.__battles.game, F = g.forgotten; return window.__battles.state === 'playing' && F.inside && !F.locked && !g.boss && F.draft('b5').on && !F.draft('b5').locked && ['spencer', 'paisley', 'boadie', 'jluws', 'chaos'].every((id) => F.npcState[id] === 'camp') && g.secrets.items.find((i) => i.id === 'draftGateFd').active(); }));
 check('HUD shows four friends', await ev(() => document.querySelectorAll('#hud .assists .as').length === 4));

@@ -183,9 +183,9 @@ export class UI {
     if (this.app.touch?.active) {
       return escapeHtml(touchText(text, this.game?.player?.kit)).replace(/\u0001([^\u0002]*)\u0002/g, '<span class="tkey">$1</span>');
     }
-    return escapeHtml(text).replace(/\b(WASD|Space|Shift|Esc|Tab|Enter|[EFTRVCQGJKLXZP]|[1-4])\b(?=[ ,.:)/—–-])/g, (m, k, i, str) => {
+    return escapeHtml(text).replace(/\b(WASD|Space|Shift|Esc|Tab|Enter|[EFTRVCQGJKLXZP]|[1-5])\b(?=[ ,.:)/—–-])/g, (m, k, i, str) => {
       // digits only in "key" contexts such as "press 1" or "keys 1–3"
-      if (/^[1-4]$/.test(k) && !/(?:press|keys?|tap)\s$/i.test(str.slice(Math.max(0, i - 6), i))) return m;
+      if (/^[1-5]$/.test(k) && !/(?:press|keys?|tap)\s$/i.test(str.slice(Math.max(0, i - 6), i))) return m;
       return `<span class="kbd">${k}</span>`;
     });
   }

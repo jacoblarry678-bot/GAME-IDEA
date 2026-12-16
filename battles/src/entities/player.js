@@ -6,6 +6,7 @@ import { FORMS } from '../data/forms.js';
 
 const FORM_HAIR = { maxpower: [0x7fd0ff, 1.6, 1.45], atomic: [0x6ffff0, 2.6, 1.7], corrupted: [0xc070ff, 2.4, 1.6] };
 import { clamp, wrapAngle, damp, rand } from '../core/util.js';
+import { makeHandMesh } from './temple-enemies.js';
 
 /**
  * Colton Benton — the playable character in this build.
@@ -138,6 +139,7 @@ export class Player extends Actor {
     const g = this.game, inp = g.input;
     this.tickCommon(dt);
     if (this.slowT > 0) this.slowT -= dt;
+    if (this.rootT > 0) this.rootT -= dt; // a Grasping Hand holds you (Chapter 5)
     for (const a of ['light', 'heavy', 'jump', 'dodge', 'energy', 'transform', 'ultimate', 'team']) if (inp.pressed(a)) this.buffer[a] = g.realTime;
     this.tickMeters(dt);
     if (this.hitstop > 0) { this.hitstop -= dt; this.syncRig(); return; }
@@ -206,7 +208,7 @@ export class Player extends Actor {
     if (!this.down('dodge')) this.dodgeHeld = 0;
     // touch: pushing the stick past its ring also sprints (the 'sprint' action)
     const sprint = ((this.down('dodge') && this.dodgeHeld > 0.22) || this.down('sprint')) && mag > 0.3 && !this.blocking && !this.aiming;
-    let speed = (sprint ? 10.8 : 7) * F.speed * (this.slowT > 0 ? 0.45 : 1); // quicksand (Chapter 4)
+    let speed = (sprint ? 10.8 : 7) * F.speed * (this.slowT > 0 ? 0.45 : 1) * (this.rootT > 0 ? 0.08 : 1); // quicksand (Chapter 4), grasping hands (Chapter 5)
     if (this.blocking) speed = 1.8;
     if (this.aiming) speed = 3;
     const want = v.clone().normalize().multiplyScalar(speed * mag);
@@ -709,6 +711,21 @@ export class Player extends Actor {
       this.action = { kind: 'overdrive', t: 0, dur: 3.2, hitSet: new Set() };
       g.events.emit('ultimate', { kind: 'overdrive' });
       g.audio.play('transform');
+    } else if (g.unlocks.grasp) {
+      // Chapter 5 "bind" ending: the Devil's Hand, bound to the fragments, answers Colton
+      const tgt = this.lockTarget?.alive ? this.lockTarget : this.assistTarget(24);
+      const c = tgt ? tgt.pos.clone() : this.pos.clone().addScaledVector(this.forward, 7);
+      c.y = g.col.groundHeight(c.x, c.z, c.y + 2, 0.4);
+      const hand = makeHandMesh(3.2);
+      hand.position.copy(c).add(new THREE.Vector3(0, 9, 0));
+      hand.rotation.x = Math.PI / 2;
+      hand.userData.curl(0);
+      g.scene.add(hand);
+      this._graspHand = hand;
+      this.action = { kind: 'grasp', t: 0, dur: 2.6, c, hand, pulled: new Set(), slammed: false };
+      g.events.emit('ultimate', { kind: 'grasp' });
+      g.audio.play('roar', { at: c, pitch: 0.6, vol: 0.7 });
+      g.fx.ring(c.clone().setY(c.y + 0.1), 0xff3a2a, 0.5, 8, 0.8);
     } else {
       const targets = hostiles(g, 'hero').filter((t) => t.pos.distanceTo(this.pos) < 20).sort((a, b) => a.pos.distanceTo(this.pos) - b.pos.distanceTo(this.pos)).slice(0, 6);
       this.action = { kind: 'barrage', t: 0, step: 0, targets, home: this.pos.clone(), next: 0.35 };
@@ -758,6 +775,65 @@ export class Player extends Actor {
       g.events.emit('ultimateEnd');
     }
   }
+  /** Devil's Grasp: a giant hand drags enemies together, pins them, then slams down. */
+  tickGrasp(dt) {
+    const a = this.action, g = this.game, H = a.hand;
+    a.t += dt;
+    this.vel.set(0, Math.min(0, this.vel.y), 0);
+    this.faceTowards(a.c.x, a.c.z, damp(8, dt));
+    if (a.t < 1.3) {
+      // the hand hovers open and pulls everything in
+      this.rig.pose(P.charge(g.time), 20);
+      H.position.lerp(a.c.clone().setY(a.c.y + 6), damp(4, dt));
+      H.userData.curl(Math.min(1, a.t / 1.3) * 0.8);
+      for (const e of hostiles(g, 'hero')) {
+        if (e.isDecoy) continue;
+        const dx = a.c.x - e.pos.x, dz = a.c.z - e.pos.z, d = Math.hypot(dx, dz);
+        if (d > 11) continue;
+        if (!e.isBoss && !e.isBossPart && !e.isAnchor) { e.vel.x += (dx / (d || 1)) * 30 * dt; e.vel.z += (dz / (d || 1)) * 30 * dt; e.stunT = Math.max(e.stunT || 0, 0.4); }
+        a.pulled.add(e);
+      }
+      if (Math.random() < dt * 30) g.fx.trail(a.c.clone().add(new THREE.Vector3(rand(-6, 6), rand(0.2, 3), rand(-6, 6))), 0xff3a2a, 0.5, 0.4);
+    } else if (!a.slammed) {
+      this.rig.pose(sampleAnim(ANIMS.heavySwing, 0.6), 25);
+      H.position.y -= dt * 60;
+      H.userData.curl(1);
+      if (H.position.y <= a.c.y + 1.2) {
+        a.slammed = true;
+        H.position.y = a.c.y + 1.2;
+        const c = a.c.clone().setY(a.c.y + 0.8);
+        blast(g, this, 'hero', c, 7.5, { dmg: 95, knock: 6, launch: 3, poise: 200, stun: 2.2, destroy: 60, type: 'heavy' });
+        g.fx.flash(c, 0xff5030, 1.2, 9, 0.45);
+        g.fx.ring(a.c.clone().setY(a.c.y + 0.1), 0xff3a2a, 1, 15, 0.7);
+        g.fx.dust(c, 3);
+        g.fx.burst(c, 60, 0xff6040, { speed: 12, size: 0.5 });
+        g.city.damageSphere(c, 5, 80, {}); g.props.damageSphere(c, 5, 120);
+        g.audio.play('explosion', { at: c, size: 1.5 });
+        g.audio.play('crumble', { at: c });
+        g.shake(0.9, c);
+        for (const e of a.pulled) if (e.alive && e.crack && !e.cracked) e.crack();
+      }
+    } else {
+      this.rig.pose(P.idle(g.time), 10);
+      H.scale.multiplyScalar(Math.exp(-dt * 3));
+      H.position.y += dt * 2;
+    }
+    if (a.t >= a.dur) this.endGrasp();
+  }
+  endGrasp() {
+    const a = this.action, g = this.game;
+    this.dropGraspHand();
+    this.action = null; this.invuln = false;
+    g.events.emit('ultimateEnd');
+  }
+
+  dropGraspHand() {
+    const h = this._graspHand;
+    if (!h) return;
+    this._graspHand = null;
+    h.removeFromParent(); h.userData.dispose?.();
+  }
+
   tickOverdrive(dt) {
     const a = this.action, g = this.game;
     a.t += dt;
@@ -860,6 +936,7 @@ export class Player extends Actor {
       case 'transform': return this.tickTransform(dt);
       case 'gather': return this.tickGather(dt);
       case 'barrage': return this.tickBarrage(dt);
+      case 'grasp': return this.tickGrasp(dt);
       case 'overdrive': return this.tickOverdrive(dt);
       case 'team': return this.tickTeam(dt);
       case 'cast':
@@ -943,7 +1020,7 @@ export class Player extends Actor {
       if (dmg <= 0) return 'blocked';
     }
     hit.dmg = dmg;
-    if (this.action && ['transform', 'barrage', 'overdrive', 'team', 'nova'].includes(this.action.kind)) return 'immune';
+    if (this.action && ['transform', 'barrage', 'overdrive', 'team', 'nova', 'grasp'].includes(this.action.kind)) return 'immune';
     const r = super.receive(hit);
     this.charge = Math.min(100, this.charge + hit.dmg * 0.35);
     this.ult = Math.min(100, this.ult + hit.dmg * 0.12);
@@ -1003,6 +1080,7 @@ export class Player extends Actor {
   // ------------------------------------------------------------------ animation + effects
   finish(dt) {
     const g = this.game;
+    if (this._graspHand && this.action?.kind !== 'grasp') this.dropGraspHand(); // interrupted (cutscene, respawn)
     if (this.alive && !this.action && this.state === 'idle' && !this.locked) {
       const sp = Math.hypot(this.vel.x, this.vel.z);
       if (this.landT > 0) { this.landT -= dt; this.rig.pose(P.land(), 20); }
@@ -1047,7 +1125,7 @@ export class Player extends Actor {
       { id: 'blink', k: 'F', label: 'Blink / Portal', cost: `${bc}/${pc}`, off: en < bc || this.blinkCd > 0 },
       { id: 'dodge', k: '⇧', label: this.transformed ? 'Flash Step' : 'Dodge', off: this.dodgeCd > 0 },
       { id: 'transform', k: 'T', label: tLabel, locked: tLocked, ready: !tLocked && !this.transformed && (this.charge >= 100 || g.freeTransform) && !(this.exhausted > 0), meter: this.charge / 100 },
-      { id: 'ultimate', k: 'R', label: cor ? 'Corrupted Overdrive' : atomic ? 'Atomic Overdrive' : this.transformed ? 'Overdrive Wave' : 'Rift Barrage', ready: this.ult >= 100 || g.infiniteEnergy, meter: this.ult / 100 },
+      { id: 'ultimate', k: 'R', label: cor ? 'Corrupted Overdrive' : atomic ? 'Atomic Overdrive' : this.transformed ? 'Overdrive Wave' : g.unlocks.grasp ? 'Devil\'s Grasp' : 'Rift Barrage', ready: this.ult >= 100 || g.infiniteEnergy, meter: this.ult / 100 },
       { id: 'team', k: 'V', label: 'Supernova Breaker', ready: teamOk && (this.team2 >= 100 || g.infiniteEnergy), off: !teamOk, meter: this.team2 / 100 },
     ];
   }
