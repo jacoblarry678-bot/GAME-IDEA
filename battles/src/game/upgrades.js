@@ -13,6 +13,8 @@ export const UPGRADES = [
   { id: 'capacitor', name: 'Charge Capacitor', costs: [60, 130], desc: '+20% transformation / Overcharge meter gain per tier.', note: 'Bryar: "Faster to power up. Not faster to calm down."' },
   // Chapter 3: only if Colton gives the corrupted fragment to Bryar
   { id: 'anchor', name: 'Zero Anchor', costs: [80, 160], requires: 'give', desc: '+8% damage per tier for both heroes; Colton\'s transformations drain 10% slower per tier.', note: 'Bryar: "Your corrupted twin\'s rock, sealed in a box. It hums. Ignore the humming."' },
+  // Chapter 4: only if the Storm Sand King is sealed
+  { id: 'weave', name: 'Friendship Weave', costs: [70, 140], requires: 'seal', desc: '-12% friend assist cooldowns per tier.', note: 'Spencer: "I wired the King\'s leftover storm into everyone\'s gear. It\'s fine. It\'s probably fine."' },
   { id: 'matrix', name: 'Barrier Matrix', costs: [70, 140], desc: '+25% shield strength per tier; Barrier Dome lasts 1.5 s longer per tier.', note: 'Bryar: "Isaiah\'s idea. I just made it not explode."' },
 ];
 
@@ -25,7 +27,8 @@ export class Upgrades {
 
   tier(id) { return this.tiers[id] || 0; }
   def(id) { return UPGRADES.find((u) => u.id === id); }
-  available(u) { return !u.requires || this.g.choices?.fragment === u.requires; }
+  /** Choice-gated upgrades: `requires` names a choice outcome (Chapter 3 fragment, Chapter 4 King). */
+  available(u) { return !u.requires || Object.values(this.g.choices || {}).includes(u.requires); }
   get list() { return UPGRADES.filter((u) => this.available(u)); }
   nextCost(id) { const d = this.def(id); return d.costs[this.tier(id)] ?? null; }
   maxed(id) { return this.nextCost(id) == null; }

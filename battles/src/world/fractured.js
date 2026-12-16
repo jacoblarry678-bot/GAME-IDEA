@@ -457,8 +457,9 @@ export class Fractured {
 
   setZone(to, { move = false } = {}) {
     const g = this.g;
-    this.zone = to;
     const inside = to === 'fractured';
+    if (inside && g.forgotten?.inside) g.forgotten.setZone('city');
+    this.zone = to;
     this.group.visible = inside;
     g.city.group.visible = !inside;
     if (g.props.group) g.props.group.visible = !inside;

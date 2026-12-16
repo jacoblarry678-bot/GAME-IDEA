@@ -259,15 +259,18 @@ await until(() => window.__battles.state === 'modal' && /CHAPTER 3 COMPLETE/.tes
 check('chapter 3 end card', await ev(() => window.__battles.profile.data.chapter3Complete && window.__battles.game.mission.step === 'complete' && /CHAPTER 3 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box').textContent)));
 check('achievements: zero, chapter3, keep_fragment', await ev(() => { const a = window.__battles.profile.data.achievements; return ['zero', 'chapter3', 'keep_fragment', 'fractured', 'lock', 'variants', 'split', 'light_ally'].every((k) => a[k]); }));
 await S('c3-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+check('chapter 3 end card offers Chapter 4', await ev(() => /Continue to Chapter 4/.test(document.querySelector('.modal:not(#pause) .box').textContent)));
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(500);
 check('keep exploring in the zone, gate home open', await ev(() => { const g = window.__battles.game; return window.__battles.state === 'playing' && g.fractured.inside && !g.fractured.locked && g.secrets.items.find((i) => i.id === 'riftGateFr').active() && !g.boss; }));
 
 // ---- Corrupted Colton form: hold T in Atomic Zero
 await ev(() => { const g = window.__battles.game, pl = g.player; pl.setForm('atomic'); pl.hp = pl.maxHp; pl.energy = pl.maxEnergy; });
 await wait(300);
-await press('KeyT', 3000);
-await wait(1500);
+await p.keyboard.down('KeyT');
+await until(() => window.__battles.game.player.form === 'corrupted', null, 20000).catch(() => {});
+await p.keyboard.up('KeyT');
+await wait(300);
 const corr = await ev(() => { const pl = window.__battles.game.player; return { form: pl.form, hp: pl.hp, max: pl.maxHp }; });
 check('hold T in Atomic Zero → Corrupted Colton', corr.form === 'corrupted', JSON.stringify(corr));
 await wait(2500);

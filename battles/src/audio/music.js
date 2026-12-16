@@ -62,6 +62,18 @@ const FRACTURED_MOTIF = [
   [[0, 74, 10]],
 ];
 
+// Chapter 4 motifs. The Forgotten Dimension's theme is the memory motif with
+// notes left out, as if it was never finished; the King's theme is a slow,
+// heavy descending line that keeps returning to the same note, like sand.
+const unfinished = (motif, keep) => motif.map((bar, i) => bar.filter((_, j) => (i + j) % keep !== 0));
+const FORGOTTEN_MOTIF = unfinished(shift(MEMORY_MOTIF, 2), 3);
+const KING_MOTIF = [
+  [[0, 69, 6], [6, 68, 2], [8, 65, 4], [12, 64, 4]],
+  [[0, 69, 6], [6, 68, 2], [8, 64, 8]],
+  [[0, 72, 4], [4, 71, 2], [6, 69, 2], [8, 68, 4], [12, 65, 4]],
+  [[0, 64, 10], [10, 65, 2], [12, 68, 4]],
+];
+
 export const TRACKS = {
   menu: {
     title: 'Multiversal Collapse (Main Theme)', bpm: 84,
@@ -178,6 +190,34 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 4 ----------------
+  forgotten: {
+    title: 'The Forgotten Dimension', bpm: 76,
+    chords: [chord(55, 'M'), chord(52), chord(48, 'M'), chord(50, 'sus')],
+    melody: FORGOTTEN_MOTIF, piano: true, arp: { rate: 4, oct: 12 }, bassRate: 16, hats: '........x.......',
+    mix: (f) => ({ pad: 0.9, bass: 0.5, arp: 0.45, lead: 0.6, drums: 0.1 + f.intensity * 0.35, power: 0, choir: 0.25 }),
+  },
+  king1: {
+    title: 'The Storm Sand King — I. The Court', bpm: 132,
+    chords: [chord(45), chord(44, 'M'), chord(41, 'M'), chord(40, 'M')],
+    melody: KING_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true,
+    kick: 'x.......x..x....', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 0.8, bass: 1, arp: 0.5, drums: 1, power: 0.6, lead: 0.85, choir: f.maxpower ? 0.5 : 0.25 }),
+  },
+  king2: {
+    title: 'The Storm Sand King — II. The Storm', bpm: 140,
+    chords: [chord(45), chord(46, 'M'), chord(44, 'M'), chord(40, 'M')],
+    melody: shift(KING_MOTIF, -12), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true,
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 0.8, lead: 0.55, choir: 0.6 }),
+  },
+  king3: {
+    title: 'The Storm Sand King — III. The Hourglass', bpm: 152,
+    chords: [chord(46), chord(45, 'M'), chord(42, 'M'), chord(41, 'M')],
+    melody: shift(KING_MOTIF, 1), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -200,6 +240,10 @@ export const GALLERY = [
   { id: 'zero1', track: 'zero1', flags: {} },
   { id: 'zero2', track: 'zero2', flags: {} },
   { id: 'zero3', track: 'zero3', flags: {} },
+  { id: 'forgotten', track: 'forgotten', flags: { intensity: 0.3 } },
+  { id: 'king1', track: 'king1', flags: {} },
+  { id: 'king2', track: 'king2', flags: {} },
+  { id: 'king3', track: 'king3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

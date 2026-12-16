@@ -23,12 +23,15 @@ const KEYMAP = {
   interact: ['KeyG'],
   pause: ['Escape', 'KeyP'],
   skip: ['Enter'],
+  // Chapter 4 friend assists
+  assist1: ['Digit1'], assist2: ['Digit2'], assist3: ['Digit3'], assist4: ['Digit4'],
+  assistCall: ['KeyX'], assistNext: ['KeyZ'],
 };
 
 // Standard gamepad layout indices.
 const PADMAP = {
   jump: [0], dodge: [1], light: [2], heavy: [3], block: [4], energy: [5],
-  portal: [6], transform: [7], ultimate: [12], team: [13], interact: [14], lock: [11], pause: [9], skip: [0], switch: [15],
+  portal: [6], transform: [7], ultimate: [12], team: [13], interact: [14], lock: [11], pause: [9], skip: [0], switch: [15], assistCall: [8], assistNext: [10],
 };
 
 export class Input {
@@ -162,5 +165,5 @@ export const CONTROLS_HELP = [
   ['Light attack', 'Left click / J'], ['Heavy attack (hold to charge)', 'Right click / K'], ['Block · Parry (tap on impact)', 'Q'],
   ['Energy (Colton: blast · Isaiah: homing volley)', 'E'], ['Colton: portal (tap blink, hold pair) · Isaiah: Barrier Dome', 'F'],
   ['Colton: tap = Maximum Power, hold = Atomic Zero · Isaiah: Overcharge', 'T'],
-  ['Ultimate', 'R'], ['Team combo', 'V'], ['Switch hero (Colton ⇄ Isaiah)', 'C'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
+  ['Ultimate', 'R'], ['Team combo', 'V'], ['Switch hero (Colton ⇄ Isaiah)', 'C'], ['Friend assists (Chapter 4): call a friend', '1 2 3 4'], ['Call the selected friend · next friend', 'X · Z'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
 ];

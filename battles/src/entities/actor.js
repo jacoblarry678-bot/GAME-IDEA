@@ -32,6 +32,7 @@ export class Actor {
     this.portalCd = 0;
     this.armor = 0; // >0 ignores hitstun from hits below this poise damage
     this.dmgTakenMul = 1;
+    this.wardMul = 1; // Boadie's Ward (Chapter 4 friend assist); kept apart from Isaiah's dome, which resets dmgTakenMul
     this.rig = null;
     this.state = 'idle';
     this.stateT = 0;
@@ -97,7 +98,7 @@ export class Actor {
   receive(hit) {
     if (!this.alive) return 'immune';
     if (this.iframes > 0) return 'dodged';
-    const dmg = hit.dmg * this.dmgTakenMul;
+    const dmg = hit.dmg * this.dmgTakenMul * this.wardMul;
     this.hp = Math.max(0, this.hp - dmg);
     this.lastHitBy = hit.attacker;
     this.lastHitT = this.game.time;

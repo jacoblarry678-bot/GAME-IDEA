@@ -83,7 +83,9 @@ export class App {
   }
   /** `choices` carries earlier chapters' decisions (Chapter 3 reacts to the Chapter 2 choice). */
   newGame(chapter = 1, choices = null) {
-    if (chapter === 3 && !choices?.raylee) choices = { ...(choices || {}), raylee: this.profile.data.choices?.raylee || 'restore' };
+    const saved = this.profile.data.choices || {};
+    if (chapter >= 3 && !choices?.raylee) choices = { ...(choices || {}), raylee: saved.raylee || 'restore' };
+    if (chapter >= 4 && !choices?.fragment) choices = { ...(choices || {}), fragment: saved.fragment || 'give' };
     if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; this.onModal(false); }
     if (this.state !== 'menu') this.game.stop();
     this.beginPlay(); this.game.start('story', { chapter, choices: choices || {} });
@@ -155,6 +157,14 @@ export class App {
       const f = g.choices?.fragment;
       stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned], ['Chapter 2 choice', rl(g.choices?.raylee)], ['Chapter 3 choice', f === 'keep' ? 'Kept the fragment' : f === 'give' ? 'Gave it to Bryar' : '—'],
         ['Memory Shards', `${g.fractured.memoriesFound} / 6`]);
+    }
+    if (ch === 4) {
+      const f = g.choices?.fragment, k = g.choices?.king;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned], ['Chapter 3 choice', f === 'keep' ? 'Kept the fragment' : f === 'give' ? 'Gave it to Bryar' : '—'],
+        ['Chapter 4 choice', k === 'ally' ? 'Allied with the Storm Sand King' : k === 'seal' ? 'Sealed him away' : '—'],
+        ['Friends rescued', `${['spencer', 'paisley', 'boadie'].filter((id) => g.assists.has(id)).length} / 3`],
+        ['Friend assists called', g.assists.uses],
+        ['Lost Save Files', `${g.forgotten.savesFound} / 6`], ['Abandoned Memories', `${g.forgotten.memoriesViewed} / 5`]);
     }
     this.menus.endCard(stats, ch);
   }

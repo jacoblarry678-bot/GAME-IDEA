@@ -137,6 +137,7 @@ export class Player extends Actor {
   update(dt) {
     const g = this.game, inp = g.input;
     this.tickCommon(dt);
+    if (this.slowT > 0) this.slowT -= dt;
     for (const a of ['light', 'heavy', 'jump', 'dodge', 'energy', 'transform', 'ultimate', 'team']) if (inp.pressed(a)) this.buffer[a] = g.realTime;
     this.tickMeters(dt);
     if (this.hitstop > 0) { this.hitstop -= dt; this.syncRig(); return; }
@@ -204,7 +205,7 @@ export class Player extends Actor {
     if (!g.inCombat && g.input.released('dodge') && (this.dodgeHeld || 0) < 0.22 && this.dodgeCd <= 0) { this.dodgeHeld = 0; this.startDodge(v, mag); return; }
     if (!this.down('dodge')) this.dodgeHeld = 0;
     const sprint = this.down('dodge') && this.dodgeHeld > 0.22 && mag > 0.3 && !this.blocking && !this.aiming;
-    let speed = (sprint ? 10.8 : 7) * F.speed;
+    let speed = (sprint ? 10.8 : 7) * F.speed * (this.slowT > 0 ? 0.45 : 1); // quicksand (Chapter 4)
     if (this.blocking) speed = 1.8;
     if (this.aiming) speed = 3;
     const want = v.clone().normalize().multiplyScalar(speed * mag);
@@ -464,7 +465,12 @@ export class Player extends Actor {
       const from = hand.clone();
       let dir;
       if (a.target?.alive) dir = a.target.center.sub(from).normalize();
-      else { dir = g.camera.aimDir(); if (dir.y < -0.3) dir.y = -0.3; dir.normalize(); }
+      else {
+        dir = g.camera.aimDir(); if (dir.y < -0.3) dir.y = -0.3; dir.normalize();
+        // in the Forgotten Dimension a blast fired at a wireframe finds it
+        const dr = g.forgotten?.aimDraft(from, dir);
+        if (dr) dir = dr.point.clone().sub(from).normalize();
+      }
       const atomic = this.atomicLike;
       const shots = atomic ? [-0.22, 0, 0.22] : [0];
       const bcol = this.form === 'corrupted' ? 0xc070ff : atomic ? 0x8ffff2 : mp ? 0xd8f0ff : 0x4a9bff;

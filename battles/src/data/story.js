@@ -1,5 +1,6 @@
 import { SPEAKERS2, BARKS2 } from './story2.js';
 import { SPEAKERS3, BARKS3 } from './story3.js';
+import { SPEAKERS4, BARKS4 } from './story4.js';
 
 /**
  * Original dialogue for this non-canon continuity. Speakers: game (GAME VOICE),
@@ -120,5 +121,5 @@ export const LINES = {
 };
 
 // Chapter 2 speakers and barks join the shared tables
-Object.assign(SPEAKERS, SPEAKERS2, SPEAKERS3);
-for (const B of [BARKS2, BARKS3]) for (const [who, keys] of Object.entries(B)) BARKS[who] = { ...(BARKS[who] || {}), ...keys };
+Object.assign(SPEAKERS, SPEAKERS2, SPEAKERS3, SPEAKERS4);
+for (const B of [BARKS2, BARKS3, BARKS4]) for (const [who, keys] of Object.entries(B)) BARKS[who] = { ...(BARKS[who] || {}), ...keys };

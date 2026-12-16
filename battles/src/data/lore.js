@@ -17,6 +17,9 @@ export const LORE = [
   { id: 'lore12', title: 'Page 12 — Pieces', text: 'Nothing in the Fractured Multiverse is whole. A bus stop with half a timetable. A street lamp that still switches on at dusk for a city that is not there. Somebody lived every one of these seconds. Now they float.' },
   { id: 'lore13', title: 'Page 13 — Three Seconds', text: 'The Rewind Wraiths are not alive, exactly. Each one is the last three seconds of something, played back on a loop. Break the loop hard enough and for a moment it forgets how to rewind.' },
   { id: 'lore14', title: 'Page 14 — Zero', text: 'In his timeline the fragment did not crack the world. It cracked him, a little more every time he used it, and there was nobody next to him to notice. By the end he could not remember which version of himself had started the fight.' },
+  { id: 'lore15', title: 'Page 15 — Placeholder', text: 'Somebody started building this place and stopped halfway. The buildings are labelled like files: BLDG_02, kiosk_final_v2, shop_A — no interior. Some of the windows are just the word WINDOW. It is not abandoned. It was never finished, which is somehow lonelier.' },
+  { id: 'lore16', title: 'Page 16 — Scratched Back In', text: 'Every morning the names on the stone are fainter. Every morning Jluws and Chaos scratch them back in, a little deeper. Chaos says it is stubbornness. Jluws says it is the only proof they were here yesterday.' },
+  { id: 'lore17', title: 'Page 17 — Sand', text: 'The sand in the Deleted Desert is not sand. Look closely and every grain is a tiny piece of something: half a window, a single letter, one second of a song. The King counts them. He says somebody has to.' },
 ];
 
 export const SECRETS = {
@@ -31,6 +34,7 @@ export const SECRETS = {
   pocket: { title: "Jluws and Chaos's Hidden Dimension", text: 'A pocket of unfinished reality hanging above the city. Two names are scratched into the floor — JLUWS and CHAOS — crossed out and written again, over and over.', ach: 'secret_pocket' },
   quiet: { title: 'The Quiet Timeline', text: 'A bench, a tree and two paper cups, still warm. In this timeline nobody fought anything that day. Two friends sat here, finished their drinks, and went home. It is the only piece of the Fractured Multiverse with no cracks in it.', ach: 'secret_quiet' },
   afterlife: { title: 'A Memory of the Gaming Afterlife', text: 'A glowing blue triangle, humming with something that feels like a memory you never had. When you touch it you hear, faintly, a menu sound.', ach: 'secret_afterlife' },
+  todo: { title: 'TODO', text: 'A sticky note pinned to nothing, on a slab that is only the missing-texture checkerboard: "// TODO: finish this world". Underneath, in different handwriting: "we are still here."', ach: 'secret_todo' },
 };
 
 export const ACHIEVEMENTS = [
@@ -79,6 +83,21 @@ export const ACHIEVEMENTS = [
   { id: 'dark_answer', name: 'Bite Back', desc: 'Turn a corruption burst against Zero Colton.' },
   { id: 'memories', name: 'Every Second Counts', desc: 'Collect all six Memory Shards.' },
   { id: 'chapter3', name: 'The Broken Timeline', desc: 'Complete Chapter 3.' },
+  { id: 'forgotten', name: 'Missing Textures', desc: 'Step into the Forgotten Dimension.' },
+  { id: 'render', name: 'Rendered', desc: 'Render a draft object with an energy attack.' },
+  { id: 'render30', name: 'Level Designer', desc: 'Render 30 draft objects.' },
+  { id: 'nulls', name: 'Now You See Them', desc: 'Render 25 Nulls with energy attacks.' },
+  { id: 'assist', name: 'Little Help', desc: 'Call a friend assist.' },
+  { id: 'assist_all', name: 'Whole Team', desc: 'Call three different friends in one session.' },
+  { id: 'unearthed', name: 'Unearthed', desc: 'Drag the burrowed Storm Sand King out of the sand.' },
+  { id: 'shelter', name: 'Any Port in a Storm', desc: 'Survive Sandfall under a shelter or a ward.' },
+  { id: 'mirage_pop', name: 'Smoke and Mirrors', desc: "Have 10 of Paisley's mirages burst in an attacker's face." },
+  { id: 'memories_fd', name: 'Abandoned Memories', desc: 'Replay all five abandoned memories.' },
+  { id: 'savefiles', name: 'Recovered Files', desc: 'Collect all six Lost Save Files.' },
+  { id: 'sandking', name: 'The Sand Settles', desc: 'Defeat the Storm Sand King.' },
+  { id: 'ally_king', name: 'Unlikely Ally', desc: 'Offer the Storm Sand King an alliance.' },
+  { id: 'seal_king', name: 'Under a Lid', desc: 'Seal the Storm Sand King away.' },
+  { id: 'chapter4', name: 'Forgotten Friends', desc: 'Complete Chapter 4.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -90,5 +109,6 @@ export const ACHIEVEMENTS = [
   { id: 'secret_pocket', name: 'Pocket Dimension', desc: 'Find the hidden dimension above the city.', secret: true },
   { id: 'secret_afterlife', name: 'Menu Sound', desc: 'Touch a memory of the Gaming Afterlife.', secret: true },
   { id: 'secret_quiet', name: 'Nobody Fought Today', desc: 'Find the quiet timeline.', secret: true },
+  { id: 'secret_todo', name: 'Still Here', desc: 'Read the note on the unfinished slab.', secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
 ];

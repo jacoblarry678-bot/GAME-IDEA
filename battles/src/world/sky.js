@@ -48,6 +48,9 @@ export class Atmosphere {
     this.riftTarget = 0;
     this.veil = 0; this.veilTarget = 0; // Darth Raylee's darkness (Chapter 2)
     this.indoor = 0; // underground facility: no sun, dim fill
+    this.draft = 0; // the Forgotten Dimension: pale, flat, unfinished light (Chapter 4)
+    this.storm = 0; // the Storm Sand King's sandstorm
+    this.inForgotten = false;
     this.rain = 0; this.rainTarget = 0;
     this.lightningT = 4;
     this.flash = 0;
@@ -285,11 +288,25 @@ export class Atmosphere {
       this.hemi.groundColor.lerp(new THREE.Color(0x2a3440), this.indoor);
       this.hemi.intensity = lerp(this.hemi.intensity, 1.35, this.indoor);
     }
+    if (this.draft > 0) {
+      // an unfinished world: flat, even, slightly too bright, like an editor viewport
+      this.hemi.color.lerp(new THREE.Color(0xe8eef8), this.draft);
+      this.hemi.groundColor.lerp(new THREE.Color(0x6a7080), this.draft);
+      this.hemi.intensity = lerp(this.hemi.intensity, 1.3, this.draft);
+      this.sun.color.lerp(new THREE.Color(0xffffff), this.draft);
+      this.sun.intensity = lerp(this.sun.intensity, 1.7, this.draft);
+    }
+    if (this.storm > 0) {
+      this.hemi.color.lerp(new THREE.Color(0xe0c090), this.storm * 0.7);
+      this.sun.intensity *= 1 - this.storm * 0.6;
+    }
     const fog = this.scene.fog;
     fog.color.copy(k.fog).lerp(new THREE.Color(0x3a3d4a), this.rain * 0.4).lerp(riftC, this.rift);
     fog.color.lerp(new THREE.Color(0x0a0612), this.veil * 0.85);
     fog.density = 0.0036 + this.rain * 0.004 + this.rift * 0.004 + night * 0.0008 + this.veil * 0.014;
     if (this.indoor > 0) { fog.color.lerp(new THREE.Color(0x0c1418), this.indoor); fog.density = lerp(fog.density, 0.012, this.indoor); }
+    if (this.draft > 0) { fog.color.lerp(new THREE.Color(0xd8dee8), this.draft); fog.density = lerp(fog.density, 0.0042, this.draft); }
+    if (this.storm > 0) { fog.color.lerp(new THREE.Color(0xb89a68), this.storm); fog.density = lerp(fog.density, 0.045, this.storm); }
     this.riftLight.intensity = 0.25 + this.fractureMat.uniforms.uOpen.value * 0.35 + this.rift * 1.2;
     this.engine.renderer.toneMappingExposure = lerp(1.0, 1.12, night);
     if (forceEnv || Math.abs(this.time - this.lastEnvT) > 0.02 || this._lastRift !== this.rift) this.updateEnv();
@@ -313,7 +330,7 @@ export class Atmosphere {
     if (this.rift !== this.riftTarget) {
       this.rift += Math.sign(this.riftTarget - this.rift) * Math.min(Math.abs(this.riftTarget - this.rift), dt * 0.7);
     }
-    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured;
+    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured && !this.inForgotten;
     if (this.voidGroup.visible) {
       const t = this.uniforms.uTime.value;
       for (const r of this.voidRocks) {

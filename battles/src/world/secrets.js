@@ -15,6 +15,8 @@ const LORE_SPOTS = {
   lore9: [11, 1.3, 389], lore10: [62, 1.3, -86], lore11: [-62, 1.3, 70],
   // Chapter 3: the Fractured Multiverse (zone origin x 420, island tops y 20)
   lore12: [413, 21.3, 72], lore13: [446.5, 14.3, 52.5], lore14: [341.5, 24.3, 79.5],
+  // Chapter 4: the Forgotten Dimension (zone origin x -420, slab tops y 12)
+  lore15: [-438, 13.3, 6], lore16: [-497, 13.3, -47.5], lore17: [-428, 13.3, -98],
 };
 
 function canvasTex(w, h, draw) {
@@ -347,7 +349,7 @@ export class Secrets {
   deserialize(d) {
     this.found = new Set(d?.found || []);
     this.couchHits = d?.couch || 0;
-    for (const it of this.items) if (it.kind === 'lore' && it.mesh) it.mesh.visible = !this.found.has(it.id);
+    for (const it of this.items) if ((it.kind === 'lore' || it.kind === 'memory') && it.mesh) it.mesh.visible = !this.found.has(it.id);
     if (d?.oldPortal) { this.found.delete('oldPortal'); this.activateOldPortal(); this.found.add('oldPortal'); }
   }
   reset() {

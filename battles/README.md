@@ -1,8 +1,8 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–3
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–4
 
 A playable third-person action game in the browser (three.js), set in one
-destructible Battle City district, the underground workshop beneath it, and
-the first stretch of the Fractured Multiverse.
+destructible Battle City district, the underground workshop beneath it, the
+first stretch of the Fractured Multiverse and the Forgotten Dimension.
 
 - **Chapter 1 — The First Glitch.** You play Colton, with Isaiah fighting
   beside you. It ends in a three-phase fight against **Rift Master Ezra**.
@@ -19,6 +19,18 @@ the first stretch of the Fractured Multiverse.
   your attacks, splits into copies and corrupts you. Your Chapter 2 choice
   changes the last phase. A second choice can unlock the **Corrupted Colton**
   form.
+- **Chapter 4 — Forgotten Friends.** A draft gate at the west intersection
+  leads to the **Forgotten Dimension**, an unfinished world where deleted
+  timelines end up. Much of it is only wireframe: an energy blast **renders**
+  bridges, stairs, save nodes and shelters for a while, and **Nulls** can only
+  be hurt once energy has rendered them. Colton and Isaiah rescue alternate
+  versions of Spencer, Paisley and Boadie from deleted timelines; each becomes
+  a **friend assist** you can call into a fight. Jluws and Chaos keep a camp
+  for the deleted. The chapter ends against the **Storm Sand King**, a
+  three-phase boss who burrows, raises a storm with a drifting Eye and turns a
+  giant hourglass for Sandfall, then a third saved choice: make him an ally
+  (a fourth assist) or seal him away. The Chapter 3 choice changes how the
+  chapter opens.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -29,9 +41,9 @@ the first stretch of the Fractured Multiverse.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2 and 3. Other worlds, the rest
-of the roster, higher transformations, Chapters 4–12 and multiplayer are **not**
-built. The menus show them only as planned content, labelled "Not in this
+vertical-slice list works, and so do Chapters 2, 3 and 4. Other worlds, the
+rest of the playable roster, higher transformations, Chapters 5–12 and
+multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
 ## Running it
@@ -65,6 +77,8 @@ to capture the mouse. Esc releases the mouse and pauses.
 | Ultimate | R | D-pad up |
 | Team combo | V | D-pad down |
 | Switch hero (Chapter 2 on) | C | D-pad right |
+| Call a friend assist (Chapter 4 on) | 1 / 2 / 3 / 4 | — |
+| Call the selected friend · next friend | X · Z | View · L3 |
 | Lock on | Tab / middle click | R3 |
 | Interact | G | D-pad left |
 | Skip cutscene | Enter | — |
@@ -97,6 +111,22 @@ you back on the last solid ground. Enemies that fall are gone for good. Stand
 in a Timeline Lock's circle to rewind a bridge into place; enemies inside the
 circle slow it down. Phasing bridges flicker out every few seconds.
 
+**The Forgotten Dimension.** Wireframe outlines are drafts: shoot one with an
+energy blast to render it (a blast fired roughly at an outline finds it).
+Rendered drafts fade back after about 15 seconds, but never while you stand on
+them, and save nodes stay rendered. Physical hits pass straight through Nulls
+until energy renders them for a few seconds. Sand Soldiers burrow and erupt
+under you after a ring appears on the ground.
+
+**Friend assists** (Chapter 4). Each friend helps for a few seconds and then
+recharges. Spencer (1) sends a turret drone that fires energy bolts. Paisley
+(2) makes three copies of you that enemies prefer to attack; a copy that is
+hit bursts and stuns. Boadie (3) drops a ward that cuts damage by 80%, heals,
+keeps the King's storm off you and shelters you from Sandfall. The Storm Sand
+King (4, alliance ending only) raises a sandstorm that grinds and slows
+enemies. The Friendship Weave upgrade (seal ending) shortens every recharge.
+Friends earned in a story run stay available in free roam and the sandbox.
+
 **Isaiah** plays defensively. His blocks refill energy, and his heavy
 finisher is a shield hammer. F raises a Barrier Dome that destroys enemy
 projectiles and halves the damage taken by heroes inside it. E fires three
@@ -116,15 +146,16 @@ src/
   audio/            synthesized SFX, dynamic procedural music, GAME VOICE (speech synthesis)
   world/            district layout, destructible instanced city, collision, sky/weather,
                     props, portals, secrets, Bryar's underground lab, the Fractured
-                    Multiverse islands (fractured.js)
+                    Multiverse islands (fractured.js), the Forgotten Dimension (forgotten.js)
   combat/           hit resolution, melee/blast/sweep shapes, projectiles, particle FX
   entities/         actor base, procedural rig + animations, player (Colton), Isaiah player,
                     companions (Isaiah AI, Colton AI), enemies (incl. Rewind Wraith), Ezra,
-                    Echo variants, Raylee, corrupted Coltons (variants.js), Zero Colton
+                    Echo variants, Raylee, corrupted Coltons (variants.js), Zero Colton,
+                    Nulls + Sand Soldiers (forgotten-enemies.js), the Storm Sand King
   game/             session (game.js), camera, cutscene director + sequences (cinematics,
-                    cinematics2, cinematics3), missions (mission.js = Ch1 + chapter table,
-                    chapter2.js, chapter3.js),
-                    party switching, workshop upgrades
+                    cinematics2–4), missions (mission.js = Ch1 + chapter table,
+                    chapter2.js, chapter3.js, chapter4.js),
+                    party switching, workshop upgrades, friend assists (assists.js)
   data/             forms, roster/worlds, story dialogue, lore, secrets, achievements
   ui/               HUD + overlays, menus (main, pause, settings, extras), triangle FX
 tools/              e2e test, smoke test, single-file build
@@ -134,12 +165,13 @@ The code is set up for later expansion:
 
 - A new character is a `CHARACTER_LOOKS` entry plus a subclass of `Actor`.
 - A form is an entry in `FORMS`.
-- A chapter is a step table like `chapter2.js` or `chapter3.js`, registered in `CHAPTERS` in `mission.js`.
+- A chapter is a step table like `chapter3.js` or `chapter4.js`, registered in `CHAPTERS` in `mission.js`.
+- A friend assist is an entry in `ASSISTS` plus a spawn/update pair in `assists.js`.
 - A playable character is a `Player` subclass (see `isaiah-player.js`) plus a
   body pair in `party.js`.
 - A cutscene is a generator function in `cinematics.js`.
 - A world is a module that builds into a `CollisionWorld` and the scene. `lab.js`
-  and `fractured.js` are examples: each owns a zone, toggles the city off and
+  `fractured.js` and `forgotten.js` are examples: each owns a zone, toggles the city off and
   on, and saves its own state.
 
 ## Testing
@@ -149,11 +181,12 @@ npm run build && npm run preview &
 node tools/e2e.mjs      # full flow: menus → Chapter 1 → boss phases → save/load → sandbox → free roam
 node tools/e2e2.mjs     # Chapter 2: switching, Isaiah, echoes, lab + workshop, Atomic Zero, Raylee, choice, save/load
 node tools/e2e3.mjs     # Chapter 3: rift gate, void falls, Wraiths, Timeline Locks, corrupted Coltons, Zero Colton, choice, Corrupted form
+node tools/e2e4.mjs     # Chapter 4: draft gate, rendering, Nulls, rescues + assists, ward defence, Storm Sand King, choice, secrets
 node tools/smoke.mjs    # quick boot check
 ```
 
 The tests run in headless Chromium with the software renderer. They need
 Playwright installed and drive the game through `window.__battles`. To keep
 the run short, the e2e tests use debug hooks: `game.debugDamage`,
-`game.debugTeleport` and `game.flushTalk` (finishes queued dialogue). The Chapter 3 test also shortens the Timeline Lock timers. Movement, attacks, aiming, portals, transformation,
+`game.debugTeleport` and `game.flushTalk` (finishes queued dialogue). The Chapter 3 test also shortens the Timeline Lock timers, and the Chapter 4 test the ward-defence timer. Movement, attacks, aiming, portals, transformation,
 pausing and the menus all go through real input.

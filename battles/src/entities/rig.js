@@ -82,6 +82,21 @@ export class Rig {
       add(head, new THREE.BoxGeometry(0.035, 0.018, 0.01), this.eyeMat, 0.045, 0.015, 0.118);
       add(head, new THREE.BoxGeometry(0.035, 0.018, 0.01), this.eyeMat, -0.045, 0.015, 0.118);
       this.buildHair(head, S);
+      if (S.visor != null) {
+        // tech visor across the eyes (gadgeteers)
+        const vm = mat(0x0a1418, { emissive: S.visor, ei: 0.9, unique: true, rough: 0.2, metal: 0.4 });
+        this.glowMats.push(vm);
+        add(head, new THREE.BoxGeometry(0.25, 0.05, 0.05), vm, 0, 0.018, 0.105);
+      }
+      if (S.crown != null) {
+        // a jagged crown (the Storm Sand King)
+        const cm = mat(S.crown, { emissive: S.crown, ei: 0.35, metal: 0.7, rough: 0.3, flat: true });
+        add(head, new THREE.CylinderGeometry(0.15, 0.14, 0.06, 10, 1, true), cm, 0, 0.12, 0);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          add(head, new THREE.ConeGeometry(0.03, 0.12, 4), cm, Math.sin(a) * 0.14, 0.2, Math.cos(a) * 0.14);
+        }
+      }
       if (S.mask) {
         const mm = mat(0xd8d4e0, { rough: 0.3, metal: 0.3 });
         add(head, new THREE.SphereGeometry(0.135, 12, 10, -0.2, Math.PI * 0.75, 0.6, 1.6), mm, 0, 0, 0.005, { scale: [0.95, 1.1, 1.02] });
@@ -232,8 +247,21 @@ export class Rig {
     return gm;
   }
 
+  /** Unfinished look: every surface becomes a flat wireframe (Nulls before they are rendered). */
+  wireify(color = 0x9ad0ff) {
+    if (this.flashT > 0) { this.flashT = 0; this.applyGlow(); }
+    if (!this.wireMat) this.wireMat = new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.85 });
+    for (const m of this.meshes) { if (!m.userData.solidMat) m.userData.solidMat = m.material; m.material = this.wireMat; m.castShadow = false; }
+    this.wired = true;
+  }
+  unwire() {
+    for (const m of this.meshes) if (m.userData.solidMat) { m.material = m.userData.solidMat; m.userData.solidMat = null; m.castShadow = true; }
+    this.wired = false;
+  }
+
   dispose() {
     this.root.removeFromParent();
+    this.wireMat?.dispose();
     for (const m of this.meshes) m.geometry.dispose();
     for (const m of [this.accentMat, this.eyeMat, this.hairMat, this.ghostMat]) m?.dispose();
   }
@@ -278,6 +306,7 @@ export const P = {
   cast: () => ({ spine: [0, -0.4, 0], shL: [-0.2, 0, 0.3], elL: [-1.2, 0, 0], shR: [-1.5, 0, -0.1], elR: [-0.05, 0, 0], hipL: [-0.3, 0, 0.1], knL: [0.3, 0, 0], hipR: [0.3, 0, -0.1], knR: [0.2, 0, 0] }),
   aim: () => ({ spine: [0, -0.3, 0], shL: [-0.6, 0, 0.3], elL: [-1.4, 0, 0], shR: [-1.45, 0, -0.15], elR: [-0.1, 0, 0], hipL: [-0.2, 0, 0.1], hipR: [0.2, 0, -0.1], knL: [0.2, 0, 0], knR: [0.2, 0, 0] }),
   victory: (t) => ({ chest: [-0.1, 0, 0], shL: [0.1, 0, 0.2], elL: [-0.3, 0, 0], shR: [-2.8 + Math.sin(t * 3) * 0.05, 0, -0.2], elR: [-0.2, 0, 0], hipL: [0, 0, 0.12], hipR: [0, 0, -0.12] }),
+  sit: (t = 0) => ({ spine: [0.12, 0, 0], neck: [0.1 + Math.sin(t * 0.8) * 0.05, 0, 0], shL: [-0.35, 0, 0.15], elL: [-0.9, 0, 0], shR: [-0.35, 0, -0.15], elR: [-0.9, 0, 0], hipL: [-1.5, 0, 0.12], knL: [1.45, 0, 0], hipR: [-1.5, 0, -0.12], knR: [1.45, 0, 0], y: -0.5 }),
   float: (t) => ({ body: [0.05, 0, 0], shL: [-0.2, 0, 0.55], elL: [-0.4, 0, 0], shR: [-0.2, 0, -0.55], elR: [-0.4, 0, 0], hipL: [-0.25, 0, 0.05], knL: [0.5 + Math.sin(t * 2) * 0.05, 0, 0], hipR: [-0.05, 0, -0.05], knR: [0.35, 0, 0] }),
 };
 
@@ -362,6 +391,16 @@ export const CHARACTER_LOOKS = {
   riftColton: { skin: 0x9a8aa8, hair: 0x2a0e3a, hairStyle: 'spiky', top: 0x1a0e2a, shirt: 0x0c0614, openJacket: true, pants: 0x140c1e, shoes: 0x2a1a3a, accent: 0xc84cff, eye: 0xff4fd8, hood: true, build: { limbs: 1.02, torso: 0.96 } },
   zeroColton: { skin: 0x5a4e62, hair: 0x0a0a0e, hairStyle: 'spiky', top: 0x0a0a10, shirt: 0x05050a, coat: 0x14101c, pants: 0x0a0a0e, shoes: 0x1a1a1e, accent: 0xa040ff, eye: 0xff2a6a, gloves: 0x0a0a10, shards: true, scale: 1.14, build: { shoulders: 1.12, torso: 1.04, limbs: 1.04 } },
   wraith: { skin: 0x2a3a4a, headShape: 'tri', top: 0x18222e, pants: 0x101820, shoes: 0x0a0e12, accent: 0x6ad8ff, eye: 0xbff4ff, gloves: 0x1a2632, build: { limbs: 1.06, torso: 0.86 } },
+  // Chapter 4: friends from deleted timelines (original stylised figures), the Forgotten Dimension's enemies and its king
+  spencer: { skin: 0xc89a7a, hair: 0x4a2e1a, hairStyle: 'swept', top: 0x2a3a48, shirt: 0x14181e, openJacket: true, pants: 0x262a30, shoes: 0xd8d8d8, accent: 0x3affd8, eye: 0x9affee, gloves: 0x1a2028, visor: 0x3affd8 },
+  paisley: { skin: 0xe0b498, hair: 0x5a2e1c, hairStyle: 'long', top: 0x3a2448, shirt: 0x1e1226, pants: 0x241a2e, shoes: 0x2a1a30, accent: 0xff7ad8, eye: 0xffb0f0, build: { shoulders: 0.92, torso: 0.94 } },
+  boadie: { skin: 0xa8785a, hair: 0x1a120c, hairStyle: 'short', top: 0x2e4a32, shirt: 0x182418, pants: 0x22262a, shoes: 0x2a2a2a, accent: 0x7affa0, eye: 0xb0ffc8, gloves: 0x24302a, scale: 1.08, build: { shoulders: 1.25, torso: 1.15, limbs: 1.08 } },
+  jluws: { skin: 0xd0a080, hair: 0x2a1e3a, hairStyle: 'crest', top: 0x1a1e3a, shirt: 0x0e1020, openJacket: true, pants: 0x1a1a26, shoes: 0x3a3a5a, accent: 0x6a8cff, eye: 0xa0c0ff },
+  chaos: { skin: 0xc49070, hair: 0x8a1a3a, hairStyle: 'swept', top: 0x2a1018, shirt: 0x120608, pants: 0x1a1014, shoes: 0x1a1a1a, accent: 0xff4a6a, eye: 0xffa07a, hood: true },
+  nullForm: { skin: 0xd8dce4, headShape: 'tri', top: 0xc8ccd4, pants: 0xb8bcc4, shoes: 0xa8acb4, accent: 0x4a8cff, eye: 0x2a5aff, gloves: 0xc8ccd4, build: { limbs: 0.96, torso: 0.9 } },
+  sandSoldier: { skin: 0x9a7a4a, headShape: 'tri', top: 0x6a5230, pants: 0x4a3a22, shoes: 0x3a2a1a, accent: 0xffb040, eye: 0xffd080, gloves: 0x5a4020, shards: true, build: { shoulders: 1.12, torso: 1.04 } },
+  sandKing: { skin: 0x8a6a4a, hair: 0xd8b878, hairStyle: 'long', top: 0x6a4a24, shirt: 0x3a2a14, coat: 0xb08a4a, pants: 0x4a3a22, shoes: 0x3a2a1a, accent: 0xffc040, eye: 0xffe080, gloves: 0x5a4020, crown: 0xffc040, scale: 1.5, build: { shoulders: 1.3, torso: 1.15, limbs: 1.1 } },
+  faceless: { skin: 0xdcdce2, hairStyle: 'none', top: 0xe4e4ea, shirt: 0xd0d0d8, pants: 0xc4c4cc, shoes: 0xd0d0d0, accent: 0xffffff, eye: 0xdcdce2 },
   hollowCitizen: { skin: 0xbcbcc0, hair: 0xa0a0a6, hairStyle: 'short', top: 0xc4c4c8, shirt: 0xb0b0b4, pants: 0x9a9aa0, shoes: 0xaaaaaa, accent: 0xdddddd, eye: 0xeeeeee },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },
 };

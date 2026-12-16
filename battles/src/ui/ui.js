@@ -57,6 +57,7 @@ export class UI {
         <div class="xp"><div></div></div>
       </div>
       <div class="abilities"></div>
+      <div class="assists hidden"></div>
       <div class="subtitle"></div>
       <div class="hint"></div>
       <div class="prompt hidden"></div>
@@ -73,7 +74,7 @@ export class UI {
       shards: q('.shards'), shardsV: q('.shards .v'),
       lv: q('.meters .lv'), form: q('.meters .form'), hp: q('.bar.hp'), hpFill: q('.bar.hp .fill'), hpGhost: q('.bar.hp .ghost'), hpTxt: q('.bar.hp .txt'),
       sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
-      abil: q('.abilities'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
+      abil: q('.abilities'), assists: q('.assists'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
     };
     const AB = [
       ['energy', 'E', 'Energy Blast', '18'], ['blink', 'F', 'Blink / Portal', '12/25'], ['dodge', '⇧', 'Dodge', ''],
@@ -217,6 +218,7 @@ export class UI {
     this.e.bossPips.innerHTML = (boss.phaseThresholds || []).map((t) => `<div class="pip" style="left:${t * 100}%"></div>`).join('');
     this.e.boss.classList.toggle('elite', !!boss.isElite);
     this.e.boss.classList.toggle('zero', boss.kind === 'zero');
+    this.e.boss.classList.toggle('king', boss.kind === 'sandking');
   }
   cinematic(on, letterbox = true, skippable = true) {
     this.cine = on;
@@ -291,6 +293,23 @@ export class UI {
     e.mate.classList.toggle('colton', c.name === 'Colton');
     const nm = pl.name.toUpperCase();
     if (e.who.textContent !== nm) { e.who.textContent = nm; e.meters.classList.toggle('isaiah', pl.kit === 'isaiah'); }
+    // friend assists (Chapter 4): one chip per rescued friend, with its recharge meter
+    const rows = g.assists?.rows() || [];
+    const sig = rows.map((r) => r.id + (r.sel ? '*' : '')).join(',');
+    if (sig !== this._asSig) {
+      this._asSig = sig;
+      e.assists.innerHTML = rows.map((r) => `<div class="as ${r.sel ? 'sel' : ''}" style="color:${r.color}" title="${escapeHtml(`${r.who} — ${r.name}`)}"><span class="k">${r.key} · ${escapeHtml(r.who.replace('The Storm Sand ', '').toUpperCase())}</span><span class="l">${escapeHtml(r.name)}</span><div class="m"></div></div>`).join('');
+      this._asEls = [...e.assists.children];
+    }
+    e.assists.classList.toggle('hidden', !rows.length);
+    rows.forEach((r, i) => {
+      const el = this._asEls[i];
+      const ready = r.cd <= 0;
+      el.classList.toggle('ready', ready && !r.active);
+      el.classList.toggle('cd', !ready && !r.active);
+      el.classList.toggle('on', r.active);
+      el.lastChild.style.width = `${ready ? 100 : clamp(1 - r.cd / r.max, 0, 1) * 100}%`;
+    });
     // glitch shards
     const showSh = !!g.shardsOn;
     e.shards.classList.toggle('hidden', !showSh);
@@ -308,7 +327,7 @@ export class UI {
       e.bossBar.classList.toggle('shield', !!b.shielded);
       const vul = b.state === 'stunned' || b.state === 'fallen' ? ' — VULNERABLE' : '';
       if (b.isElite) e.bossPh.textContent = b.alive ? (b.hudText ?? `ECHO${b.guardBroken > 0 ? ' — GUARD BROKEN' : ''}${vul}`) : 'DESTABILISED';
-      else if (b.kind === 'raylee' || b.kind === 'zero') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
+      else if (b.kind === 'raylee' || b.kind === 'zero' || b.kind === 'sandking') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
       else e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''}${b.shielded ? ' — SHIELDED' : ''}${vul}` : 'DEFEATED';
     }
     // prompt

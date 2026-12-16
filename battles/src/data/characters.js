@@ -7,6 +7,7 @@
  *   echo      – fought as a hostile alternate-timeline Echo variant
  *   variant   – a corrupted version of Colton from a broken timeline (enemy)
  *   ally      – a non-combat ally (story and services)
+ *   assist    – a friend from a deleted timeline, called into fights for a few seconds (Chapter 4)
  *   planned   – designed for later builds, not implemented
  *   secret    – hidden until discovered (also planned)
  */
@@ -27,12 +28,14 @@ export const ROSTER = [
     detail: 'Copies the last kind of attack you used, and blocks any kind you repeat three times in a row.' },
   { id: 'riftc', name: 'Rift Colton', style: 'Lost between portals', status: 'variant', look: 'riftColton',
     detail: 'Blinks through portals with a purple ring marking where he lands. Three blinks in a row leave him rift-sick and vulnerable. Summons Glitchlings through doors.' },
-  { id: 'paisley', name: 'Paisley Robinson', style: 'Mysterious supernatural abilities and illusions', status: 'planned' },
+  { id: 'paisley', name: 'Paisley Robinson', style: 'Mysterious supernatural abilities and illusions', status: 'assist', look: 'paisley',
+    detail: 'Met in Chapter 4 as a version from a deleted timeline, split into backup copies in the Memory Archive. Friend assist (key 2) — Mirage: three copies of you that enemies prefer to attack; a copy that is hit bursts and stuns. Not yet playable.' },
   { id: 'brady', name: 'Brady', style: 'Devil\'s Hand abilities and corrupted energy', status: 'planned' },
   { id: 'gavin', name: 'Gavin', style: 'Unpredictable abilities and allegiance mechanics', status: 'planned' },
   { id: 'zander', name: 'Zander Story', style: 'Maximum Strength and environmental interaction', status: 'echo', look: 'zander',
     detail: 'Fought in Chapter 2 as Echo Zander, an alternate-timeline version: haymakers that leave him open when they miss, ground quakes, and chunks of the street thrown at you. The real Zander is not yet playable.' },
-  { id: 'spencer', name: 'Spencer Lyons', style: 'Technological abilities and gadgets', status: 'planned' },
+  { id: 'spencer', name: 'Spencer Lyons', style: 'Technological abilities and gadgets', status: 'assist', look: 'spencer',
+    detail: 'Met in Chapter 4 as a version from a deleted timeline, stuck in a corrupted save file. Friend assist (key 1) — Gadget Drone: a turret drone that follows you for 10 s and fires energy bolts. Not yet playable.' },
   { id: 'raylee', name: 'Raylee', style: 'Light and dark transformations', status: 'boss', look: 'raylee',
     detail: 'Met in Chapter 2 as Darth Raylee, a variant who chose the dark: a three-phase boss who shifts between light and dark stances, hides in a shroud until the Light Beacons are lit, and reads which kind of attack you rely on.' },
   { id: 'mason', name: 'Mason', style: 'Defensive abilities and heavy attacks', status: 'echo', look: 'mason',
@@ -41,9 +44,14 @@ export const ROSTER = [
   { id: 'gabe', name: 'Gabe Middleton', style: 'Rapid combat and combination attacks', status: 'echo', look: 'gabe',
     detail: 'Fought in Chapter 2 as Echo Gabe: lightning rush combos that a well-timed parry breaks, zig-zag flurries and thrown energy knives.' },
   { id: 'colten', name: 'Colten Goodlett', style: 'Agility and unique energy abilities', status: 'planned' },
-  { id: 'boadie', name: 'Boadie', style: 'Defensive support and team abilities', status: 'planned' },
-  { id: 'jluws', name: 'Jluws', style: 'Dimensional manipulation', status: 'planned' },
-  { id: 'chaos', name: 'Chaos', style: 'Unstable multiversal abilities', status: 'planned' },
+  { id: 'boadie', name: 'Boadie', style: 'Defensive support and team abilities', status: 'assist', look: 'boadie',
+    detail: 'Met in Chapter 4 holding a ward line on the edge of the Deleted Desert. Friend assist (key 3) — Ward: a dome where you stand that cuts damage by 80%, heals, and shelters from Sandfall. Not yet playable.' },
+  { id: 'jluws', name: 'Jluws', style: 'Dimensional manipulation', status: 'ally', look: 'jluws',
+    detail: 'Keeps the camp in the Forgotten Dimension with Chaos, scratching their names back in every morning. Not yet playable.' },
+  { id: 'chaos', name: 'Chaos', style: 'Unstable multiversal abilities', status: 'ally', look: 'chaos',
+    detail: 'Keeps the camp in the Forgotten Dimension with Jluws. Thinks whatever deletes the worlds starts in the desert. Not yet playable.' },
+  { id: 'sandking', name: 'The Storm Sand King', style: 'Sand, storms and the hourglass', status: 'boss', look: 'sandKing',
+    detail: 'The Chapter 4 boss: ruler of the Deleted Desert, where erased worlds end up as sand. He burrows (a heavy hit drags him out), raises a storm whose drifting Eye is the only safe ground, and turns the hourglass for Sandfall — render a shelter or call Boadie\'s Ward. Your choice at the end decides whether he becomes a friend assist.' },
   { id: 'fluffy', name: 'Fluffy', style: 'Unlockable companion and secret playable character', status: 'secret' },
 ];
 
@@ -54,11 +62,12 @@ export const STATUS_LABEL = {
   echo: 'Echo variant (enemy)',
   variant: 'Corrupted Colton (enemy)',
   ally: 'Ally — not playable',
+  assist: 'Friend assist — not playable',
   planned: 'Not in this build',
   secret: 'Secret — not in this build',
 };
 
-/** Worlds for the Multiverse screen. Battle City and the first part of the Fractured Multiverse exist in this build. */
+/** Worlds for the Multiverse screen. Battle City, the first part of the Fractured Multiverse and the Forgotten Dimension exist in this build. */
 export const WORLDS = [
   { id: 'battlecity', name: 'Battle City', desc: 'One district of the city: streets, rooftops, the plaza, a construction site, a park — fully destructible — and Bryar\'s underground workshop.', available: true },
   { id: 'original', name: 'The Original World', desc: 'A nostalgic take on the early Battles universe.', available: false },
@@ -66,7 +75,7 @@ export const WORLDS = [
   { id: 'spored', name: 'The Spored Universe', desc: 'An abandoned world of enormous fungal structures.', available: false },
   { id: 'fractured', name: 'The Fractured Multiverse', desc: 'A shifting landscape of destroyed timelines. In this build: its first stretch — seven floating islands of broken seconds (a frozen fight, an endless fire, a grey street, a door graveyard, a quiet bench) around the Zero Point.', available: true },
   { id: 'temple', name: 'The Ancient Temple', desc: 'Resting place of the Devil\'s Hand: puzzles and guardians.', available: false },
-  { id: 'forgotten', name: 'The Forgotten Dimension', desc: 'An unfinished reality of deleted timelines.', available: false },
+  { id: 'forgotten', name: 'The Forgotten Dimension', desc: 'An unfinished reality of missing characters, abandoned memories and deleted timelines: grey-box slabs over a level-editor grid, wireframe bridges that energy renders solid, a Memory Archive, Jluws and Chaos\'s camp and the Deleted Desert under a giant hourglass.', available: true },
   { id: 'shorts', name: 'Animated Shorts Universe', desc: 'A comedic bonus world.', available: false },
 ];
 

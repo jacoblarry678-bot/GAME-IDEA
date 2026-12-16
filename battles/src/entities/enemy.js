@@ -119,6 +119,12 @@ export class Enemy extends Actor {
   }
 
   pickTarget() {
+    // Paisley's copies (Chapter 4 friend assist) draw attention first
+    const decoy = this.game.assists?.decoyFor(this.pos, this.aggro);
+    if (decoy && Math.random() < 0.85) return decoy;
+    // Boadie's ward line (Chapter 4 story): the King's soldiers are sent to break it
+    const post = this.game.forgotten?.post;
+    if (post?.alive && post.pos.distanceTo(this.pos) < 40 && Math.random() < 0.6) return post;
     const heroes = hostiles(this.game, 'enemy').filter((h) => h.pos.distanceTo(this.pos) < this.aggro);
     if (!heroes.length) return null;
     const pl = this.game.player;

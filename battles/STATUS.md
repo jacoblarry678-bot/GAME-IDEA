@@ -50,6 +50,21 @@ working unless it can be played.
 | Sandbox / free roam | ✅ Sandbox adds Rewind Wraiths, the three corrupted Coltons, Zero Colton (fought at the Zero Point) and starting as Corrupted Colton after Chapter 3. After Chapter 3 the plaza's rift gate stays open in free roam, and the Multiverse screen can start free roam in the zone, with Wraith ambushes on the islands | `game/game.js`, `ui/menus.js` |
 | Saves | ✅ Saving works inside the zone (not during fights): which zone you are in, the bridges and the locks are stored | `world/fractured.js` |
 
+## Chapter 4 — Forgotten Friends
+
+| Feature | Status | Where |
+|---|---|---|
+| Chapter 4 story | ✅ An early-morning opening that depends on the Chapter 3 choice, a draft gate at the west intersection, arrival on the Loading Edge, rendering the first bridge, a Null ambush, Spencer's corrupted save (render three save nodes), Paisley's four copies in the Memory Archive, Jluws and Chaos's camp, holding Boadie's ward against Sand Soldiers, then the Storm Sand King in the Deleted Desert, the choice, and an ending at the camp. Cutscenes can be skipped. Can be started from New Game (level 11; asks for a Chapter 3 choice if none is saved) or from the Chapter 3 end card | `game/chapter4.js`, `game/cinematics4.js`, `data/story4.js` |
+| The Forgotten Dimension | ✅ A separate zone west of the district: 6 slabs of unfinished world over a level-editor grid (the Loading Edge, the Draft District, the Memory Archive, the camp, the Deleted Desert and a small TODO slab), grey-box buildings labelled like files, a giant hourglass, void falls, its own sky and music. **Rendering:** wireframe drafts (6 bridges, a flight of stairs, 3 save nodes, 3 Sandfall shelters) turn solid when a hero's energy blast passes through them and fade back after about 15 s (never under your feet); blasts fired roughly at an outline aim at it | `world/forgotten.js` |
+| Nulls and Sand Soldiers (new enemies) | ✅ Nulls: physical hits pass through them until an energy hit renders them for 6 s; unrendered ones skip sideways. Sand Soldiers: burrow, travel under the sand and erupt under you after a telegraph ring | `entities/forgotten-enemies.js` |
+| Friend assists | ✅ Spencer (1, turret drone that fires energy bolts and renders Nulls), Paisley (2, three decoy copies that enemies prefer and that burst and stun when hit), Boadie (3, a ward: −80% damage, healing, storm and Sandfall cover), the Storm Sand King (4, alliance ending: a sandstorm that grinds and slows enemies). Each recharges after use (28–45 s). HUD chips show recharge; X calls the selected friend and Z switches. Earned only in the story, then kept for free roam and the sandbox | `game/assists.js`, `ui/ui.js` |
+| The Storm Sand King (3 phases) | ✅ Phase I: sand-blade combos, telegraphed spear lines, quicksand pools, Sand Soldier summons, and burrowing (a heavy hit on the mound drags him out and stuns him). Phase II: a sandstorm hurts you anywhere outside a drifting Eye; he takes a quarter damage in the storm unless exposed after a storm dash; tornadoes. Phase III: he grows, and every 18 s the hourglass empties into Sandfall (40% of max health) unless you are under a rendered shelter or Boadie's Ward; afterwards he is exhausted and takes extra damage | `entities/sand-king.js` |
+| Chapter 3 choice matters | ✅ The opening is different if Colton kept the fragment or gave it to Bryar, and the Corrupted Colton form is available only if he kept it | `game/cinematics4.js`, `game/game.js` |
+| End-of-chapter choice | ✅ Offer the King an alliance (he becomes friend assist 4) or seal him away (+200 shards and the Friendship Weave upgrade: friend assists recharge faster). Saved in the save and the profile. Later chapters that would react to it are **not** built | `game/game.js`, `game/upgrades.js` |
+| Collectibles, secrets, music, achievements | ✅ 6 Lost Save Files, 5 replayable Abandoned Memories, 3 lore pages, a secret (the TODO note), 4 new procedural tracks (the zone and three King phases), 17 new achievements | `world/forgotten.js`, `audio/music.js`, `data/lore.js` |
+| Sandbox / free roam | ✅ Sandbox adds Nulls, Sand Soldiers, the Storm Sand King (fought in the Deleted Desert) and the friend assists you have earned. After Chapter 4 the draft gate stays open in free roam, the Multiverse screen can start free roam in the zone with everyone at the camp, and unrendered things load in around you | `game/game.js`, `ui/menus.js` |
+| Saves | ✅ Saving works inside the zone (not during fights): permanent drafts, the cage, Paisley's puzzle, where everyone is, viewed memories and unlocked assists are stored | `world/forgotten.js`, `game/assists.js` |
+
 Save files are now version 2. Version 1 saves from the Chapter 1 build are
 upgraded when they load.
 
@@ -64,7 +79,7 @@ upgraded when they load.
 - **Day/night cycle, rain and lightning, fog, bloom**, and a colour grade with glitch and aberration effects. Graphics modes: Quality, Performance and Minimal.
 - **Dynamic soundtrack.** Original procedural music: menu theme, exploration, combat, a Maximum Power layer, three boss phases and an emotional theme. It reacts to combat, transformation and boss phases. Tracks unlock into the soundtrack gallery.
 - **GAME VOICE** lines are read by the browser's speech synthesis. You can turn this off.
-- **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, and the Origins Season Two concept archive. There are also 14 lore pages, 6 Memory Shards and 57 achievements. There is no pay-to-win and there are no loot boxes.
+- **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, the Origins Season Two concept archive, and an unfinished TODO slab in the Forgotten Dimension. There are also 17 lore pages, 6 Memory Shards, 6 Lost Save Files, 5 Abandoned Memories and 73 achievements. There is no pay-to-win and there are no loot boxes.
 - Settings for graphics, FOV, camera shake, volumes, GAME VOICE, difficulty (Story, Normal, Hard), sensitivity, invert Y, subtitles and tutorial hints.
 
 ## Not in this build (planned only)
@@ -72,10 +87,10 @@ upgraded when they load.
 These features appear in menus as information, always marked
 **"Not in this build"**:
 
-- Other worlds: Original World, Gaming Afterlife, Spored Universe, Ancient Temple, Forgotten Dimension, Animated Shorts Universe. Only the first part of the Fractured Multiverse is built.
-- Playable characters other than Colton and Isaiah. Zander, Gabe and Mason appear only as enemy Echo variants, Raylee only as a boss, and Bryar only as the workshop ally.
+- Other worlds: Original World, Gaming Afterlife, Spored Universe, Ancient Temple, Animated Shorts Universe. Only the first part of the Fractured Multiverse is built; the Forgotten Dimension is built as the Chapter 4 zone.
+- Playable characters other than Colton and Isaiah. Zander, Gabe and Mason appear only as enemy Echo variants, Raylee and the Storm Sand King only as bosses, Bryar only as the workshop ally, Spencer, Paisley and Boadie only as friend assists, and Jluws and Chaos only as camp allies.
 - Transformations beyond Base, Maximum Power, Atomic Zero and Corrupted Colton: Gaming Afterlife, Omnipotent God 1–12, Forgotten God.
-- Chapters 4–12, the other bosses, alliances and the multiple endings. The Chapter 2 choice changes the Chapter 3 boss fight; the Chapter 3 choice is saved, but nothing that reacts to it later exists yet.
+- Chapters 5–12, the other bosses, the wider alliances and the multiple endings. The Chapter 2 choice changes the Chapter 3 boss fight and the Chapter 3 choice changes the Chapter 4 opening; the Chapter 4 choice is saved, but nothing that reacts to it later exists yet.
 - Multiplayer in any form: co-op, arena, royale, raids.
 - Character creator, skill trees, cosmetics, mastery.
 - Full voice acting. Dialogue is subtitled with short synthesized "voice blips", and GAME VOICE uses speech synthesis.

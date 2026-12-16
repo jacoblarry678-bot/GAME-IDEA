@@ -19,6 +19,11 @@ import { Raylee, LightBeacon } from '../entities/raylee.js';
 import { VARIANT_CLASSES } from '../entities/variants.js';
 import { ZeroColton } from '../entities/zero-colton.js';
 import { Fractured } from '../world/fractured.js';
+import { Forgotten } from '../world/forgotten.js';
+import '../entities/forgotten-enemies.js';
+import { SandKing } from '../entities/sand-king.js';
+import { Assists } from './assists.js';
+import { Seq4 } from './cinematics4.js';
 import { Seq3 } from './cinematics3.js';
 import { Hazards } from '../combat/hazards.js';
 import { Party } from './party.js';
@@ -74,6 +79,8 @@ export class Game {
     this.party = new Party(this);
     this.lab = new Lab(this);
     this.fractured = new Fractured(this);
+    this.forgotten = new Forgotten(this);
+    this.assists = new Assists(this);
     this.corruption = null;
     this.camera = new CameraRig(this.engine, this);
     this.director = new Director(this);
@@ -105,6 +112,20 @@ export class Game {
     ev.on('clockBroken', () => { if (this.profile.stat('clocksBroken') >= 10) this.unlock('clock'); });
     ev.on('rayleeAssist', () => this.unlock('light_ally'));
     ev.on('darkAnswer', () => this.unlock('dark_answer'));
+    // Chapter 4
+    ev.on('zone', (z) => {
+      if (z === 'forgotten') this.unlock('forgotten');
+      // waypoints that point at a gate from outside a zone re-aim once inside it
+      const S = this.mission?.S;
+      if (S?.wp) this.ui.waypoint(S.wp(this));
+    });
+    ev.on('render', () => { this.unlock('render'); if (this.profile.stat('rendered', 0) >= 30) this.unlock('render30'); });
+    ev.on('nullRendered', () => { if (this.profile.stat('nullsRendered') >= 25) this.unlock('nulls'); });
+    ev.on('assist', () => this.unlock('assist'));
+    ev.on('assist', (id) => { this.assistKinds = this.assistKinds || new Set(); this.assistKinds.add(id); if (this.assistKinds.size >= 3) this.unlock('assist_all'); });
+    ev.on('kingUnearthed', () => this.unlock('unearthed'));
+    ev.on('sheltered', () => this.unlock('shelter'));
+    ev.on('miragePop', () => { if (this.profile.stat('miragePops') >= 10) this.unlock('mirage_pop'); });
   }
 
   buildWorld() {
@@ -157,7 +178,7 @@ export class Game {
   menuFocus(id, form) {
     this.menuFocusId = id;
     // other characters get a preview rig beside the heroes on the roof
-    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton' };
+    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton', spencer: 'spencer', paisley: 'paisley', boadie: 'boadie', jluws: 'jluws', chaos: 'chaos', sandking: 'sandKing' };
     this.previews = this.previews || {};
     if (PREVIEW[id] && !this.previews[id]) {
       const r = new Rig(CHARACTER_LOOKS[PREVIEW[id]]);
@@ -229,6 +250,9 @@ export class Game {
     this.hazards.clear();
     this.lab.resetState();
     this.fractured.resetState();
+    this.forgotten.resetState();
+    this.assists.reset();
+    this.assistKinds = new Set();
     this.corruption = null;
     this.upgrades.reset();
     this.chapter = mode === 'story' ? (opts.save?.chapter || opts.chapter || 1) : 0;
@@ -247,7 +271,7 @@ export class Game {
     this.atmo.rainTarget = 0; this.atmo.rain = 0;
     this.atmo.cycle = mode !== 'story';
     this.musicOverride = null;
-    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false };
+    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false, forgotten: false };
     this.shardsOn = mode === 'freeroam' || (mode === 'story' && this.chapter >= 2);
     this.infiniteEnergy = false; this.freeTransform = false;
     this.enraged = false;
@@ -272,7 +296,21 @@ export class Game {
     this.mission = null;
     if (mode === 'story') {
       this.mission = new Mission(this, this.chapter);
-      if (this.chapter === 3) {
+      if (this.chapter === 4) {
+        // Chapter 4 picks up after Chapter 3: both fragments, the workshop, level 11, and
+        // the Corrupted form if Colton kept the fragment
+        this.atmo.setTime(0.22);
+        this.atmo.setFracture(1);
+        Object.assign(this.unlocks, { maxpower: true, atomic: true, switch: true, lab: true, workshop: true, corrupted: this.choices.fragment === 'keep' });
+        if (!opts.save) {
+          this.forgotten.storyStart();
+          pl.level = 11; pl.recalcStats(); pl.hp = pl.maxHp; this.party.syncLevels();
+          this.upgrades.add(180, 'Carried over from Chapter 3');
+          pl.respawn(new THREE.Vector3(-28, 0, 48), -Math.PI / 2);
+          this.companion.reset(new THREE.Vector3(-27, 0, 51), -Math.PI / 2);
+          this.refreshStats();
+        }
+      } else if (this.chapter === 3) {
         // Chapter 3 picks up after Chapter 2: both fragments, the workshop, level 8
         this.atmo.setTime(0.97);
         this.atmo.setFracture(1);
@@ -309,9 +347,13 @@ export class Game {
       this.unlocks.lab = this.unlocks.workshop = !!P2.labFound;
       this.unlocks.fractured = !!P2.chapter3Complete;
       this.unlocks.corrupted = !!P2.corruptedForm;
+      this.unlocks.forgotten = !!P2.chapter4Complete;
       if (this.unlocks.fractured) this.fractured.restoreAll();
+      if (this.unlocks.forgotten) this.forgotten.restoreAll();
+      for (const id of P2.assists || []) this.assists.unlock(id, { quiet: true });
       if (opts.save) this.applySave(opts.save);
       else if (opts.zone === 'fractured' && this.unlocks.fractured) this.fractured.setZone('fractured', { move: true });
+      else if (opts.zone === 'forgotten' && this.unlocks.forgotten) this.forgotten.setZone('forgotten', { move: true });
       this.freeRoamObjective();
     } else if (mode === 'sandbox') {
       this.setupSandbox(opts.sandbox || {});
@@ -324,6 +366,8 @@ export class Game {
     this.hazards.clear();
     this.lab.resetState();
     this.fractured.resetState();
+    this.forgotten.resetState();
+    this.assists.clearActive();
     this.corruption = null;
     this.atmo.veil = this.atmo.veilTarget = 0;
     this.clearActors();
@@ -406,6 +450,8 @@ export class Game {
     this.hazards.update(dt);
     this.lab.update(dt);
     this.fractured.update(dt);
+    this.forgotten.update(dt);
+    if (this.mode) this.assists.update(dt);
     for (let i = this.actors.length - 1; i >= 0; i--) if (this.actors[i].removeMe) { this.actors[i].dispose?.(); this.actors.splice(i, 1); }
 
     this.projectiles.update(dt);
@@ -436,11 +482,12 @@ export class Game {
     let want;
     if (this.musicOverride === 'silence') { if (this.music.trackId) this.music.stop(1.5); return; }
     if (this.musicOverride) want = this.musicOverride;
-    else if (this.boss?.alive && this.bossFight) want = (this.boss.kind === 'raylee' ? 'raylee' : this.boss.kind === 'zero' ? 'zero' : 'boss') + this.boss.phase;
+    else if (this.boss?.alive && this.bossFight) want = ({ raylee: 'raylee', zero: 'zero', sandking: 'king' }[this.boss.kind] || 'boss') + this.boss.phase;
     else if (this.elite?.alive && this.inCombat) want = 'echo';
     else if (this.inCombat) want = 'combat';
     else if (this.lab.inside) want = 'lab';
     else if (this.fractured.inside) want = 'fractured';
+    else if (this.forgotten.inside) want = 'forgotten';
     else want = this.chapter >= 2 ? 'explore2' : 'explore';
     const inten = Math.round(this.atmo.rain * 10) / 10;
     if (inten !== this._musInt) { this._musInt = inten; this.music.setFlags({ intensity: inten }); }
@@ -552,9 +599,8 @@ export class Game {
   respawnPlayer() {
     if (!this.mode) return;
     const cp = this.mission?.checkpoint() || this.sandboxSpawn || { pos: new THREE.Vector3(LANDMARKS.start.x, 0, LANDMARKS.start.z), yaw: Math.PI };
-    // a checkpoint in the Fractured Multiverse (or back in the city) brings its zone with it
-    const inFr = cp.pos.x > 300;
-    if (inFr !== this.fractured.inside && !this.lab.inside) this.fractured.setZone(inFr ? 'fractured' : 'city');
+    // a checkpoint in a pocket zone (or back in the city) brings its zone with it
+    if (!this.lab.inside) this.enterZone(cp.pos.x > 300 ? 'fractured' : cp.pos.x < -300 ? 'forgotten' : 'city');
     this.player.respawn(cp.pos.clone(), cp.yaw);
     this.player.setForm('base');
     const c = this.companion;
@@ -649,6 +695,31 @@ export class Game {
     return b;
   }
 
+  /** Switch between the city and the pocket zones (the Fractured Multiverse, the Forgotten Dimension). */
+  enterZone(z) {
+    if (z === 'fractured') { if (!this.fractured.inside) this.fractured.setZone('fractured'); return; }
+    if (z === 'forgotten') { if (!this.forgotten.inside) this.forgotten.setZone('forgotten'); return; }
+    if (this.fractured.inside) this.fractured.setZone('city');
+    if (this.forgotten.inside) this.forgotten.setZone('city');
+  }
+  get zoneName() { return this.lab.inside ? 'lab' : this.fractured.inside ? 'fractured' : this.forgotten.inside ? 'forgotten' : 'city'; }
+
+  /** Chapter 4 boss in the Deleted Desert. */
+  spawnKing(pos, phase = 1) {
+    const A = this.forgotten.arena(4);
+    const b = new SandKing(this, { arena: new THREE.Vector3(A.x, this.forgotten.slab('desert').y, A.z), arenaR: A.r });
+    b.pos.copy(pos);
+    b.pos.y = this.col.groundHeight(pos.x, pos.z, pos.y + 2, 0.4);
+    b.yaw = Math.atan2(this.player.pos.x - pos.x, this.player.pos.z - pos.z);
+    b.phase = phase;
+    b.syncRig();
+    this.boss = b;
+    this.actors.push(b);
+    return b;
+  }
+  setupKingPhase2(b) { b.exposedT = 0; b.startStorm(); }
+  setupKingPhase3(b) { b.exposedT = 0; b.startHourglass(); this.popup('THE HOURGLASS TURNS — render a shelter (E) or call Boadie\'s Ward before Sandfall', 'warn'); }
+
   /** Chapter 3 boss on the Zero Point island. */
   spawnZero(pos, phase = 1) {
     const A = this.fractured.arena('zero', 3);
@@ -682,7 +753,7 @@ export class Game {
   beginBossFight() {
     this.bossFight = true;
     this.ui.bossBar(this.boss);
-    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : { x: 0, z: 0, r: 62 };
+    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : this.boss?.kind === 'sandking' ? this.forgotten.arena(0) : { x: 0, z: 0, r: 62 };
   }
 
   onBossPhase(boss, n) {
@@ -692,6 +763,7 @@ export class Game {
     boss.clearHazards(true);
     if (boss.kind === 'raylee') this.director.run(n === 2 ? Seq2.rayleePhase2(this, boss) : Seq2.rayleePhase3(this, boss));
     else if (boss.kind === 'zero') this.director.run(n === 2 ? Seq3.zeroPhase2(this, boss) : Seq3.zeroPhase3(this, boss));
+    else if (boss.kind === 'sandking') this.director.run(n === 2 ? Seq4.kingPhase2(this, boss) : Seq4.kingPhase3(this, boss));
     else this.director.run(n === 2 ? Seq.bossPhase2(this, boss) : Seq.bossPhase3(this, boss));
   }
 
@@ -777,6 +849,12 @@ export class Game {
       if (b.phase === 3) this.corruption = 0;
       b.overheatT = 0;
     }
+    if (b.kind === 'sandking') {
+      b.clearHazards(true);
+      b.exposedT = 0;
+      if (b.phase === 2) b.startStorm();
+      if (b.phase === 3) b.sandfallT = 18;
+    }
   }
 
   onBossDefeated(boss) {
@@ -784,6 +862,15 @@ export class Game {
     this.profile.stat('bossesDefeated');
     for (const a of this.actors) if (a.team === 'enemy' && a !== boss && a.alive) { a.alive = false; a.removeMe = true; this.fx.burst(a.center, 20, 0xb04cff, { speed: 6, tri: true }); }
     this.hazards.clear();
+    if (boss.kind === 'sandking') {
+      this.unlock('sandking');
+      this.forgotten.setStorm(0);
+      if (this.mode === 'sandbox') { this.ui.bossBar(null); this.popup('THE STORM SAND KING DEFEATED', 'perfect'); setTimeout(() => this.removeBoss(), 2500); return; }
+      if (this.player.lockTarget === boss) { this.camera.lock = null; this.player.lockTarget = null; }
+      if (this.mission) this.mission.step = 'c4_choice';
+      this.director.run(Seq4.kingDefeat(this, boss), { skippable: true, onEnd: () => this.openChoice4(boss) });
+      return;
+    }
     if (boss.kind === 'zero') {
       this.unlock('zero');
       this.corruption = null;
@@ -855,6 +942,32 @@ export class Game {
     });
   }
 
+  /** End of Chapter 4: what happens to the Storm Sand King. */
+  openChoice4(boss) {
+    const g = this;
+    g.switchLocked = 'Not now';
+    g.player.locked = true;
+    g.app.menus.choiceModal({
+      title: 'The Storm Sand King',
+      text: 'The King is beaten, not destroyed: the sand of every deleted world still answers to him. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      options: [
+        { id: 'ally', label: 'Offer an alliance', desc: 'He joins as a friend assist: Sandstorm (key 4), a storm around you that grinds and slows enemies.' },
+        { id: 'seal', label: 'Seal him away', desc: 'Spencer seals him in an old save file. +200 Glitch Shards and a new workshop upgrade, the Friendship Weave (faster friend assists).' },
+      ],
+    }, (id) => {
+      g.player.locked = false;
+      g.switchLocked = null;
+      g.choices.king = id;
+      g.profile.data.choices = { ...(g.profile.data.choices || {}), king: id };
+      g.profile.save();
+      if (id === 'ally') g.assists.unlock('king', { quiet: true });
+      else g.upgrades.add(200, 'The King\'s storm, bottled');
+      g.unlock(id === 'ally' ? 'ally_king' : 'seal_king');
+      g.refreshStats();
+      g.director.run(Seq4.aftermath(g, boss, id), { skippable: true });
+    });
+  }
+
   removeBoss() {
     const b = this.boss;
     if (!b) return;
@@ -863,12 +976,12 @@ export class Game {
     this.boss = null;
     this.bossFight = false;
     this.ui.bossBar(null);
-    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : null;
+    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : this.forgotten.inside ? this.forgotten.zoneBound() : null;
   }
 
   onChapterComplete(ch = 1) {
     const p = this.profile;
-    if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
+    if (ch === 4) { p.data.chapter4Complete = true; p.data.labFound = true; } else if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
     p.save();
     this.unlock(`chapter${ch}`);
     this.mission?.go('complete');
@@ -893,7 +1006,8 @@ export class Game {
     if (this.upgrades.maxed(id)) this.unlock('upgrade_max');
   }
   freeRoamObjective() {
-    if (this.fractured.inside) this.ui.objective('Fractured Multiverse — Free Roam', 'Explore the islands, find Memory Shards, survive the Rewind Wraiths', `Memory Shards ${this.fractured.memoriesFound}/6 · the gate on the first island leads home`);
+    if (this.forgotten.inside) this.ui.objective('Forgotten Dimension — Free Roam', 'Render the drafts, replay abandoned memories, find Lost Save Files', `Lost Save Files ${this.forgotten.savesFound}/6 · Memories ${this.forgotten.memoriesViewed}/5 · the gate on the Loading Edge leads home`);
+    else if (this.fractured.inside) this.ui.objective('Fractured Multiverse — Free Roam', 'Explore the islands, find Memory Shards, survive the Rewind Wraiths', `Memory Shards ${this.fractured.memoriesFound}/6 · the gate on the first island leads home`);
     else this.ui.objective('Battle City — Free Roam', 'Explore, find secrets, close Glitch Rifts', this.freeRoamNote());
   }
   freeRoamNote() {
@@ -901,6 +1015,7 @@ export class Game {
     if (!this.unlocks.maxpower) n.push('Maximum Power unlocks in Chapter 1');
     if (!this.unlocks.lab) n.push('Bryar\'s workshop opens in Chapter 2');
     if (!this.unlocks.fractured) n.push('The rift gate to the Fractured Multiverse opens after Chapter 3');
+    if (!this.unlocks.forgotten) n.push('The draft gate to the Forgotten Dimension opens after Chapter 4');
     return n.join(' · ') || 'Press C to switch between Colton and Isaiah';
   }
 
@@ -997,6 +1112,18 @@ export class Game {
     if (this.inCombat || this.director.active || this.lab.inside) return;
     this.encounterT -= dt;
     if (this.encounterT > 0) return;
+    if (this.forgotten.inside) {
+      // unrendered things wander in (and, in the desert, the King's old guard)
+      const S = this.forgotten.slabAt(pl.pos.x, pl.pos.z);
+      if (!S || S.small || S.id === 'edge' || S.id === 'camp') { this.encounterT = 6; return; }
+      const list = S.id === 'desert' ? ['sandsoldier', 'sandsoldier', 'null', 'null'] : ['null', 'null', 'null', 'glitchling'];
+      if (pl.level >= 10) list.push(S.id === 'desert' ? 'sandsoldier' : 'null');
+      for (const t of list) this.spawnEnemy(t, this.forgotten.spotOn(S.id, pl.pos, 5, 14), { fromRift: true, encounter: true });
+      this.encounter = { pos: pl.pos.clone() };
+      this.popup('Unrendered things are loading in — use energy!', 'warn');
+      this.audio.play('glitch');
+      return;
+    }
     if (this.fractured.inside) {
       // a timeline shudders: Rewind Wraiths on the island you are standing on
       const I = this.fractured.islandAt(pl.pos.x, pl.pos.z);
@@ -1082,21 +1209,40 @@ export class Game {
       const ph = o.bossPhase || 1;
       if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupZeroPhase2(b); }
       if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupZeroPhase3(b); }
+    } else if (boss === 'king') {
+      // the Deleted Desert in the Forgotten Dimension
+      this.forgotten.restoreAll();
+      this.forgotten.setZone('forgotten');
+      const A = this.forgotten.arena(0);
+      const start4 = new THREE.Vector3(A.x, this.forgotten.slab('desert').y, A.z + 14);
+      pl.respawn(start4, Math.PI);
+      this.sandboxSpawn = { pos: start4, yaw: Math.PI };
+      if (this.companion.enabled) this.companion.reset(start4.clone().add(new THREE.Vector3(2, 0, 1)), Math.PI);
+      this.camera.yaw = Math.PI; this.camera.snap();
+      this.clearActors();
+      this.spawnSandboxWave();
+      const b = this.spawnKing(new THREE.Vector3(A.x, start4.y, A.z - 6));
+      this.beginBossFight();
+      const ph = o.bossPhase || 1;
+      if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupKingPhase2(b); }
+      if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupKingPhase3(b); }
     }
+    // friends earned in the story can be called in the sandbox too
+    if (o.assists !== false) for (const id of this.profile.data.assists || []) this.assists.unlock(id, { quiet: true });
     if (o.echo && (ECHO_CLASSES[o.echo] || VARIANT_CLASSES[o.echo])) {
-      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
+      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : this.forgotten.inside ? this.forgotten.spotOn('desert', this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
       this.beginEliteFight(e);
     }
     if (o.playAs === 'isaiah' && this.companion.enabled) this.party.switchTo('isaiah', { quiet: true });
-    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
+    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : this.forgotten.inside ? 'Custom battle in the Deleted Desert' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
   }
   spawnSandboxWave() {
     const o = this.sandbox;
-    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0 };
-    const fr = this.fractured.inside;
+    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0, null: o.null ?? 0, sandsoldier: o.sandsoldier ?? 0 };
+    const fr = this.fractured.inside, fd = this.forgotten.inside;
     for (const [type, n] of Object.entries(counts)) for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, r = rand(8, 22);
-      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
+      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : fd ? this.forgotten.spotOn('desert', this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
       this.spawnEnemy(type, p, { fromRift: true, encounter: true });
     }
   }
@@ -1140,7 +1286,7 @@ export class Game {
     if (!this.mode || this.mode === 'sandbox') return { ok: false, why: 'Sandbox battles are not saved' };
     if (this.director.active) return { ok: false, why: 'Not during a cutscene' };
     if (this.inCombat || this.bossFight || this.elite?.alive) return { ok: false, why: 'Not during combat' };
-    if (this.mission?.step === 'c2_choice' || this.mission?.step === 'c3_choice') return { ok: false, why: 'Make your choice first' };
+    if (['c2_choice', 'c3_choice', 'c4_choice'].includes(this.mission?.step)) return { ok: false, why: 'Make your choice first' };
     if (!this.player.alive) return { ok: false, why: 'Not right now' };
     return { ok: true };
   }
@@ -1154,6 +1300,8 @@ export class Game {
       upgrades: this.upgrades.serialize(),
       lab: this.lab.serialize(),
       fractured: this.fractured.serialize(),
+      forgotten: this.forgotten.serialize(),
+      assists: this.assists.serialize(),
       choices: { ...this.choices },
       step: this.mission?.saveStep() ?? null,
       location: this.mission?.locationLabel() || 'Battle City',
@@ -1177,6 +1325,10 @@ export class Game {
     if (s.lab?.zone === 'lab') this.lab.setZone('lab');
     this.fractured.deserialize(s.fractured);
     if (s.fractured?.zone === 'fractured') this.fractured.setZone('fractured');
+    this.forgotten.deserialize(s.forgotten);
+    if (s.forgotten?.zone === 'forgotten') this.forgotten.setZone('forgotten');
+    for (const id of s.assists?.unlocked || []) this.assists.unlock(id, { quiet: true });
+    if (s.assists?.sel != null) this.assists.sel = s.assists.sel;
     pl.level = s.player?.level || 1; pl.xp = s.player?.xp || 0;
     pl.recalcStats();
     this.party.syncLevels();
