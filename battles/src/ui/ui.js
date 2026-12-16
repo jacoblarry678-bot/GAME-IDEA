@@ -51,6 +51,7 @@ export class UI {
         <div class="who"><span class="n">COLTON</span><span class="lv">LV 1</span><span class="form">Base Form</span></div>
         <div class="bar hp"><div class="ghost"></div><div class="fill"></div><span class="txt"></span></div>
         <div class="bar sh thin hidden"><div class="fill"></div></div>
+        <div class="bar cor hidden"><div class="fill"></div><span class="txt">CORRUPTION</span></div>
         <div class="bar en"><div class="fill"></div><span class="txt"></span></div>
         <div class="bar ch thin"><div class="fill"></div></div>
         <div class="xp"><div></div></div>
@@ -71,7 +72,7 @@ export class UI {
       mate: q('.mate'), mateFill: q('.mate .fill'), mateSt: q('.mate .st'), mateN: q('.mate .nm'), who: q('.meters .who .n'), meters: q('.meters'),
       shards: q('.shards'), shardsV: q('.shards .v'),
       lv: q('.meters .lv'), form: q('.meters .form'), hp: q('.bar.hp'), hpFill: q('.bar.hp .fill'), hpGhost: q('.bar.hp .ghost'), hpTxt: q('.bar.hp .txt'),
-      sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
+      sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
       abil: q('.abilities'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
     };
     const AB = [
@@ -215,6 +216,7 @@ export class UI {
     this.e.bossN.textContent = boss.name.toUpperCase();
     this.e.bossPips.innerHTML = (boss.phaseThresholds || []).map((t) => `<div class="pip" style="left:${t * 100}%"></div>`).join('');
     this.e.boss.classList.toggle('elite', !!boss.isElite);
+    this.e.boss.classList.toggle('zero', boss.kind === 'zero');
   }
   cinematic(on, letterbox = true, skippable = true) {
     this.cine = on;
@@ -253,6 +255,10 @@ export class UI {
     e.chFill.style.transform = `scaleX(${clamp(pl.charge / 100, 0, 1)})`;
     e.ch.classList.toggle('full', pl.charge >= 100 && (g.unlocks.maxpower || pl.kit === 'isaiah') && !pl.transformed);
     e.en.classList.toggle('atomic', pl.form === 'atomic');
+    e.en.classList.toggle('corrupted', pl.form === 'corrupted');
+    const cor = g.corruption;
+    e.cor.classList.toggle('hidden', cor == null);
+    if (cor != null) { e.corFill.style.transform = `scaleX(${clamp(cor / 100, 0, 1)})`; e.cor.classList.toggle('high', cor > 70); }
     e.xp.style.width = `${clamp(pl.xp / pl.xpNeeded(), 0, 1) * 100}%`;
     e.lv.textContent = `LV ${pl.level}`;
     e.form.textContent = pl.F.name;
@@ -301,8 +307,8 @@ export class UI {
       e.bossFill.style.transform = `scaleX(${k})`; e.bossGhost.style.transform = `scaleX(${k})`;
       e.bossBar.classList.toggle('shield', !!b.shielded);
       const vul = b.state === 'stunned' || b.state === 'fallen' ? ' — VULNERABLE' : '';
-      if (b.isElite) e.bossPh.textContent = b.alive ? `ECHO${b.guardBroken > 0 ? ' — GUARD BROKEN' : ''}${vul}` : 'DESTABILISED';
-      else if (b.kind === 'raylee') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
+      if (b.isElite) e.bossPh.textContent = b.alive ? (b.hudText ?? `ECHO${b.guardBroken > 0 ? ' — GUARD BROKEN' : ''}${vul}`) : 'DESTABILISED';
+      else if (b.kind === 'raylee' || b.kind === 'zero') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
       else e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''}${b.shielded ? ' — SHIELDED' : ''}${vul}` : 'DEFEATED';
     }
     // prompt

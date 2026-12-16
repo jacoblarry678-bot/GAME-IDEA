@@ -52,6 +52,16 @@ const LAB_MOTIF = [
 ];
 const shift = (motif, n) => motif.map((bar) => bar.map(([s, m, l]) => [s, m + n, l]));
 
+// Chapter 3 motifs. Zero Colton's theme is the main theme turned upside down.
+const mirror = (motif, axis) => motif.map((bar) => bar.map(([s, m, l]) => [s, 2 * axis - m, l]));
+const ZERO_MOTIF = mirror(MAIN_THEME.slice(0, 4), 74);
+const FRACTURED_MOTIF = [
+  [[0, 79, 2], [6, 74, 2], [12, 76, 4]],
+  [[2, 72, 2], [8, 71, 6]],
+  [[0, 79, 2], [4, 81, 2], [12, 76, 4]],
+  [[0, 74, 10]],
+];
+
 export const TRACKS = {
   menu: {
     title: 'Multiversal Collapse (Main Theme)', bpm: 84,
@@ -140,6 +150,34 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 3 ----------------
+  fractured: {
+    title: 'The Fractured Multiverse', bpm: 88,
+    chords: [chord(50), chord(56, 'M'), chord(49, 'M'), chord(53, 'sus')],
+    melody: FRACTURED_MOTIF, piano: true, arp: { rate: 4, oct: 12, random: true }, bassRate: 16, glitch: true, hats: '......x.......x.',
+    mix: (f) => ({ pad: 1, bass: 0.6, arp: 0.5, lead: 0.55, drums: 0.15 + f.intensity * 0.3, power: 0, choir: 0.35 }),
+  },
+  zero1: {
+    title: 'Corrupted Zero Colton — I. Mirror', bpm: 144,
+    chords: [chord(45), chord(53, 'M'), chord(48, 'M'), chord(52, 'M')],
+    melody: ZERO_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true,
+    kick: 'x.......x.x.....', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 0.8, bass: 1, arp: 0.6, drums: 1, power: 0.6, lead: 0.85, choir: f.maxpower ? 0.5 : 0.2 }),
+  },
+  zero2: {
+    title: 'Corrupted Zero Colton — II. Split', bpm: 144,
+    chords: [chord(45), chord(46, 'M'), chord(45), chord(44, 'M')],
+    melody: shift(ZERO_MOTIF, -12), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true, glitch: true,
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 0.9, bass: 1, arp: 0.8, drums: 1, power: 0.9, lead: 0.6, choir: 0.6 }),
+  },
+  zero3: {
+    title: 'Corrupted Zero Colton — III. Zero Point', bpm: 160,
+    chords: [chord(46), chord(54, 'M'), chord(49, 'M'), chord(45, 'M')],
+    melody: shift(ZERO_MOTIF, 1), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, glitch: true, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -158,6 +196,10 @@ export const GALLERY = [
   { id: 'raylee1', track: 'raylee1', flags: {} },
   { id: 'raylee2', track: 'raylee2', flags: {} },
   { id: 'raylee3', track: 'raylee3', flags: {} },
+  { id: 'fractured', track: 'fractured', flags: { intensity: 0.3 } },
+  { id: 'zero1', track: 'zero1', flags: {} },
+  { id: 'zero2', track: 'zero2', flags: {} },
+  { id: 'zero3', track: 'zero3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

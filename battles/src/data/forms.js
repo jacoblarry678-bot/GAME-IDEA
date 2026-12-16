@@ -1,6 +1,6 @@
 /**
  * Colton's transformations. Only forms with `playable: true` exist in this
- * build (Base, Maximum Power, Atomic Zero); the rest are listed in the
+ * build (Base, Maximum Power, Atomic Zero, Corrupted Colton); the rest are listed in the
  * Transformation Archive as not yet built.
  */
 export const FORMS = {
@@ -19,8 +19,14 @@ export const FORMS = {
   atomic: {
     id: 'atomic', name: 'Atomic Zero', playable: true, chapter: 2,
     speed: 1.38, dmg: 1.95, jump: 1.45, armor: 50, drain: 9.5, color: 0x6ffff0, glow: 4.6, hair: 0x9ffff4,
-    desc: 'The second Zero Point fragment splits Colton\'s power down to its core. Atomic Zero is the strongest form in this build and the hardest to keep alive: it burns energy almost twice as fast as Maximum Power, and running dry causes a meltdown that hurts him and leaves him exhausted for longer.',
+    desc: 'The second Zero Point fragment splits Colton\'s power down to its core. Atomic Zero is the strongest energy form in this build and the hardest to keep alive: it burns energy almost twice as fast as Maximum Power, and running dry causes a meltdown that hurts him and leaves him exhausted for longer.',
     traits: ['+95% damage, +38% speed, highest jumps', 'Heavy super armour', 'Zero Pulse: every hit you land sets off a small atomic shock', 'Atomic Blast: a three-way spread of piercing blasts (30 energy)', 'Ultimate: Atomic Overdrive — a wider, stronger beam', 'Drains 9.5 energy/s; at zero energy: MELTDOWN (lose 20% health, exhausted 10 s)', 'Enter: hold T from Base Form or Maximum Power (needs a full charge from Base Form)'],
+  },
+  corrupted: {
+    id: 'corrupted', name: 'Corrupted Colton', playable: true, chapter: 3,
+    speed: 1.34, dmg: 2.15, jump: 1.42, armor: 55, drain: 0, hpDrain: 2.4, color: 0xb04cff, glow: 4.4, hair: 0xc070ff,
+    desc: 'The corrupted fragment Colton kept from the Zero Point. Corrupted Colton hits harder than Atomic Zero, but it feeds on him instead of on energy: it burns his health every second and gives a little back for every hit he lands. Energy recharges normally in this form. If his health falls too low, the corruption throws him out.',
+    traits: ['+115% damage, +34% speed', 'Heavy super armour', 'Burns 2.4% of max health per second instead of energy', 'Lifesteal: landed hits heal 18% of their damage', 'Void Pulse: landed hits set off a small corrupted shock', 'Void Blast: a three-way spread of corrupted blasts (30 energy)', 'Ultimate: Corrupted Overdrive', 'Reverts on its own below 15% health (exhausted 8 s)', 'Enter: hold T while in Atomic Zero, with at least 35% health. Unlocked by keeping the corrupted fragment at the end of Chapter 3'],
   },
 };
 

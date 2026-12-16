@@ -313,7 +313,7 @@ export class Atmosphere {
     if (this.rift !== this.riftTarget) {
       this.rift += Math.sign(this.riftTarget - this.rift) * Math.min(Math.abs(this.riftTarget - this.rift), dt * 0.7);
     }
-    this.voidGroup.visible = this.rift > 0.02;
+    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured;
     if (this.voidGroup.visible) {
       const t = this.uniforms.uTime.value;
       for (const r of this.voidRocks) {

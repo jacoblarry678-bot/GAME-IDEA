@@ -54,8 +54,13 @@ export class Actor {
     const col = this.game.col;
     if (!this.flying) this.vel.y -= GRAVITY * this.gravityScale * dt;
     const wasGrounded = this.grounded;
+    const px = this.pos.x, pz = this.pos.z;
     this.pos.x += this.vel.x * dt;
     this.pos.z += this.vel.z * dt;
+    // on floating islands, AI-driven walkers stop at the edge instead of strolling into the void
+    if (col.edgeGuard && wasGrounded && !this.flying && this.guardsEdges() && col.groundHeight(this.pos.x, this.pos.z, this.pos.y, this.radius * 0.5, 0.7) < this.pos.y - 2.5) {
+      this.pos.x = px; this.pos.z = pz; this.vel.x = 0; this.vel.z = 0;
+    }
     this.pos.y += this.vel.y * dt;
     if (this.vel.y > 0) {
       const ceil = col.ceiling(this.pos.x, this.pos.z, this.pos.y + 0.5, this.radius * 0.8);
@@ -78,7 +83,12 @@ export class Actor {
       this.grounded = false;
     }
     col.resolve(this.pos, this.radius, this.height);
-    if (this.pos.y < -20) { this.pos.y = 2; this.vel.set(0, 0, 0); }
+    if (this.pos.y < col.floor - 20) { this.pos.y = col.floor + 2; this.vel.set(0, 0, 0); }
+  }
+
+  /** Whether ledge-guarding applies right now (never to the hero you control, nor to anyone sent flying). */
+  guardsEdges() {
+    return this !== this.game.player && this.alive && !['hitstun', 'launched', 'down', 'dead'].includes(this.state);
   }
 
   onLand() { this.airHits = 0; }

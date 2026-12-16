@@ -413,7 +413,7 @@ export class EchoMason extends Echo {
     const atk = hit.attacker;
     const winded = this.state === 'stunned' || this.move?.name === 'winded' || this.guardBroken > 0;
     const frontal = hit.dir ? -(hit.dir.x * this.forward.x + hit.dir.z * this.forward.z) > 0.25 : true;
-    const piercing = hit.type === 'heavy' || hit.unblockable || atk?.form === 'atomic' || atk?.overT > 0 && hit.type === 'heavy';
+    const piercing = hit.type === 'heavy' || hit.unblockable || atk?.atomicLike || atk?.overT > 0 && hit.type === 'heavy';
     if (frontal && !winded && !this.move?.open) {
       if (!piercing) {
         g.fx.burst(this.center.addScaledVector(this.forward, 0.9), 8, 0xffc84a, { speed: 5, size: 0.3 });
@@ -424,7 +424,7 @@ export class EchoMason extends Echo {
         return 'blocked';
       }
       // heavy hits grind the guard down and only half gets through
-      this.guard -= hit.dmg * (atk?.form === 'atomic' ? 2 : 1.2);
+      this.guard -= hit.dmg * (atk?.atomicLike ? 2 : 1.2);
       hit.dmg *= 0.5;
       if (this.guard <= 0) this.breakGuard();
     }

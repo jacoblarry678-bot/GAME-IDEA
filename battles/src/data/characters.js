@@ -5,6 +5,7 @@
  *   companion – fights beside you as an AI ally
  *   boss      – encountered as a boss variant
  *   echo      – fought as a hostile alternate-timeline Echo variant
+ *   variant   – a corrupted version of Colton from a broken timeline (enemy)
  *   ally      – a non-combat ally (story and services)
  *   planned   – designed for later builds, not implemented
  *   secret    – hidden until discovered (also planned)
@@ -18,6 +19,14 @@ export const ROSTER = [
     detail: 'Met in this build as Rift Master Ezra — an alternate-timeline variant and the three-phase boss of Chapter 1.' },
   { id: 'bryar', name: 'Bryar Devine', style: 'Strategic combat and equipment upgrades', status: 'ally', look: 'bryar',
     detail: 'Runs an underground workshop beneath the construction site in Chapter 2, turning Glitch Shards into upgrades for both heroes. Not yet playable.' },
+  { id: 'zero', name: 'Corrupted Zero Colton', style: 'Adaptation, timeline splitting and corruption', status: 'boss', look: 'zeroColton',
+    detail: 'The Chapter 3 boss: Colton from a timeline where the fragment broke him. His shell adapts to whatever kind of attack you lean on; in Phase II he splits into copies tethered to a broken clock; in Phase III he turns Atomic Zero corrupt and fills you with corruption. Your Chapter 2 choice changes the last phase.' },
+  { id: 'burnout', name: 'Burnout Colton', style: 'Stuck in Maximum Power', status: 'variant', look: 'burnoutColton',
+    detail: 'A Colton who could never power down. Every attack builds heat; at full heat he overheats and is wide open.' },
+  { id: 'hollow', name: 'Hollow Colton', style: 'A mimic with nothing left but the fight', status: 'variant', look: 'hollowColton',
+    detail: 'Copies the last kind of attack you used, and blocks any kind you repeat three times in a row.' },
+  { id: 'riftc', name: 'Rift Colton', style: 'Lost between portals', status: 'variant', look: 'riftColton',
+    detail: 'Blinks through portals with a purple ring marking where he lands. Three blinks in a row leave him rift-sick and vulnerable. Summons Glitchlings through doors.' },
   { id: 'paisley', name: 'Paisley Robinson', style: 'Mysterious supernatural abilities and illusions', status: 'planned' },
   { id: 'brady', name: 'Brady', style: 'Devil\'s Hand abilities and corrupted energy', status: 'planned' },
   { id: 'gavin', name: 'Gavin', style: 'Unpredictable abilities and allegiance mechanics', status: 'planned' },
@@ -43,18 +52,19 @@ export const STATUS_LABEL = {
   companion: 'AI companion',
   boss: 'Boss variant',
   echo: 'Echo variant (enemy)',
+  variant: 'Corrupted Colton (enemy)',
   ally: 'Ally — not playable',
   planned: 'Not in this build',
   secret: 'Secret — not in this build',
 };
 
-/** Worlds for the Multiverse screen. Only Battle City exists in this build. */
+/** Worlds for the Multiverse screen. Battle City and the first part of the Fractured Multiverse exist in this build. */
 export const WORLDS = [
   { id: 'battlecity', name: 'Battle City', desc: 'One district of the city: streets, rooftops, the plaza, a construction site, a park — fully destructible — and Bryar\'s underground workshop.', available: true },
   { id: 'original', name: 'The Original World', desc: 'A nostalgic take on the early Battles universe.', available: false },
   { id: 'afterlife', name: 'The Gaming Afterlife', desc: 'Floating platforms, glowing blue triangles and forgotten memories.', available: false },
   { id: 'spored', name: 'The Spored Universe', desc: 'An abandoned world of enormous fungal structures.', available: false },
-  { id: 'fractured', name: 'The Fractured Multiverse', desc: 'A shifting landscape of destroyed timelines.', available: false },
+  { id: 'fractured', name: 'The Fractured Multiverse', desc: 'A shifting landscape of destroyed timelines. In this build: its first stretch — seven floating islands of broken seconds (a frozen fight, an endless fire, a grey street, a door graveyard, a quiet bench) around the Zero Point.', available: true },
   { id: 'temple', name: 'The Ancient Temple', desc: 'Resting place of the Devil\'s Hand: puzzles and guardians.', available: false },
   { id: 'forgotten', name: 'The Forgotten Dimension', desc: 'An unfinished reality of deleted timelines.', available: false },
   { id: 'shorts', name: 'Animated Shorts Universe', desc: 'A comedic bonus world.', available: false },

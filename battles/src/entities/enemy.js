@@ -9,10 +9,15 @@ import { damp, wrapAngle, rand, clamp } from '../core/util.js';
  *  - Glitchling: fast melee skirmisher, attacks in pairs at most.
  *  - Rift Sentry: hovering drone that keeps its distance and fires bolts.
  *  - Shard Brute: armoured heavy; light hits don't flinch it; unblockable smash.
+ *  - Rewind Wraith (Chapter 3): every few seconds it snaps back to where it was
+ *    three seconds ago and takes back the health it lost there. A heavy hit,
+ *    a launch or a spike breaks its clock for a few seconds.
  */
 export const ENEMY_TYPES = {
   glitchling: { name: 'Glitchling', hp: 75, speed: 5.4, poise: 18, xp: 22, look: 'glitchling', attack: { anim: 'claw', range: 2.0, windup: 0.42, dur: 0.75, dmg: 15, knock: 3, cd: [1.2, 2.2] } },
   sentry: { name: 'Rift Sentry', hp: 60, speed: 6.5, poise: 30, xp: 28, flying: true, hover: 4.8, attack: { range: 24, windup: 0.75, dmg: 13, cd: [2.2, 3.2] } },
+  // Chapter 3: rewinds itself to where it stood three seconds ago, health and all
+  wraith: { name: 'Rewind Wraith', hp: 120, speed: 6.0, poise: 24, xp: 34, look: 'wraith', attack: { anim: 'claw', range: 2.2, windup: 0.4, dur: 0.72, dmg: 16, knock: 4, cd: [1.0, 1.9] } },
   brute: { name: 'Shard Brute', hp: 300, speed: 3.7, poise: 140, armor: 26, xp: 70, look: 'brute', radius: 0.9, height: 3.0, attack: { anim: 'smash', range: 3.4, windup: 0.95, dur: 1.4, dmg: 30, aoe: 3.8, unblockable: true, cd: [2.4, 3.4] } },
 };
 
@@ -384,3 +389,88 @@ export class RiftAnchor extends Actor {
   }
   dispose() { this.rig.dispose(); this.mat.dispose(); }
 }
+
+// =================================================================== Rewind Wraith
+export class Wraith extends Enemy {
+  constructor(game, type, opts = {}) {
+    super(game, 'wraith', opts);
+    this.hist = []; this.histT = 0;
+    this.rewindCd = rand(4, 6);
+    this.clockBroken = 0;
+    this.rig.setGlow(1.2, 0x6ad8ff);
+    const mk = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    mk.rotation.x = -Math.PI / 2;
+    mk.visible = false;
+    game.scene.add(mk);
+    this.marker = mk;
+  }
+
+  update(dt) {
+    if (this.alive && this.spawnT <= 0 && this.hitstop <= 0) this.tickClock(dt);
+    if (!this.alive) this.marker.visible = false;
+    super.update(dt);
+  }
+
+  tickClock(dt) {
+    const g = this.game;
+    if (this.clockBroken > 0) {
+      this.clockBroken -= dt;
+      this.marker.visible = false;
+      if (Math.random() < dt * 8) g.fx.burst(this.center, 1, 0xff6a8a, { speed: 2, size: 0.2, tri: true });
+      return;
+    }
+    this.histT -= dt;
+    if (this.histT <= 0) {
+      this.histT = 0.2;
+      this.hist.push({ t: g.time, pos: this.pos.clone(), hp: this.hp });
+      while (this.hist.length && g.time - this.hist[0].t > 3.2) this.hist.shift();
+    }
+    const past = this.hist[0];
+    if (past) {
+      this.marker.visible = true;
+      this.marker.position.set(past.pos.x, past.pos.y + 0.06, past.pos.z);
+      this.marker.material.opacity = 0.35 + 0.3 * Math.sin(g.time * 8);
+    }
+    this.rewindCd -= dt;
+    if (this.rewindCd <= 0 && past && g.time - past.t > 2.4 && !['hitstun', 'launched', 'down'].includes(this.state) && !this.attack) this.rewind(past);
+  }
+
+  rewind(past) {
+    const g = this.game;
+    const gy = g.col.groundHeight(past.pos.x, past.pos.z, past.pos.y + 0.5, 0.4);
+    if (Math.abs(gy - past.pos.y) > 0.5) { this.rewindCd = 1; this.hist = []; return; }
+    const from = this.center;
+    const healed = Math.max(0, past.hp - this.hp);
+    this.pos.copy(past.pos); this.vel.set(0, 0, 0);
+    if (healed > 0) { this.hp = past.hp; g.ui.damageNumber(this.center, healed, 'heal'); }
+    g.fx.beam(from, this.center, 0.25, 0x6ad8ff, 0.35);
+    g.fx.burst(from, 14, 0x6ad8ff, { speed: 5, size: 0.3, tri: true });
+    g.fx.ring(this.pos.clone().setY(this.pos.y + 0.1), 0x6ad8ff, 0.4, 2.6, 0.4);
+    g.audio.play('glitch', { at: this.pos, pitch: 1.7, vol: 0.5 });
+    this.hist = []; this.rewindCd = rand(4.5, 6.5);
+    g.events.emit('wraithRewind', this);
+    if (!g._wraithTip && healed > 0) { g._wraithTip = true; g.popup('The Wraith rewound — heavy hits or launches break its clock', 'warn'); }
+  }
+
+  receive(hit) {
+    const r = super.receive(hit);
+    if (r === 'hit' && this.alive && (hit.type === 'heavy' || hit.launch > 0 || hit.spike)) this.breakClock();
+    return r;
+  }
+
+  breakClock() {
+    const g = this.game;
+    if (this.clockBroken <= 0) {
+      g.fx.burst(this.center, 18, 0xff6a8a, { speed: 7, size: 0.35, tri: true });
+      g.audio.play('glitch', { at: this.pos, pitch: 0.6, vol: 0.4, minGap: 80 });
+      g.events.emit('clockBroken', this);
+    }
+    this.clockBroken = 3.2;
+    this.hist = [];
+    this.rewindCd = Math.max(this.rewindCd, 3.4);
+  }
+
+  dispose() { this.marker.removeFromParent(); this.marker.geometry.dispose(); this.marker.material.dispose(); super.dispose?.(); }
+}
+
+export const ENEMY_CLASSES = { wraith: Wraith };

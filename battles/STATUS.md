@@ -34,6 +34,22 @@ working unless it can be played.
 | Music, lore, achievements | ✅ 6 new procedural tracks (Chapter 2 exploration, Echo fights, the workshop, three Raylee phases), 3 new lore pages, 16 new achievements | `audio/music.js`, `data/lore.js` |
 | Sandbox / free roam | ✅ Sandbox adds Echo variants, Darth Raylee and her starting phase, starting as Isaiah, and starting in Atomic Zero. Free roam has switching; Atomic Zero and the workshop unlock there once you reach them in the story | `game/game.js` |
 
+## Chapter 3 — The Broken Timeline
+
+| Feature | Status | Where |
+|---|---|---|
+| Chapter 3 story | ✅ A late-night opening in the plaza, the rift gate, arrival in the Fractured Multiverse, a Rewind Wraith ambush on the frozen island, Timeline Lock 1, Burnout Colton, Hollow Colton, Rift Colton, Timeline Lock 2, then Corrupted Zero Colton at the Zero Point. Cutscenes can be skipped. Can be started from New Game (level 8, Atomic Zero; asks for a Chapter 2 choice if none is saved) or from the Chapter 2 end card | `game/chapter3.js`, `game/cinematics3.js`, `data/story3.js` |
+| The Fractured Multiverse | ✅ A separate zone: 7 main islands of broken timelines (a street, a frozen fight, an endless fire, a grey street of hollow people, a door graveyard, a centre stone and the Zero Point) plus a lower ledge, stepping stones and a quiet island. Void falls (−10% health, back to the last solid ground; enemies that fall are destroyed), phasing bridges, Timeline Locks that rewind bridges into place, a rift spring, floating debris, its own music. The AI keeps enemies from walking off edges, and your partner warps after you if stranded | `world/fractured.js`, `world/collision.js` |
+| Rewind Wraith (new enemy) | ✅ Records the last 3 seconds and snaps back, taking back the health it lost; a ring shows where it will return to. Heavy hits, launchers and spikes break its clock for 3 s | `entities/enemy.js` |
+| Corrupted Coltons (elites) | ✅ Burnout Colton (every attack builds heat; at 100% he overheats and takes 60% more damage), Hollow Colton (copies your last attack type and blocks any type you repeat three times), Rift Colton (blinks with a telegraphed landing ring, portal volleys, summons; three blinks leave him rift-sick) | `entities/variants.js` |
+| Corrupted Zero Colton (3 phases) | ✅ Phase I: an adaptive shell — use one attack type (light, heavy or energy) six times in eight hits and it takes only 30%. Phase II: he splits into two copies and is tethered to a broken clock; he takes half damage while a copy stands, shattering both stuns him and he splits again later. Phase III: Corrupted Atomic — purple pools and his attacks fill your Corruption meter, which bursts at 100%; a jumpable beam, Zero Nova (then he overheats) and falling pillars | `entities/zero-colton.js` |
+| Chapter 2 choice matters | ✅ If you restored Raylee, she appears in Phase III, strikes him every few seconds and cleanses your corruption. If you took her power, corruption builds 20% slower and a burst hurts him instead of you | `entities/zero-colton.js` |
+| Corrupted Colton form | ✅ Hold T in Atomic Zero (at least 35% health). Damage ×2.15, heavy armour, no energy drain; burns 2.4% health a second, 18% lifesteal, Void Pulse and Void Blast, Corrupted Overdrive. Throws you out below 15% health | `data/forms.js`, `entities/player.js` |
+| End-of-chapter choice | ✅ Keep the fragment (unlocks Corrupted Colton) or give it to Bryar (+150 shards and the Zero Anchor upgrade: more damage, slower transformation drain). Saved in the save and the profile. Later chapters that would react to it are **not** built | `game/game.js`, `game/upgrades.js` |
+| Collectibles, music, achievements | ✅ 6 Memory Shards, 3 lore pages, a secret (the quiet timeline), 4 new procedural tracks (the zone and three Zero Colton phases), 15 new achievements | `world/fractured.js`, `audio/music.js`, `data/lore.js` |
+| Sandbox / free roam | ✅ Sandbox adds Rewind Wraiths, the three corrupted Coltons, Zero Colton (fought at the Zero Point) and starting as Corrupted Colton after Chapter 3. After Chapter 3 the plaza's rift gate stays open in free roam, and the Multiverse screen can start free roam in the zone, with Wraith ambushes on the islands | `game/game.js`, `ui/menus.js` |
+| Saves | ✅ Saving works inside the zone (not during fights): which zone you are in, the bridges and the locks are stored | `world/fractured.js` |
+
 Save files are now version 2. Version 1 saves from the Chapter 1 build are
 upgraded when they load.
 
@@ -48,7 +64,7 @@ upgraded when they load.
 - **Day/night cycle, rain and lightning, fog, bloom**, and a colour grade with glitch and aberration effects. Graphics modes: Quality, Performance and Minimal.
 - **Dynamic soundtrack.** Original procedural music: menu theme, exploration, combat, a Maximum Power layer, three boss phases and an emotional theme. It reacts to combat, transformation and boss phases. Tracks unlock into the soundtrack gallery.
 - **GAME VOICE** lines are read by the browser's speech synthesis. You can turn this off.
-- **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, and the Origins Season Two concept archive. There are also 11 lore pages and 43 achievements. There is no pay-to-win and there are no loot boxes.
+- **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, and the Origins Season Two concept archive. There are also 14 lore pages, 6 Memory Shards and 57 achievements. There is no pay-to-win and there are no loot boxes.
 - Settings for graphics, FOV, camera shake, volumes, GAME VOICE, difficulty (Story, Normal, Hard), sensitivity, invert Y, subtitles and tutorial hints.
 
 ## Not in this build (planned only)
@@ -56,10 +72,10 @@ upgraded when they load.
 These features appear in menus as information, always marked
 **"Not in this build"**:
 
-- Other worlds: Original World, Gaming Afterlife, Spored Universe, Fractured Multiverse, Ancient Temple, Forgotten Dimension, Animated Shorts Universe.
+- Other worlds: Original World, Gaming Afterlife, Spored Universe, Ancient Temple, Forgotten Dimension, Animated Shorts Universe. Only the first part of the Fractured Multiverse is built.
 - Playable characters other than Colton and Isaiah. Zander, Gabe and Mason appear only as enemy Echo variants, Raylee only as a boss, and Bryar only as the workshop ally.
-- Transformations beyond Base, Maximum Power and Atomic Zero: Gaming Afterlife, Omnipotent God 1–12, Corrupted Colton, Forgotten God.
-- Chapters 3–12, the other bosses, alliances and the multiple endings. The Chapter 2 choice is saved, but nothing that reacts to it later exists yet.
+- Transformations beyond Base, Maximum Power, Atomic Zero and Corrupted Colton: Gaming Afterlife, Omnipotent God 1–12, Forgotten God.
+- Chapters 4–12, the other bosses, alliances and the multiple endings. The Chapter 2 choice changes the Chapter 3 boss fight; the Chapter 3 choice is saved, but nothing that reacts to it later exists yet.
 - Multiplayer in any form: co-op, arena, royale, raids.
 - Character creator, skill trees, cosmetics, mastery.
 - Full voice acting. Dialogue is subtitled with short synthesized "voice blips", and GAME VOICE uses speech synthesis.

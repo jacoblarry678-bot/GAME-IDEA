@@ -1,7 +1,8 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–2
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–3
 
 A playable third-person action game in the browser (three.js), set in one
-destructible Battle City district and the underground workshop beneath it.
+destructible Battle City district, the underground workshop beneath it, and
+the first stretch of the Fractured Multiverse.
 
 - **Chapter 1 — The First Glitch.** You play Colton, with Isaiah fighting
   beside you. It ends in a three-phase fight against **Rift Master Ezra**.
@@ -10,6 +11,14 @@ destructible Battle City district and the underground workshop beneath it.
   through the fracture. Colton gains **Atomic Zero**, and Bryar's workshop
   turns Glitch Shards into upgrades. The chapter ends with a three-phase fight
   against **Darth Raylee** and a choice that is saved.
+- **Chapter 3 — The Broken Timeline.** A rift gate in the plaza leads to the
+  **Fractured Multiverse**: floating islands made of broken timelines, with
+  void falls, phasing bridges and Timeline Locks. Colton fights Rewind
+  Wraiths and three corrupted versions of himself (Burnout, Hollow and Rift
+  Colton), then **Corrupted Zero Colton**, a three-phase boss who adapts to
+  your attacks, splits into copies and corrupts you. Your Chapter 2 choice
+  changes the last phase. A second choice can unlock the **Corrupted Colton**
+  form.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -20,8 +29,8 @@ destructible Battle City district and the underground workshop beneath it.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so does Chapter 2. Other worlds, the rest of
-the roster, higher transformations, Chapters 3–12 and multiplayer are **not**
+vertical-slice list works, and so do Chapters 2 and 3. Other worlds, the rest
+of the roster, higher transformations, Chapters 4–12 and multiplayer are **not**
 built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -77,6 +86,17 @@ fast. If energy runs out while you are in it you suffer a **meltdown**: you are
 exhausted for 10 seconds and lose 20% of your max health until you respawn.
 Drop out with a tap of T before that happens.
 
+**Corrupted Colton** (Chapter 3, if you keep the corrupted fragment): hold T
+while in Atomic Zero with at least 35% health. It hits harder than Atomic Zero
+and uses no energy. Instead it burns 2.4% of your health every second, and
+landed hits heal you a little. Below 15% health it throws you out and leaves
+you exhausted.
+
+**The Fractured Multiverse.** Falling off an island costs 10% health and puts
+you back on the last solid ground. Enemies that fall are gone for good. Stand
+in a Timeline Lock's circle to rewind a bridge into place; enemies inside the
+circle slow it down. Phasing bridges flicker out every few seconds.
+
 **Isaiah** plays defensively. His blocks refill energy, and his heavy
 finisher is a shield hammer. F raises a Barrier Dome that destroys enemy
 projectiles and halves the damage taken by heroes inside it. E fires three
@@ -95,12 +115,15 @@ src/
   core/             engine (renderer + post FX), input, settings, saves/profile, utils
   audio/            synthesized SFX, dynamic procedural music, GAME VOICE (speech synthesis)
   world/            district layout, destructible instanced city, collision, sky/weather,
-                    props, portals, secrets, Bryar's underground lab
+                    props, portals, secrets, Bryar's underground lab, the Fractured
+                    Multiverse islands (fractured.js)
   combat/           hit resolution, melee/blast/sweep shapes, projectiles, particle FX
   entities/         actor base, procedural rig + animations, player (Colton), Isaiah player,
-                    companions (Isaiah AI, Colton AI), enemies, Ezra, Echo variants, Raylee
+                    companions (Isaiah AI, Colton AI), enemies (incl. Rewind Wraith), Ezra,
+                    Echo variants, Raylee, corrupted Coltons (variants.js), Zero Colton
   game/             session (game.js), camera, cutscene director + sequences (cinematics,
-                    cinematics2), missions (mission.js = Ch1 + chapter table, chapter2.js),
+                    cinematics2, cinematics3), missions (mission.js = Ch1 + chapter table,
+                    chapter2.js, chapter3.js),
                     party switching, workshop upgrades
   data/             forms, roster/worlds, story dialogue, lore, secrets, achievements
   ui/               HUD + overlays, menus (main, pause, settings, extras), triangle FX
@@ -111,11 +134,13 @@ The code is set up for later expansion:
 
 - A new character is a `CHARACTER_LOOKS` entry plus a subclass of `Actor`.
 - A form is an entry in `FORMS`.
-- A chapter is a step table like `chapter2.js`, registered in `CHAPTERS` in `mission.js`.
+- A chapter is a step table like `chapter2.js` or `chapter3.js`, registered in `CHAPTERS` in `mission.js`.
 - A playable character is a `Player` subclass (see `isaiah-player.js`) plus a
   body pair in `party.js`.
 - A cutscene is a generator function in `cinematics.js`.
-- A world is a module that builds into a `CollisionWorld` and the scene.
+- A world is a module that builds into a `CollisionWorld` and the scene. `lab.js`
+  and `fractured.js` are examples: each owns a zone, toggles the city off and
+  on, and saves its own state.
 
 ## Testing
 
@@ -123,11 +148,12 @@ The code is set up for later expansion:
 npm run build && npm run preview &
 node tools/e2e.mjs      # full flow: menus → Chapter 1 → boss phases → save/load → sandbox → free roam
 node tools/e2e2.mjs     # Chapter 2: switching, Isaiah, echoes, lab + workshop, Atomic Zero, Raylee, choice, save/load
+node tools/e2e3.mjs     # Chapter 3: rift gate, void falls, Wraiths, Timeline Locks, corrupted Coltons, Zero Colton, choice, Corrupted form
 node tools/smoke.mjs    # quick boot check
 ```
 
-Both tests run in headless Chromium with the software renderer. They need
+The tests run in headless Chromium with the software renderer. They need
 Playwright installed and drive the game through `window.__battles`. To keep
 the run short, the e2e tests use debug hooks: `game.debugDamage`,
-`game.debugTeleport` and `game.flushTalk` (finishes queued dialogue). Movement, attacks, aiming, portals, transformation,
+`game.debugTeleport` and `game.flushTalk` (finishes queued dialogue). The Chapter 3 test also shortens the Timeline Lock timers. Movement, attacks, aiming, portals, transformation,
 pausing and the menus all go through real input.

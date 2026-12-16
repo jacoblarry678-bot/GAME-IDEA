@@ -81,10 +81,12 @@ export class App {
     this.input.wantLock = true; this.input.freeLook = true;
     this.input.requestLock();
   }
-  newGame(chapter = 1) {
+  /** `choices` carries earlier chapters' decisions (Chapter 3 reacts to the Chapter 2 choice). */
+  newGame(chapter = 1, choices = null) {
+    if (chapter === 3 && !choices?.raylee) choices = { ...(choices || {}), raylee: this.profile.data.choices?.raylee || 'restore' };
     if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; this.onModal(false); }
     if (this.state !== 'menu') this.game.stop();
-    this.beginPlay(); this.game.start('story', { chapter });
+    this.beginPlay(); this.game.start('story', { chapter, choices: choices || {} });
   }
   loadSave(s) { this.beginPlay(); this.game.start(s.mode === 'freeroam' ? 'freeroam' : 'story', { save: s }); this.ui.toast('Game loaded', 'save'); }
   startFreeRoam(opts) { this.beginPlay(); this.game.start('freeroam', opts); }
@@ -147,9 +149,12 @@ export class App {
       ['Lore pages', `${Object.keys(p.lore).length} / ${LORE.length}`],
       ['Achievements', Object.keys(p.achievements).length],
     ];
-    if (ch === 2) {
-      const pick = g.choices?.raylee;
-      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned], ['Your choice', pick === 'restore' ? 'Restored Raylee' : pick === 'absorb' ? 'Took her power' : '—']);
+    const rl = (pick) => (pick === 'restore' ? 'Restored Raylee' : pick === 'absorb' ? 'Took her power' : '—');
+    if (ch === 2) stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned], ['Your choice', rl(g.choices?.raylee)]);
+    if (ch === 3) {
+      const f = g.choices?.fragment;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned], ['Chapter 2 choice', rl(g.choices?.raylee)], ['Chapter 3 choice', f === 'keep' ? 'Kept the fragment' : f === 'give' ? 'Gave it to Bryar' : '—'],
+        ['Memory Shards', `${g.fractured.memoriesFound} / 6`]);
     }
     this.menus.endCard(stats, ch);
   }

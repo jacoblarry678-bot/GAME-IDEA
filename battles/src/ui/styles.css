@@ -168,7 +168,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: 0.08em; margin: 0; fon
 .toast .big { display: block; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); font-size: 13px; }
 @keyframes toast { 0% { opacity: 0; transform: translateX(-20px); } 6% { opacity: 1; transform: none; } 88% { opacity: 1; } 100% { opacity: 0; } }
 .dmg { position: absolute; font-weight: 800; font-size: 17px; text-shadow: 0 1px 3px #000; transform: translate(-50%, -50%); white-space: nowrap; }
-.dmg.heavy { font-size: 23px; color: var(--gold); } .dmg.hurt { color: var(--warn); } .dmg.normal { color: #fff; }
+.dmg.heavy { font-size: 23px; color: var(--gold); } .dmg.hurt { color: var(--warn); } .dmg.normal { color: #fff; } .dmg.heal { color: #6ad8ff; font-size: 15px; } .dmg.heal::before { content: '+'; }
 .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(255, 0, 40, 0.5)); opacity: 0; transition: opacity 0.4s; }
 .letterbox::before, .letterbox::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.5s; z-index: 6; }
 .letterbox::before { top: 0; } .letterbox::after { bottom: 0; }
@@ -268,3 +268,12 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: 0.08em; margin: 0; fon
   .abilities { grid-template-columns: repeat(4, 58px); } .meters { width: 250px; } .shards { bottom: 150px; }
 }
 .modal .box:has(.workshop), .modal .box:has(.choice) { width: min(780px, 94vw); }
+
+/* ---------- Chapter 3 */
+.bar.cor { height: 9px; margin-top: 4px; }
+.bar.cor .fill { background: linear-gradient(90deg, #5a1a9a, #c04cff); }
+.bar.cor .txt { font-size: 8px; letter-spacing: 0.25em; line-height: 9px; }
+.bar.cor.high .fill { background: linear-gradient(90deg, #a01a6a, #ff4f9a); animation: corpulse 0.5s infinite alternate; }
+@keyframes corpulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+.bar.en.corrupted .fill { background: linear-gradient(90deg, #6a2aff, #d08aff); }
+.bossbar.zero .n { color: #ff6a9a; text-shadow: 0 0 10px #a01a6a; }

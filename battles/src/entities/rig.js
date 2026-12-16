@@ -223,10 +223,19 @@ export class Rig {
   handPos(side, out = new THREE.Vector3()) { return this['hand' + side].getWorldPosition(out); }
   footPos(side, out = new THREE.Vector3()) { return this['foot' + side].getWorldPosition(out); }
 
+  /** Swap every material for one translucent glow (time ghosts, afterimages, split copies). */
+  ghostify(color = 0x9fd8ff, opacity = 0.35) {
+    const gm = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (const m of this.meshes) { m.material = gm; m.castShadow = false; m.userData.origMat = null; }
+    this.ghostMat = gm;
+    this.glowMats = [];
+    return gm;
+  }
+
   dispose() {
     this.root.removeFromParent();
     for (const m of this.meshes) m.geometry.dispose();
-    for (const m of [this.accentMat, this.eyeMat, this.hairMat]) m?.dispose();
+    for (const m of [this.accentMat, this.eyeMat, this.hairMat, this.ghostMat]) m?.dispose();
   }
 }
 
@@ -347,5 +356,12 @@ export const CHARACTER_LOOKS = {
   echoMason: { skin: 0x6a5a4e, hair: 0x080808, hairStyle: 'short', top: 0x14141e, shirt: 0x0a0a0e, coat: 0x1e1a10, pants: 0x0e0e12, shoes: 0x0a0a0a, accent: 0xffb81a, eye: 0xffc84a, gloves: 0x14120a, shards: true, scale: 1.24, build: { shoulders: 1.36, torso: 1.22, limbs: 1.15 } },
   raylee: { skin: 0xe6bfa0, hair: 0xe8dcc8, hairStyle: 'long', top: 0xe8e8f4, shirt: 0xc8c8dc, coat: 0xd8d8ec, pants: 0x3a3a4a, shoes: 0xe0e0e0, accent: 0xfff0a0, eye: 0xfff0a0, build: { shoulders: 0.92, torso: 0.95 } },
   darkRaylee: { skin: 0xd8b49a, hair: 0x140c1c, hairStyle: 'long', top: 0x0e0a14, shirt: 0x060408, coat: 0x1a1024, pants: 0x0a080e, shoes: 0x0a0a0a, accent: 0xfff0a0, eye: 0xfff0a0, gloves: 0x0e0a14, scale: 1.12, build: { shoulders: 0.95, torso: 0.95 } },
+  // Chapter 3 — corrupted versions of Colton from destroyed timelines (original designs)
+  hollowColton: { skin: 0xb4b4ba, hair: 0x8e8e96, hairStyle: 'spiky', top: 0xc2c2cc, shirt: 0x86868e, openJacket: true, pants: 0x66666e, shoes: 0xd0d0d0, accent: 0xe8ecff, eye: 0xffffff, hood: true },
+  burnoutColton: { skin: 0x8a5a44, hair: 0x2a0c04, hairStyle: 'spiky', top: 0x2a0a06, shirt: 0x120604, openJacket: true, pants: 0x1a0c08, shoes: 0x3a1a0a, accent: 0xff6a1a, eye: 0xffb040, hood: true, shards: true, build: { shoulders: 1.06 } },
+  riftColton: { skin: 0x9a8aa8, hair: 0x2a0e3a, hairStyle: 'spiky', top: 0x1a0e2a, shirt: 0x0c0614, openJacket: true, pants: 0x140c1e, shoes: 0x2a1a3a, accent: 0xc84cff, eye: 0xff4fd8, hood: true, build: { limbs: 1.02, torso: 0.96 } },
+  zeroColton: { skin: 0x5a4e62, hair: 0x0a0a0e, hairStyle: 'spiky', top: 0x0a0a10, shirt: 0x05050a, coat: 0x14101c, pants: 0x0a0a0e, shoes: 0x1a1a1e, accent: 0xa040ff, eye: 0xff2a6a, gloves: 0x0a0a10, shards: true, scale: 1.14, build: { shoulders: 1.12, torso: 1.04, limbs: 1.04 } },
+  wraith: { skin: 0x2a3a4a, headShape: 'tri', top: 0x18222e, pants: 0x101820, shoes: 0x0a0e12, accent: 0x6ad8ff, eye: 0xbff4ff, gloves: 0x1a2632, build: { limbs: 1.06, torso: 0.86 } },
+  hollowCitizen: { skin: 0xbcbcc0, hair: 0xa0a0a6, hairStyle: 'short', top: 0xc4c4c8, shirt: 0xb0b0b4, pants: 0x9a9aa0, shoes: 0xaaaaaa, accent: 0xdddddd, eye: 0xeeeeee },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },
 };

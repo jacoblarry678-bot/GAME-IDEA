@@ -11,6 +11,8 @@ export class CollisionWorld {
     this.hash = new Map();
     this.bound = bound; // district edge (the reality barrier)
     this.extraBound = null; // optional arena cylinder {x,z,r}
+    this.floor = 0; // implicit ground plane; the Fractured Multiverse drops it into the void
+    this.edgeGuard = false; // AI walkers stop at ledges (floating islands)
   }
 
   key(ix, iz) { return ix * 73856093 ^ iz * 19349663; }
@@ -41,7 +43,7 @@ export class CollisionWorld {
 
   /** Highest walkable surface under (x,z) at or below y+step. */
   groundHeight(x, z, y, r = 0.4, step = 0.6) {
-    let g = 0;
+    let g = this.floor;
     for (const b of this.near(x, z, r)) {
       if (b.maxY <= 0.01 || b.disabled) continue;
       if (x + r < b.minX || x - r > b.maxX || z + r < b.minZ || z - r > b.maxZ) continue;
@@ -99,7 +101,7 @@ export class CollisionWorld {
   raycast(o, d, maxT = 200, ignoreGround = false) {
     let best = null;
     if (!ignoreGround && d.y < -1e-6) {
-      const t = -o.y / d.y;
+      const t = (this.floor - o.y) / d.y;
       if (t > 0 && t < maxT) best = { t, nx: 0, ny: 1, nz: 0, box: null };
     }
     const ix = 1 / (d.x || 1e-9), iy = 1 / (d.y || 1e-9), iz = 1 / (d.z || 1e-9);

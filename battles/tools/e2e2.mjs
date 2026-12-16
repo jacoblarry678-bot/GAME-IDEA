@@ -227,12 +227,14 @@ await until(() => window.__battles.state === 'modal' && /CHAPTER 2 COMPLETE/.tes
 check('chapter 2 end card', await ev(() => window.__battles.profile.data.chapter2Complete && window.__battles.game.mission.step === 'complete' && /CHAPTER 2 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box').textContent)));
 check('achievements: echoes, beacons, raylee, chapter2', await ev(() => { const a = window.__battles.profile.data.achievements; return ['echoes', 'beacons', 'raylee', 'chapter2', 'switch', 'atomic', 'upgrade', 'restore_raylee'].every((k) => a[k]); }));
 await S('c2-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+check('end card offers Chapter 3', await ev(() => /Continue to Chapter 3/.test(document.querySelector('.modal:not(#pause) [data-i="0"]').textContent)));
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(500);
 check('keep exploring', await ev(() => window.__battles.state === 'playing'));
 
 // ---- save / continue
-for (let i = 0; i < 30 && !(await ev(() => window.__battles.game.canSave().ok)); i++) { await killAll(); await wait(500); }
+for (let i = 0; i < 60 && !(await ev(() => window.__battles.game.canSave().ok)); i++) { await killAll(); await wait(500); }
+console.log('   canSave:', JSON.stringify(await ev(() => { const g = window.__battles.game; return { ...g.canSave(), combatT: g.combatT, enemies: g.actors.filter((a) => a.team === 'enemy' && a.alive).map((a) => a.type || a.kind) }; })));
 await ev(() => window.__battles.pause()); await wait(300);
 await p.click('#pause [data-p=save]'); await wait(300);
 await p.click('#pause [data-s=slot2]'); await wait(300);

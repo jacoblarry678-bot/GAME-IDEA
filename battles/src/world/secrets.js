@@ -13,6 +13,8 @@ const LORE_SPOTS = {
   lore5: [80, 1.3, -60], lore6: [-66, 73.3, -66], lore7: [0, 1.3, -32], lore8: [-92, 141.3, 92],
   // Chapter 2: the underground facility, the park and the construction site
   lore9: [11, 1.3, 389], lore10: [62, 1.3, -86], lore11: [-62, 1.3, 70],
+  // Chapter 3: the Fractured Multiverse (zone origin x 420, island tops y 20)
+  lore12: [413, 21.3, 72], lore13: [446.5, 14.3, 52.5], lore14: [341.5, 24.3, 79.5],
 };
 
 function canvasTex(w, h, draw) {

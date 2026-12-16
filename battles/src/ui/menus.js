@@ -4,7 +4,6 @@ import { GRAPHICS_MODES, DIFFICULTY } from '../core/settings.js';
 import { CONTROLS_HELP } from '../core/input.js';
 import { ROSTER, STATUS_LABEL, WORLDS, MP_MODES } from '../data/characters.js';
 import { FORMS, ARCHIVE } from '../data/forms.js';
-import { UPGRADES } from '../game/upgrades.js';
 import { LORE, SECRETS, ACHIEVEMENTS } from '../data/lore.js';
 import { TRACKS, GALLERY } from '../audio/music.js';
 import { escapeHtml, fmtTime, pick } from '../core/util.js';
@@ -63,7 +62,7 @@ export class Menus {
     const latest = saves.latest();
     const items = [
       ['continue', 'Continue', latest ? `${esc(latest.location || 'Battle City')} · ${new Date(latest.savedAt).toLocaleString()}` : 'No save yet', !latest],
-      ['new', 'New Game', 'Chapter 1 or Chapter 2'],
+      ['new', 'New Game', 'Chapters 1–3'],
       ['multiverse', 'Multiverse', 'Battle City free roam'],
       ['multiplayer', 'Multiplayer', 'Not in this build'],
       ['sandbox', 'Sandbox', 'Custom battles'],
@@ -117,26 +116,38 @@ export class Menus {
     const chapters = [
       [1, 'Chapter 1 — The First Glitch', 'Battle City is coming apart. Find out why. Starts at level 1; Maximum Power is unlocked during the chapter.', P.chapter1Complete],
       [2, 'Chapter 2 — Return to Battle City', 'Alternate versions of your friends are coming through the fracture. Starts at level 5 with Maximum Power. Adds character switching, Atomic Zero, Bryar\'s workshop and Darth Raylee.', P.chapter2Complete],
+      [3, 'Chapter 3 — The Broken Timeline', 'Through a rift gate into the Fractured Multiverse, where Colton meets corrupted versions of himself. Starts at level 8 with Atomic Zero. Floating islands, Timeline Locks, three corrupted Coltons and Corrupted Zero Colton.', P.chapter3Complete],
     ];
-    b.innerHTML = `<p class="muted">Pick a chapter. Chapter 2 can be started directly. Cutscenes can be skipped with Enter. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
+    // Chapter 3 reacts to the Chapter 2 choice: use the saved one, or pick one here
+    const savedPick = P.choices?.raylee;
+    this.newRaylee = this.newRaylee || savedPick || 'restore';
+    const pickRow = ch === 3 ? `<div class="section-title">YOUR CHAPTER 2 CHOICE</div>
+      <p class="muted">${savedPick ? `Your saved choice from Chapter 2 is selected. ` : 'No Chapter 2 choice is saved on this profile — pick one. '}It changes the Chapter 3 boss fight.</p>
+      <div class="grid">${[['restore', 'Restored Raylee', 'She returns the favour: Raylee helps at the Zero Point and cleanses your corruption.'], ['absorb', 'Took her power', 'Corruption builds slower, and when it bursts it hurts Zero Colton instead of you.']].map(([id, n, d]) => `<div class="card click ${this.newRaylee === id ? 'sel' : ''}" data-rl="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
+    b.innerHTML = `<p class="muted">Pick a chapter. Every chapter can be started directly. Cutscenes can be skipped with Enter. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
       <div class="section-title">CHAPTER</div>
-      <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>
+      <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>${pickRow}
       <div class="section-title">DIFFICULTY</div>
       <div class="grid">${Object.entries(DIFFICULTY).map(([k, d]) => `<div class="card click ${k === diff ? 'sel' : ''}" data-d="${k}"><h3>${d.label}</h3><p>Damage taken ×${d.dmgTaken} · dealt ×${d.dmgDealt}</p></div>`).join('')}</div>
       <div class="actions" style="margin-top:20px"><button class="btn primary" data-act="start">Start Chapter ${ch}</button></div>`;
     b.querySelectorAll('[data-ch]').forEach((c) => { c.onclick = () => { this.click(); this.newChapter = +c.dataset.ch; this.newGameScreen(); }; });
     b.querySelectorAll('[data-d]').forEach((c) => { c.onclick = () => { this.click(); this.settings.set('difficulty', c.dataset.d); this.newGameScreen(); }; });
-    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch); };
+    b.querySelectorAll('[data-rl]').forEach((c) => { c.onclick = () => { this.click(); this.newRaylee = c.dataset.rl; this.newGameScreen(); }; });
+    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : null); };
   }
 
   multiverseScreen() {
     const b = this.screenBody;
     const tod = [['Night', 0.93], ['Dawn', 0.27], ['Day', 0.45], ['Dusk', 0.74]];
-    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Only Battle City exists in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
+    const P = this.profile.data;
+    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City and the first stretch of the Fractured Multiverse exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
       <div class="list">${WORLDS.map((w) => `<div class="card ${w.available ? '' : 'locked'}"><h3>${esc(w.name)} <span class="tag ${w.available ? 'ok' : 'no'}">${w.available ? 'Available' : 'Not in this build'}</span></h3><p>${esc(w.desc)}</p>
-        ${w.available ? `<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tod.map(([n, t]) => `<button class="btn small" data-t="${t}">Free roam — ${n}</button>`).join('')}</div>
+        ${w.id === 'fractured' ? (P.chapter3Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="fractured">Free roam — start in the Fractured Multiverse</button></div>
+        <p>Rewind Wraiths ambush you on the bigger islands. Six Memory Shards and three lore pages are hidden here, plus one quiet place. The rift gate on the first island goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 3 to roam here; after that the rift gate in the Battle City plaza leads in.</p>')
+        : w.available ? `<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tod.map(([n, t]) => `<button class="btn small" data-t="${t}">Free roam — ${n}</button>`).join('')}</div>
         <p>Glitch Rifts open around you as you explore; secrets, lore pages and the restoration terminal are all here. Press C to switch between Colton and Isaiah. ${this.formsNote()}</p>` : ''}</div>`).join('')}</div>`;
     b.querySelectorAll('[data-t]').forEach((x) => { x.onclick = () => { this.click(); this.app.startFreeRoam({ time: parseFloat(x.dataset.t) }); }; });
+    b.querySelectorAll('[data-zone]').forEach((x) => { x.onclick = () => { this.click(); this.app.startFreeRoam({ time: 0.93, zone: x.dataset.zone }); }; });
   }
 
   formsNote() {
@@ -145,33 +156,37 @@ export class Menus {
       P.forms.maxpower ? 'Maximum Power is unlocked.' : 'Maximum Power unlocks in Chapter 1.',
       P.forms.atomic || P.chapter2Complete ? 'Atomic Zero is unlocked.' : 'Atomic Zero unlocks in Chapter 2.',
       P.labFound ? 'Bryar\'s workshop is open (elevator at the construction site); shards you earn here are spent there.' : 'Bryar\'s workshop opens in Chapter 2.',
-    ].join(' ');
+      P.chapter3Complete ? 'The rift gate in the plaza leads to the Fractured Multiverse.' : '',
+      P.corruptedForm ? 'Corrupted Colton is unlocked (hold T in Atomic Zero).' : '',
+    ].filter(Boolean).join(' ');
   }
 
   multiplayerScreen() {
     this.screenBody.innerHTML = `<p class="muted"><b>Multiplayer is not in this build.</b> This vertical slice is single-player only. The modes below are part of the design and are listed so you know what is planned — none of them can be started yet. The code is split into modules (actors, combat, world, UI) so networked players can be added later.</p>
       <div class="grid">${MP_MODES.map(([n, d]) => `<div class="card locked"><h3>${esc(n)}</h3><p>${esc(d)}</p><p><span class="tag no">Not in this build</span></p></div>`).join('')}</div>
-      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, Ezra or Darth Raylee.</p>
+      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, corrupted Coltons, Ezra, Darth Raylee or Corrupted Zero Colton.</p>
       <button class="btn" data-act="sb">Open Sandbox</button>`;
     this.screenBody.querySelector('[data-act=sb]').onclick = () => { this.click(); this.open('sandbox'); };
   }
 
   sandboxScreen() {
     const prev = this.profile.data.sandbox || {};
-    const o = { glitchling: 4, sentry: 1, brute: 0, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
+    const corrOk = !!(this.profile.data.corruptedForm || this.profile.data.chapter3Complete);
+    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
     if (o.boss === true) o.boss = 'ezra'; if (o.boss === false) o.boss = 'none';
     if (o.startMax === true) o.startMax = 'maxpower'; if (o.startMax === false) o.startMax = 'none';
+    if (o.startMax === 'corrupted' && !corrOk) o.startMax = 'atomic';
     const b = this.screenBody;
     const num = (k, label, max) => `<div class="row"><label>${label}</label><span><input type="range" min="0" max="${max}" step="1" value="${o[k]}" data-k="${k}"><span class="val">${o[k]}</span></span></div>`;
     const chk = (k, label) => `<div class="row"><label>${label}</label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}></div>`;
     const sel = (k, label, opts) => `<div class="row"><label>${label}</label><select data-k="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
-    b.innerHTML = `<p class="muted">Build a custom battle in Battle City. Everything from Chapters 1 and 2 is available here, including Maximum Power, Atomic Zero and switching to Isaiah. Sandbox battles are not saved.</p>
-      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${chk('waves', 'Endless waves (respawn when cleared)')}
-      ${sel('echo', 'Echo variant (elite)', [['none', 'None'], ['zander', 'Echo Zander'], ['gabe', 'Echo Gabe'], ['mason', 'Echo Mason']])}
-      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)']])}
+    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–3 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point. Sandbox battles are not saved.</p>
+      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${chk('waves', 'Endless waves (respawn when cleared)')}
+      ${sel('echo', 'Elite', [['none', 'None'], ['zander', 'Echo Zander'], ['gabe', 'Echo Gabe'], ['mason', 'Echo Mason'], ['burnout', 'Burnout Colton'], ['hollow', 'Hollow Colton'], ['rift', 'Rift Colton']])}
+      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)']])}
       ${sel('bossPhase', 'Starting phase', [[1, 'Phase I'], [2, 'Phase II'], [3, 'Phase III']])}
       <div class="section-title">PLAYER</div>${chk('companion', 'Bring the second hero (C switches)')}${sel('playAs', 'Start as', [['colton', 'Colton'], ['isaiah', 'Isaiah']])}
-      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero']])}${chk('atomic', 'Atomic Zero available (hold T)')}${chk('infiniteEnergy', 'Infinite energy and meters')}
+      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : [])])}${chk('atomic', 'Atomic Zero available (hold T)')}${chk('infiniteEnergy', 'Infinite energy and meters')}
       <div class="section-title">ENVIRONMENT</div>
       ${sel('time', 'Time of day', [[0.92, 'Night'], [0.27, 'Dawn'], [0.45, 'Day'], [0.74, 'Dusk']])}
       ${sel('weather', 'Weather', [['clear', 'Clear'], ['rain', 'Storm']])}
@@ -186,23 +201,24 @@ export class Menus {
     });
     b.querySelector('[data-act=go]').onclick = () => {
       this.click();
-      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute === 0) { o.glitchling = 1; }
+      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith === 0) { o.glitchling = 1; }
       this.profile.data.sandbox = { ...o }; this.profile.save();
       const run = { ...o, boss: o.boss === 'none' ? false : o.boss, echo: o.echo === 'none' ? null : o.echo, startMax: o.startMax === 'none' ? false : o.startMax };
-      if (run.startMax === 'atomic') run.atomic = true;
+      if (run.startMax === 'atomic' || run.startMax === 'corrupted') run.atomic = true;
       this.app.startSandbox(run);
     };
   }
 
   charactersScreen() {
     const b = this.screenBody;
-    const tagCls = { playable: 'ok', companion: 'ally', boss: 'boss', echo: 'boss', ally: 'ally', planned: 'no', secret: 'secret' };
+    const tagCls = { playable: 'ok', companion: 'ally', boss: 'boss', echo: 'boss', variant: 'boss', ally: 'ally', planned: 'no', secret: 'secret' };
     const seenEzra = (this.profile.data.stats.bossesDefeated || 0) > 0 || this.profile.data.chapter1Complete;
-    b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra and Darth Raylee are boss variants; Zander, Gabe and Mason appear as hostile Echo variants from another timeline; Bryar runs the workshop. Everyone else is planned for later builds. Click a 3D character to view them.</p>
+    const seenZero = !!(this.profile.data.chapter3Complete || this.profile.data.achievements?.zero);
+    b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra, Darth Raylee and Corrupted Zero Colton are boss variants; Zander, Gabe and Mason appear as hostile Echo variants, and Burnout, Hollow and Rift Colton as corrupted Coltons from broken timelines; Bryar runs the workshop. Everyone else is planned for later builds. Click a 3D character to view them.</p>
       <div class="grid">${ROSTER.map((c) => {
         const secret = c.status === 'secret';
-        const hidden = c.id === 'ezra' && !seenEzra;
-        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? '<p>Reach the plaza in Chapter 1 to learn more.</p>' : ''}</div>`;
+        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero);
+        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
       }).join('')}</div>`;
     b.querySelectorAll('.card.click').forEach((c) => {
       c.onclick = () => {
@@ -219,13 +235,15 @@ export class Menus {
   formsScreen() {
     const b = this.screenBody;
     const unlocked = this.profile.data.forms;
-    b.innerHTML = `<p class="muted">Colton's transformations. Base Form, Maximum Power and Atomic Zero are fully playable in this build — each changes how he fights, not just how he looks. Higher forms are part of the planned campaign and are not implemented yet.</p>
-      ${['base', 'maxpower', 'atomic'].map((id) => {
+    b.innerHTML = `<p class="muted">Colton's transformations. Base Form, Maximum Power, Atomic Zero and Corrupted Colton are fully playable in this build — each changes how he fights, not just how he looks. Higher forms are part of the planned campaign and are not implemented yet.</p>
+      ${['base', 'maxpower', 'atomic', 'corrupted'].map((id) => {
         const f = FORMS[id];
-        const ok = !!unlocked[id] || (id === 'atomic' && this.profile.data.chapter2Complete);
+        const ok = !!unlocked[id] || (id === 'atomic' && this.profile.data.chapter2Complete) || (id === 'corrupted' && this.profile.data.corruptedForm);
         const cost = id === 'maxpower' ? `<p>Energy cost: needs a full transformation charge (filled by fighting); drains ${f.drain}/s while active. Tap T.</p>`
-          : id === 'atomic' ? `<p>Energy cost: hold T with a full charge, or hold T in Maximum Power for 25 energy. Drains ${f.drain}/s — running dry causes a meltdown: 10 s exhausted and 20% less max health until you next respawn.</p>` : '';
-        return `<div class="card click" data-f="${id}" style="margin-bottom:10px"><h3>${f.name} <span class="tag ${ok ? 'ok' : 'no'}">${ok ? 'Unlocked' : `Unlocks in Chapter ${f.chapter || 1}`}</span></h3><p>${esc(f.desc)}</p><p>${f.traits.map((t) => '▸ ' + esc(t)).join('<br>')}</p>${cost}</div>`;
+          : id === 'atomic' ? `<p>Energy cost: hold T with a full charge, or hold T in Maximum Power for 25 energy. Drains ${f.drain}/s — running dry causes a meltdown: 10 s exhausted and 20% less max health until you next respawn.</p>`
+          : id === 'corrupted' ? `<p>Cost: hold T in Atomic Zero with at least 35% health. Uses no energy — it drains ${f.hpDrain}% of your health per second instead, and attacks heal you a little. Below 15% health it throws you out and leaves you exhausted.</p>` : '';
+        const lockTxt = id === 'corrupted' ? 'Chapter 3 — keep the fragment' : `Unlocks in Chapter ${f.chapter || 1}`;
+        return `<div class="card click" data-f="${id}" style="margin-bottom:10px"><h3>${f.name} <span class="tag ${ok ? 'ok' : 'no'}">${ok ? 'Unlocked' : lockTxt}</span></h3><p>${esc(f.desc)}</p><p>${f.traits.map((t) => '▸ ' + esc(t)).join('<br>')}</p>${cost}</div>`;
       }).join('')}
       <div class="section-title">PLANNED FORMS</div>
       <div class="grid">${ARCHIVE.filter((f) => !FORMS[f.id]).map((f) => `<div class="card locked"><h3>${esc(f.name)}</h3><span class="tag no">Not in this build</span>${f.note ? `<p>${esc(f.note)}</p>` : ''}</div>`).join('')}</div>`;
@@ -275,7 +293,7 @@ export class Menus {
   loreTab(t) {
     const L = this.profile.data.lore;
     const n = LORE.filter((l) => L[l.id]).length;
-    t.innerHTML = `<p class="muted">${n} / ${LORE.length} pages found. Pages are hidden around Battle City — on streets, rooftops and stranger places.</p>` +
+    t.innerHTML = `<p class="muted">${n} / ${LORE.length} pages found. Pages are hidden around Battle City — on streets, rooftops and stranger places — and on the islands of the Fractured Multiverse.</p>` +
       LORE.map((l) => L[l.id] ? `<div class="card" style="margin-bottom:8px"><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p></div>` : `<div class="card locked" style="margin-bottom:8px"><h3>??? — missing page</h3></div>`).join('');
   }
 
@@ -297,15 +315,16 @@ export class Menus {
   }
 
   creditsHtml() {
-    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–2</h3>
+    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–3</h3>
       <p class="muted">A fan-made, alternate and non-canon game continuity inspired by The Battles Cinematic Universe by Benton Studios. Its story is original and does not alter, replace or interfere with the official films or any official Benton Studios project.</p>
       <p class="muted">Everything here — 3D models, the city, effects, the soundtrack and sound effects — is generated in code at runtime. Character designs are original stylised figures. Built with three.js.</p>
       <div class="section-title">WHAT THIS BUILD CONTAINS</div>
       <p class="muted">Chapter 1: one destructible Battle City district, playable Colton, third-person movement and camera, combat with combos, dodge, block/parry/counter, energy attacks, portals, Maximum Power, AI enemies, Isaiah as an AI companion and a three-phase boss (Rift Master Ezra).</p>
       <p class="muted">Chapter 2: Isaiah playable with his own defensive kit and free switching between the two heroes, Atomic Zero with meltdown risk, Echo variants of Zander, Gabe and Mason, Bryar's underground workshop with shard upgrades earned in play, a three-phase Darth Raylee fight with Light Beacons, and a saved end-of-chapter choice.</p>
+      <p class="muted">Chapter 3: the first stretch of the Fractured Multiverse — floating islands of broken timelines with void falls, phasing bridges and Timeline Locks — Rewind Wraiths, three corrupted Coltons (Burnout, Hollow and Rift), a three-phase Corrupted Zero Colton who adapts to your attacks, splits and corrupts you, the Corrupted Colton form, and a second saved choice. The Chapter 2 choice changes the Chapter 3 boss fight.</p>
       <p class="muted">Also: autosave and three manual save slots, Sandbox mode, free roam, secrets, lore and achievements.</p>
       <div class="section-title">NOT YET BUILT</div>
-      <p class="muted">Other worlds, the rest of the playable roster, further transformations, Chapters 3–12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 2 choice is saved, but later chapters that would react to it are not built.</p>`;
+      <p class="muted">Other worlds, the rest of the playable roster, further transformations, Chapters 4–12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 3 choice is saved, but the later chapters that would react to it are not built.</p>`;
   }
 
   // ---------------------------------------------------------------- settings (shared)
@@ -448,7 +467,14 @@ export class Menus {
     if (ch === 2) {
       this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 2 COMPLETE</h2><p>Battle City is quiet for one night. Two fragments are accounted for. The fracture is not closed — and whatever Raylee saw on the other side of it saw her back.</p>
         ${st}
-        <p class="muted">Chapters 3–12 are not in this build. Your choice is stored in this save. You can keep exploring: Glitch Rifts keep opening, the workshop stays open and there are secrets left to find.</p></div>`,
+        <p class="muted">Chapter 3 continues the story and reacts to your choice. You can start it now, or keep exploring first — Glitch Rifts keep opening, the workshop stays open, and Chapter 3 is also on the New Game screen.</p></div>`,
+      [['Continue to Chapter 3', () => this.app.newGame(3, { ...this.app.game.choices })], ['Keep exploring', null], ['Main menu', () => this.app.toMenu()]], { dismiss: 1 });
+      return;
+    }
+    if (ch === 3) {
+      this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 3 COMPLETE</h2><p>Zero Colton is gone, back into the Zero Point. Colton came out of the Fractured Multiverse still himself, with Isaiah next to him — and with the knowledge that someone has been collecting broken timelines.</p>
+        ${st}
+        <p class="muted">Chapters 4–12 are not in this build. Both of your choices are stored in this save. You can keep exploring: the rift gate in the plaza leads back to the Fractured Multiverse, Memory Shards are still out there, and the workshop stays open.</p></div>`,
       [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
       return;
     }
@@ -486,7 +512,7 @@ export class Menus {
         <h2>Glitch Shards: <span class="shard-count">${U.shards}</span></h2>
         <p class="muted">Shards drop from enemies, Echo variants and bosses. Upgrades apply to Colton and Isaiah and are kept in this save. Nothing here costs real money.</p>
         <p class="wmsg ${bad ? 'bad' : ''}">${esc(msg)}</p>
-        <div class="ulist">${UPGRADES.map((u) => {
+        <div class="ulist">${U.list.map((u) => {
           const t = U.tier(u.id), cost = U.nextCost(u.id), max = cost == null;
           const pips = u.costs.map((_, i) => `<i class="${i < t ? 'on' : ''}"></i>`).join('');
           return `<div class="urow"><div class="ui"><b>${esc(u.name)}</b> <span class="pips">${pips}</span><p>${esc(u.desc)}</p><p class="note">${esc(u.note)}</p></div>

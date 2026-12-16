@@ -11,6 +11,8 @@ export const UPGRADES = [
   { id: 'gauntlets', name: 'Impact Gauntlets', costs: [50, 100, 170], desc: '+8% melee damage per tier.', note: 'Bryar: "Punch the thing. Harder. That is the whole manual."' },
   { id: 'stabilizer', name: 'Rift Stabilizer', costs: [60, 130], desc: '-15% energy cost per tier for Blink, portals and Barrier Dome.', note: 'Bryar: "Portals are cheaper when they don\'t have to argue with physics."' },
   { id: 'capacitor', name: 'Charge Capacitor', costs: [60, 130], desc: '+20% transformation / Overcharge meter gain per tier.', note: 'Bryar: "Faster to power up. Not faster to calm down."' },
+  // Chapter 3: only if Colton gives the corrupted fragment to Bryar
+  { id: 'anchor', name: 'Zero Anchor', costs: [80, 160], requires: 'give', desc: '+8% damage per tier for both heroes; Colton\'s transformations drain 10% slower per tier.', note: 'Bryar: "Your corrupted twin\'s rock, sealed in a box. It hums. Ignore the humming."' },
   { id: 'matrix', name: 'Barrier Matrix', costs: [70, 140], desc: '+25% shield strength per tier; Barrier Dome lasts 1.5 s longer per tier.', note: 'Bryar: "Isaiah\'s idea. I just made it not explode."' },
 ];
 
@@ -23,6 +25,8 @@ export class Upgrades {
 
   tier(id) { return this.tiers[id] || 0; }
   def(id) { return UPGRADES.find((u) => u.id === id); }
+  available(u) { return !u.requires || this.g.choices?.fragment === u.requires; }
+  get list() { return UPGRADES.filter((u) => this.available(u)); }
   nextCost(id) { const d = this.def(id); return d.costs[this.tier(id)] ?? null; }
   maxed(id) { return this.nextCost(id) == null; }
 
@@ -36,6 +40,7 @@ export class Upgrades {
   /** Returns { ok, why }. */
   buy(id) {
     const cost = this.nextCost(id);
+    if (!this.available(this.def(id))) return { ok: false, why: 'Not available' };
     if (cost == null) return { ok: false, why: 'Already at the highest tier' };
     if (this.shards < cost) return { ok: false, why: `Needs ${cost} shards — you have ${this.shards}` };
     this.shards -= cost;

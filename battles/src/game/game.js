@@ -12,10 +12,14 @@ import { Projectiles } from '../combat/projectiles.js';
 import { blast, applyHit } from '../combat/combat.js';
 import { Player } from '../entities/player.js';
 import { Companion } from '../entities/companion.js';
-import { Enemy, RiftAnchor } from '../entities/enemy.js';
+import { Enemy, RiftAnchor, ENEMY_CLASSES } from '../entities/enemy.js';
 import { Boss } from '../entities/boss.js';
 import { ECHO_CLASSES } from '../entities/echo.js';
 import { Raylee, LightBeacon } from '../entities/raylee.js';
+import { VARIANT_CLASSES } from '../entities/variants.js';
+import { ZeroColton } from '../entities/zero-colton.js';
+import { Fractured } from '../world/fractured.js';
+import { Seq3 } from './cinematics3.js';
 import { Hazards } from '../combat/hazards.js';
 import { Party } from './party.js';
 import { Upgrades } from './upgrades.js';
@@ -69,6 +73,8 @@ export class Game {
     this.upgrades = new Upgrades(this);
     this.party = new Party(this);
     this.lab = new Lab(this);
+    this.fractured = new Fractured(this);
+    this.corruption = null;
     this.camera = new CameraRig(this.engine, this);
     this.director = new Director(this);
     this.boss = null;
@@ -91,6 +97,14 @@ export class Game {
     ev.on('dome', () => this.unlock('dome'));
     ev.on('guardBreak', () => this.unlock('guardbreak'));
     ev.on('ultimate', (e) => { if (e?.kind === 'nova') this.unlock('nova'); });
+    // Chapter 3
+    ev.on('zone', (z) => { if (z === 'fractured') this.unlock('fractured'); if (this.mode === 'freeroam' && !this.encounter) this.freeRoamObjective(); });
+    ev.on('transformed', (e) => { if (e?.form === 'corrupted') this.unlock('corrupted'); });
+    ev.on('lockDone', () => this.unlock('lock'));
+    ev.on('voidKill', () => { if (this.profile.stat('voidKills', 0) >= 10) this.unlock('voidkill'); });
+    ev.on('clockBroken', () => { if (this.profile.stat('clocksBroken') >= 10) this.unlock('clock'); });
+    ev.on('rayleeAssist', () => this.unlock('light_ally'));
+    ev.on('darkAnswer', () => this.unlock('dark_answer'));
   }
 
   buildWorld() {
@@ -143,7 +157,7 @@ export class Game {
   menuFocus(id, form) {
     this.menuFocusId = id;
     // other characters get a preview rig beside the heroes on the roof
-    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar' };
+    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton' };
     this.previews = this.previews || {};
     if (PREVIEW[id] && !this.previews[id]) {
       const r = new Rig(CHARACTER_LOOKS[PREVIEW[id]]);
@@ -214,9 +228,11 @@ export class Game {
     this.clearActors();
     this.hazards.clear();
     this.lab.resetState();
+    this.fractured.resetState();
+    this.corruption = null;
     this.upgrades.reset();
     this.chapter = mode === 'story' ? (opts.save?.chapter || opts.chapter || 1) : 0;
-    this.choices = { ...(opts.save?.choices || {}) };
+    this.choices = { ...(opts.save?.choices || opts.choices || {}) };
     this.atmo.veil = this.atmo.veilTarget = 0;
     this.switchLocked = null;
     this.director.stop();
@@ -231,7 +247,7 @@ export class Game {
     this.atmo.rainTarget = 0; this.atmo.rain = 0;
     this.atmo.cycle = mode !== 'story';
     this.musicOverride = null;
-    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false };
+    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false };
     this.shardsOn = mode === 'freeroam' || (mode === 'story' && this.chapter >= 2);
     this.infiniteEnergy = false; this.freeTransform = false;
     this.enraged = false;
@@ -239,6 +255,7 @@ export class Game {
     this.playtime = 0;
     this.combo = { n: 0, t: 0 };
     this.encounter = null; this.encounterT = 25;
+    this.combatT = 0; this.inCombat = false;
     this.freeRoamEncounters = mode === 'freeroam';
     this.talkQ = []; this.talkCur = null; this.loadedPlaytime = 0;
     this.sandbox = null; this.sandboxSpawn = null; this.bossFight = false; this.anchors = []; this.beacons = []; this.elite = null;
@@ -255,7 +272,19 @@ export class Game {
     this.mission = null;
     if (mode === 'story') {
       this.mission = new Mission(this, this.chapter);
-      if (this.chapter === 2) {
+      if (this.chapter === 3) {
+        // Chapter 3 picks up after Chapter 2: both fragments, the workshop, level 8
+        this.atmo.setTime(0.97);
+        this.atmo.setFracture(1);
+        Object.assign(this.unlocks, { maxpower: true, atomic: true, switch: true, lab: true, workshop: true });
+        if (!opts.save) {
+          pl.level = 8; pl.recalcStats(); pl.hp = pl.maxHp; this.party.syncLevels();
+          this.upgrades.add(120, 'Carried over from Chapter 2');
+          pl.respawn(new THREE.Vector3(0, 0, 34), Math.PI);
+          this.companion.reset(new THREE.Vector3(2.5, 0, 36), Math.PI);
+          this.refreshStats();
+        }
+      } else if (this.chapter === 2) {
         // Chapter 2 picks up after Chapter 1: Maximum Power is known and the party is level 5
         this.atmo.setTime(0.76);
         this.atmo.setFracture(1);
@@ -274,12 +303,16 @@ export class Game {
       this.atmo.setTime(opts.time ?? 0.85);
       this.atmo.setFracture(1);
       const P2 = this.profile.data;
-      this.unlocks.maxpower = !!P2.forms.maxpower;
-      this.unlocks.atomic = !!P2.forms.atomic || !!P2.chapter2Complete;
+      this.unlocks.maxpower = !!(P2.forms.maxpower || P2.chapter1Complete || P2.chapter2Complete || P2.chapter3Complete);
+      this.unlocks.atomic = !!(P2.forms.atomic || P2.chapter2Complete || P2.chapter3Complete);
       this.unlocks.switch = true;
       this.unlocks.lab = this.unlocks.workshop = !!P2.labFound;
+      this.unlocks.fractured = !!P2.chapter3Complete;
+      this.unlocks.corrupted = !!P2.corruptedForm;
+      if (this.unlocks.fractured) this.fractured.restoreAll();
       if (opts.save) this.applySave(opts.save);
-      this.ui.objective('Battle City — Free Roam', 'Explore, find secrets, close Glitch Rifts', this.freeRoamNote());
+      else if (opts.zone === 'fractured' && this.unlocks.fractured) this.fractured.setZone('fractured', { move: true });
+      this.freeRoamObjective();
     } else if (mode === 'sandbox') {
       this.setupSandbox(opts.sandbox || {});
     }
@@ -290,6 +323,8 @@ export class Game {
     this.party.forceColton();
     this.hazards.clear();
     this.lab.resetState();
+    this.fractured.resetState();
+    this.corruption = null;
     this.atmo.veil = this.atmo.veilTarget = 0;
     this.clearActors();
     this.director.stop();
@@ -370,6 +405,7 @@ export class Game {
     for (const a of this.actors) if (a !== this.player) a.update(dt);
     this.hazards.update(dt);
     this.lab.update(dt);
+    this.fractured.update(dt);
     for (let i = this.actors.length - 1; i >= 0; i--) if (this.actors[i].removeMe) { this.actors[i].dispose?.(); this.actors.splice(i, 1); }
 
     this.projectiles.update(dt);
@@ -400,11 +436,12 @@ export class Game {
     let want;
     if (this.musicOverride === 'silence') { if (this.music.trackId) this.music.stop(1.5); return; }
     if (this.musicOverride) want = this.musicOverride;
-    else if (this.boss?.alive && this.bossFight) want = (this.boss.kind === 'raylee' ? 'raylee' : 'boss') + this.boss.phase;
+    else if (this.boss?.alive && this.bossFight) want = (this.boss.kind === 'raylee' ? 'raylee' : this.boss.kind === 'zero' ? 'zero' : 'boss') + this.boss.phase;
     else if (this.elite?.alive && this.inCombat) want = 'echo';
     else if (this.inCombat) want = 'combat';
     else if (this.lab.inside) want = 'lab';
-    else want = this.chapter === 2 ? 'explore2' : 'explore';
+    else if (this.fractured.inside) want = 'fractured';
+    else want = this.chapter >= 2 ? 'explore2' : 'explore';
     const inten = Math.round(this.atmo.rain * 10) / 10;
     if (inten !== this._musInt) { this._musInt = inten; this.music.setFlags({ intensity: inten }); }
     this.music.play(want);
@@ -450,7 +487,7 @@ export class Game {
     if (res === 'hit') {
       const heavy = hit.type === 'heavy';
       const c = target.center;
-      const col = attacker?.team === 'hero' ? (attacker === pl && pl.transformed ? (pl.form === 'atomic' ? 0x8ffff2 : 0xe0f4ff) : attacker?.hitColor ?? 0x5aa8ff) : 0xff4f8a;
+      const col = attacker?.team === 'hero' ? (attacker === pl && pl.transformed ? (pl.form === 'corrupted' ? 0xd08aff : pl.form === 'atomic' ? 0x8ffff2 : 0xe0f4ff) : attacker?.hitColor ?? 0x5aa8ff) : 0xff4f8a;
       this.fx.burst(c, heavy ? 22 : 10, col, { speed: heavy ? 10 : 7, size: heavy ? 0.45 : 0.32 });
       if (heavy) this.fx.flash(c, col, 0.2, 1.3, 0.15, 0.8);
       this.audio.play(heavy ? 'heavyHit' : 'hit', { at: c, pitch: rand(0.9, 1.15) * (target.isBoss ? 0.8 : 1), minGap: 15 });
@@ -488,7 +525,7 @@ export class Game {
     this.profile.stat('enemiesDefeated');
     this.unlock('first_blood');
     pl.addXp(e.T?.xp || 20);
-    if (this.shardsOn) this.upgrades.add(({ glitchling: 3, sentry: 4, brute: 9 })[e.type] || 3);
+    if (this.shardsOn) this.upgrades.add(({ glitchling: 3, sentry: 4, brute: 9, wraith: 5 })[e.type] || 3);
     if (Math.random() < 0.38) this.spawnOrb(e.center, 'hp');
     if (Math.random() < (pl.transformed ? 0.6 : 0.35)) this.spawnOrb(e.center, 'en');
     if (pl.lockTarget === e) { this.camera.lock = null; pl.lockTarget = null; }
@@ -515,6 +552,9 @@ export class Game {
   respawnPlayer() {
     if (!this.mode) return;
     const cp = this.mission?.checkpoint() || this.sandboxSpawn || { pos: new THREE.Vector3(LANDMARKS.start.x, 0, LANDMARKS.start.z), yaw: Math.PI };
+    // a checkpoint in the Fractured Multiverse (or back in the city) brings its zone with it
+    const inFr = cp.pos.x > 300;
+    if (inFr !== this.fractured.inside && !this.lab.inside) this.fractured.setZone(inFr ? 'fractured' : 'city');
     this.player.respawn(cp.pos.clone(), cp.yaw);
     this.player.setForm('base');
     const c = this.companion;
@@ -530,7 +570,8 @@ export class Game {
 
   // ------------------------------------------------------------------ spawning
   spawnEnemy(type, pos, opts = {}) {
-    const e = new Enemy(this, type, opts);
+    const Cls = ENEMY_CLASSES[type] || Enemy;
+    const e = new Cls(this, type, opts);
     const p = pos.clone();
     p.y = this.col.groundHeight(p.x, p.z, (pos.y || 0) + 1.5, 0.4);
     e.pos.copy(p);
@@ -559,7 +600,7 @@ export class Game {
 
   /** Chapter 2 elite: an Echo with its own health bar. */
   spawnEcho(kind, pos, opts = {}) {
-    const Cls = ECHO_CLASSES[kind];
+    const Cls = ECHO_CLASSES[kind] || VARIANT_CLASSES[kind];
     const e = new Cls(this, opts);
     const p = pos.clone();
     p.y = this.col.groundHeight(p.x, p.z, (pos.y || 0) + 1.5, 0.4);
@@ -581,6 +622,7 @@ export class Game {
     seen[e.kind] = true;
     this.profile.save();
     if (['zander', 'gabe', 'mason'].every((k) => seen[k])) this.unlock('echoes');
+    if (['hollow', 'burnout', 'rift'].every((k) => seen[k])) this.unlock('variants');
     this.player.addXp(e.T.xp);
     if (this.shardsOn) this.upgrades.add(e.T.shards, e.name);
     for (let i = 0; i < 3; i++) this.spawnOrb(e.center, i ? 'en' : 'hp');
@@ -607,14 +649,40 @@ export class Game {
     return b;
   }
 
+  /** Chapter 3 boss on the Zero Point island. */
+  spawnZero(pos, phase = 1) {
+    const A = this.fractured.arena('zero', 3);
+    const b = new ZeroColton(this, { arena: new THREE.Vector3(A.x, this.fractured.island('zero').y, A.z), arenaR: A.r });
+    b.pos.copy(pos);
+    b.pos.y = this.col.groundHeight(pos.x, pos.z, pos.y + 2, 0.4);
+    b.yaw = Math.atan2(this.player.pos.x - pos.x, this.player.pos.z - pos.z);
+    b.phase = phase;
+    b.syncRig();
+    this.boss = b;
+    this.actors.push(b);
+    return b;
+  }
+  setupZeroPhase2(b) {
+    b.phase = 2;
+    b.split();
+  }
+  setupZeroPhase3(b) {
+    b.phase = 3;
+    for (const gh of b.ghosts) if (gh.alive) { gh.alive = false; gh.removeMe = true; }
+    b.ghosts = [];
+    b.setLook('atomic');
+    this.corruption = 0;
+    b.summonAlly();
+  }
+
   /** Enemies remaining (excluding anchors). */
-  enemiesAlive(filter = null) { return this.actors.filter((a) => a.team === 'enemy' && a.alive && !a.isAnchor && !a.isBoss && !a.isElite && (!filter || filter(a))).length; }
+  enemiesAlive(filter = null) { return this.actors.filter((a) => a.team === 'enemy' && a.alive && !a.isAnchor && !a.isBoss && !a.isElite && !a.isBossPart && (!filter || filter(a))).length; }
 
   // ------------------------------------------------------------------ boss flow
   beginBossFight() {
     this.bossFight = true;
     this.ui.bossBar(this.boss);
-    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : { x: 0, z: 0, r: 62 };
+    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : { x: 0, z: 0, r: 62 };
   }
 
   onBossPhase(boss, n) {
@@ -623,6 +691,7 @@ export class Game {
     boss.move = null;
     boss.clearHazards(true);
     if (boss.kind === 'raylee') this.director.run(n === 2 ? Seq2.rayleePhase2(this, boss) : Seq2.rayleePhase3(this, boss));
+    else if (boss.kind === 'zero') this.director.run(n === 2 ? Seq3.zeroPhase2(this, boss) : Seq3.zeroPhase3(this, boss));
     else this.director.run(n === 2 ? Seq.bossPhase2(this, boss) : Seq.bossPhase3(this, boss));
   }
 
@@ -702,7 +771,12 @@ export class Game {
     b.move = null; b.clearHazards(true);
     if (b.kind === 'raylee' && b.rig) b.rig.root.visible = true;
     for (const a of this.actors) if (a.team === 'enemy' && !a.isBoss && !a.isAnchor && a.alive) { a.alive = false; a.removeMe = true; }
-    if (b.phase === 2 && b.state === 'fallen') { /* keep the opening */ }
+    if (b.kind === 'zero') {
+      b.clearPools();
+      if (b.phase === 2) b.split();
+      if (b.phase === 3) this.corruption = 0;
+      b.overheatT = 0;
+    }
   }
 
   onBossDefeated(boss) {
@@ -710,6 +784,15 @@ export class Game {
     this.profile.stat('bossesDefeated');
     for (const a of this.actors) if (a.team === 'enemy' && a !== boss && a.alive) { a.alive = false; a.removeMe = true; this.fx.burst(a.center, 20, 0xb04cff, { speed: 6, tri: true }); }
     this.hazards.clear();
+    if (boss.kind === 'zero') {
+      this.unlock('zero');
+      this.corruption = null;
+      if (this.mode === 'sandbox') { this.ui.bossBar(null); this.popup('CORRUPTED ZERO COLTON DEFEATED', 'perfect'); setTimeout(() => this.removeBoss(), 2500); return; }
+      if (this.player.lockTarget === boss) { this.camera.lock = null; this.player.lockTarget = null; }
+      if (this.mission) this.mission.step = 'c3_choice';
+      this.director.run(Seq3.zeroDefeat(this, boss), { skippable: true, onEnd: () => this.openChoice3(boss) });
+      return;
+    }
     if (boss.kind === 'raylee') {
       this.unlock('raylee');
       if (this.mode === 'sandbox') { this.ui.bossBar(null); this.popup('DARTH RAYLEE DEFEATED', 'perfect'); setTimeout(() => this.removeBoss(), 2500); return; }
@@ -746,6 +829,32 @@ export class Game {
     });
   }
 
+  /** End of Chapter 3: what happens to the corrupted fragment. */
+  openChoice3(boss) {
+    const g = this;
+    g.switchLocked = 'Not now';
+    g.player.locked = true;
+    g.app.menus.choiceModal({
+      title: 'The corrupted fragment',
+      text: 'What is left of Zero Colton is a fragment of the Zero Point, corrupted all the way through. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      options: [
+        { id: 'keep', label: 'Keep it', desc: 'Colton keeps the fragment. Unlocks the Corrupted Colton form: hold T while in Atomic Zero. Strong, but it feeds on his health.' },
+        { id: 'give', label: 'Give it to Bryar', desc: 'Bryar seals it in the workshop. +150 Glitch Shards and a new workshop upgrade, the Zero Anchor (+damage for both heroes, slower transformation drain).' },
+      ],
+    }, (id) => {
+      g.player.locked = false;
+      g.switchLocked = null;
+      g.choices.fragment = id;
+      g.profile.data.choices = { ...(g.profile.data.choices || {}), fragment: id };
+      if (id === 'keep') { g.unlocks.corrupted = true; g.profile.data.corruptedForm = true; }
+      g.profile.save();
+      if (id === 'give') g.upgrades.add(150, 'Bryar paid for the fragment');
+      g.unlock(id === 'keep' ? 'keep_fragment' : 'give_fragment');
+      g.refreshStats();
+      g.director.run(Seq3.aftermath(g, boss, id), { skippable: true });
+    });
+  }
+
   removeBoss() {
     const b = this.boss;
     if (!b) return;
@@ -754,14 +863,14 @@ export class Game {
     this.boss = null;
     this.bossFight = false;
     this.ui.bossBar(null);
-    this.col.extraBound = null;
+    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : null;
   }
 
   onChapterComplete(ch = 1) {
     const p = this.profile;
-    if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
+    if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
     p.save();
-    this.unlock(ch === 2 ? 'chapter2' : 'chapter1');
+    this.unlock(`chapter${ch}`);
     this.mission?.go('complete');
     this.autosave(`Chapter ${ch} complete`, true);
     this.ui.endCard(ch);
@@ -783,10 +892,15 @@ export class Game {
     this.unlock('upgrade');
     if (this.upgrades.maxed(id)) this.unlock('upgrade_max');
   }
+  freeRoamObjective() {
+    if (this.fractured.inside) this.ui.objective('Fractured Multiverse — Free Roam', 'Explore the islands, find Memory Shards, survive the Rewind Wraiths', `Memory Shards ${this.fractured.memoriesFound}/6 · the gate on the first island leads home`);
+    else this.ui.objective('Battle City — Free Roam', 'Explore, find secrets, close Glitch Rifts', this.freeRoamNote());
+  }
   freeRoamNote() {
     const n = [];
     if (!this.unlocks.maxpower) n.push('Maximum Power unlocks in Chapter 1');
     if (!this.unlocks.lab) n.push('Bryar\'s workshop opens in Chapter 2');
+    if (!this.unlocks.fractured) n.push('The rift gate to the Fractured Multiverse opens after Chapter 3');
     return n.join(' · ') || 'Press C to switch between Colton and Isaiah';
   }
 
@@ -876,13 +990,25 @@ export class Game {
         this.encounter = null; this.encounterT = rand(50, 80);
         pl.addXp(60);
         this.popup('Glitch Rift closed  +60 XP', 'perfect');
-        this.ui.objective('Battle City — Free Roam', 'Explore, find secrets, close Glitch Rifts', '');
+        this.freeRoamObjective();
       }
       return;
     }
-    if (this.inCombat || this.director.active) return;
+    if (this.inCombat || this.director.active || this.lab.inside) return;
     this.encounterT -= dt;
     if (this.encounterT > 0) return;
+    if (this.fractured.inside) {
+      // a timeline shudders: Rewind Wraiths on the island you are standing on
+      const I = this.fractured.islandAt(pl.pos.x, pl.pos.z);
+      if (!I || I.small || I.id === 'landing') { this.encounterT = 6; return; }
+      const list = ['wraith', 'wraith', 'glitchling', 'glitchling'];
+      if (pl.level >= 6) list.push('wraith', 'sentry');
+      for (const t of list) this.spawnEnemy(t, this.fractured.spotOn(I.id, pl.pos, 5, 14), { fromRift: true, encounter: true });
+      this.encounter = { pos: pl.pos.clone() };
+      this.popup('A broken timeline shudders — Rewind Wraiths!', 'warn');
+      this.audio.play('glitch');
+      return;
+    }
     const spot = this.findStreetSpot(pl.pos, 16, 26);
     const lv = pl.level;
     const list = ['glitchling', 'glitchling', 'glitchling'];
@@ -915,7 +1041,9 @@ export class Game {
     this.companion.enabled = o.companion !== false;
     if (!this.companion.enabled) { this.companion.pos.set(0, -100, 0); this.companion.alive = false; this.companion.downed = true; this.companion.downTimer = 1e9; }
     this.camera.yaw = Math.PI; this.camera.snap();
-    if (o.startMax) pl.setForm(o.startMax === 'atomic' ? 'atomic' : 'maxpower');
+    this.unlocks.corrupted = !!(this.profile.data.corruptedForm || this.profile.data.chapter3Complete);
+    if (o.startMax === 'corrupted' && !this.unlocks.corrupted) o.startMax = 'atomic';
+    if (o.startMax) pl.setForm(['maxpower', 'atomic', 'corrupted'].includes(o.startMax) ? o.startMax : 'maxpower');
     this.spawnSandboxWave();
     const boss = o.boss === true ? 'ezra' : o.boss;
     if (boss === 'ezra') {
@@ -936,20 +1064,40 @@ export class Game {
       const ph = o.bossPhase || 1;
       if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupRayleePhase2(b); }
       if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupRayleePhase3(b); b.setLook('light'); }
+    } else if (boss === 'zero') {
+      // the Zero Point island in the Fractured Multiverse
+      this.fractured.restoreAll();
+      this.fractured.setZone('fractured');
+      this.atmo.rift = 1;
+      const Z = this.fractured.centre('zero');
+      const start3 = Z.clone().add(new THREE.Vector3(0, 0, 14));
+      pl.respawn(start3, Math.PI);
+      this.sandboxSpawn = { pos: start3, yaw: Math.PI };
+      if (this.companion.enabled) this.companion.reset(start3.clone().add(new THREE.Vector3(2, 0, 1)), Math.PI);
+      this.camera.yaw = Math.PI; this.camera.snap();
+      this.clearActors();
+      this.spawnSandboxWave();
+      const b = this.spawnZero(Z.clone().add(new THREE.Vector3(0, 0, -6)));
+      this.beginBossFight();
+      const ph = o.bossPhase || 1;
+      if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupZeroPhase2(b); }
+      if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupZeroPhase3(b); }
     }
-    if (o.echo && ECHO_CLASSES[o.echo]) {
-      const e = this.spawnEcho(o.echo, new THREE.Vector3(0, 0, 22));
+    if (o.echo && (ECHO_CLASSES[o.echo] || VARIANT_CLASSES[o.echo])) {
+      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
       this.beginEliteFight(e);
     }
     if (o.playAs === 'isaiah' && this.companion.enabled) this.party.switchTo('isaiah', { quiet: true });
-    this.ui.objective('Sandbox', 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
+    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
   }
   spawnSandboxWave() {
     const o = this.sandbox;
-    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0 };
+    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0 };
+    const fr = this.fractured.inside;
     for (const [type, n] of Object.entries(counts)) for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, r = rand(8, 22);
-      this.spawnEnemy(type, new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5), { fromRift: true, encounter: true });
+      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
+      this.spawnEnemy(type, p, { fromRift: true, encounter: true });
     }
   }
   updateSandbox(dt) {
@@ -992,7 +1140,7 @@ export class Game {
     if (!this.mode || this.mode === 'sandbox') return { ok: false, why: 'Sandbox battles are not saved' };
     if (this.director.active) return { ok: false, why: 'Not during a cutscene' };
     if (this.inCombat || this.bossFight || this.elite?.alive) return { ok: false, why: 'Not during combat' };
-    if (this.mission?.step === 'c2_choice') return { ok: false, why: 'Make your choice first' };
+    if (this.mission?.step === 'c2_choice' || this.mission?.step === 'c3_choice') return { ok: false, why: 'Make your choice first' };
     if (!this.player.alive) return { ok: false, why: 'Not right now' };
     return { ok: true };
   }
@@ -1005,6 +1153,7 @@ export class Game {
       party: this.party.serialize(),
       upgrades: this.upgrades.serialize(),
       lab: this.lab.serialize(),
+      fractured: this.fractured.serialize(),
       choices: { ...this.choices },
       step: this.mission?.saveStep() ?? null,
       location: this.mission?.locationLabel() || 'Battle City',
@@ -1026,6 +1175,8 @@ export class Game {
     this.upgrades.deserialize(s.upgrades);
     this.lab.deserialize(s.lab);
     if (s.lab?.zone === 'lab') this.lab.setZone('lab');
+    this.fractured.deserialize(s.fractured);
+    if (s.fractured?.zone === 'fractured') this.fractured.setZone('fractured');
     pl.level = s.player?.level || 1; pl.xp = s.player?.xp || 0;
     pl.recalcStats();
     this.party.syncLevels();

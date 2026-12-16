@@ -14,6 +14,9 @@ export const LORE = [
   { id: 'lore9', title: 'Page 9 — Workshop Notes', text: 'Bryar\'s handwriting, in three colours of pen: "Shards are not junk. Every echo that breaks leaves a splinter of the timeline it came from. Fuse enough of them into a suit and the suit remembers how to hold together. Do NOT let Mason near the fuser again."' },
   { id: 'lore10', title: 'Page 10 — Light and Shadow', text: 'Somewhere in another timeline, Raylee chose the dark and never stopped choosing it. The version that came through the fracture is still choosing. Every time the halo flickers out, she has to decide all over again.' },
   { id: 'lore11', title: 'Page 11 — Wrong Faces', text: 'The site foreman swears the big one in the hard hat was Zander. Same laugh. Same fists. But Zander was across town, eating, with three witnesses. The one on the site did not know anyone\'s name. It only knew how to hit.' },
+  { id: 'lore12', title: 'Page 12 — Pieces', text: 'Nothing in the Fractured Multiverse is whole. A bus stop with half a timetable. A street lamp that still switches on at dusk for a city that is not there. Somebody lived every one of these seconds. Now they float.' },
+  { id: 'lore13', title: 'Page 13 — Three Seconds', text: 'The Rewind Wraiths are not alive, exactly. Each one is the last three seconds of something, played back on a loop. Break the loop hard enough and for a moment it forgets how to rewind.' },
+  { id: 'lore14', title: 'Page 14 — Zero', text: 'In his timeline the fragment did not crack the world. It cracked him, a little more every time he used it, and there was nobody next to him to notice. By the end he could not remember which version of himself had started the fight.' },
 ];
 
 export const SECRETS = {
@@ -26,6 +29,7 @@ export const SECRETS = {
   archive: { title: 'Origins Season Two — Concept Archive', text: 'A sealed archive drive labelled ORIGINS S2 / CONCEPTS. Most of it is corrupted. The parts that load are sketches of places that were never finished, and a note: "someday."', ach: 'secret_archive' },
   gavin: { title: "Gavin's Allegiance", text: 'The graffiti keeps changing whenever you look away. GAVIN ♥ HEROES. GAVIN ♥ VILLAINS. GAVIN ♥ WHOEVER IS WINNING.', ach: 'secret_gavin' },
   pocket: { title: "Jluws and Chaos's Hidden Dimension", text: 'A pocket of unfinished reality hanging above the city. Two names are scratched into the floor — JLUWS and CHAOS — crossed out and written again, over and over.', ach: 'secret_pocket' },
+  quiet: { title: 'The Quiet Timeline', text: 'A bench, a tree and two paper cups, still warm. In this timeline nobody fought anything that day. Two friends sat here, finished their drinks, and went home. It is the only piece of the Fractured Multiverse with no cracks in it.', ach: 'secret_quiet' },
   afterlife: { title: 'A Memory of the Gaming Afterlife', text: 'A glowing blue triangle, humming with something that feels like a memory you never had. When you touch it you hear, faintly, a menu sound.', ach: 'secret_afterlife' },
 };
 
@@ -61,6 +65,20 @@ export const ACHIEVEMENTS = [
   { id: 'chapter2', name: 'Return to Battle City', desc: 'Complete Chapter 2.' },
   { id: 'upgrade', name: 'Some Assembly Required', desc: "Buy an upgrade at Bryar's workbench." },
   { id: 'upgrade_max', name: 'Fully Tuned', desc: 'Max out any upgrade.' },
+  { id: 'fractured', name: 'Mind the Gap', desc: 'Step into the Fractured Multiverse.' },
+  { id: 'lock', name: 'Rewound', desc: 'Stabilise a Timeline Lock.' },
+  { id: 'voidkill', name: 'Gravity Assist', desc: 'Knock 10 enemies into the void.' },
+  { id: 'clock', name: 'Clock Stopper', desc: "Break a Rewind Wraith's clock 10 times." },
+  { id: 'variants', name: 'Mirror, Mirror', desc: 'Defeat Burnout, Hollow and Rift Colton.' },
+  { id: 'split', name: 'One of a Kind', desc: "Shatter all of Zero Colton's copies." },
+  { id: 'zero', name: 'Back from Zero', desc: 'Defeat Corrupted Zero Colton.' },
+  { id: 'keep_fragment', name: 'Handle With Care', desc: 'Keep the corrupted fragment.' },
+  { id: 'give_fragment', name: 'Ask for Help', desc: 'Give the corrupted fragment to Bryar.' },
+  { id: 'corrupted', name: 'Dark Reflection', desc: 'Transform into Corrupted Colton.' },
+  { id: 'light_ally', name: 'Returned Favour', desc: 'Get help from Raylee at the Zero Point.' },
+  { id: 'dark_answer', name: 'Bite Back', desc: 'Turn a corruption burst against Zero Colton.' },
+  { id: 'memories', name: 'Every Second Counts', desc: 'Collect all six Memory Shards.' },
+  { id: 'chapter3', name: 'The Broken Timeline', desc: 'Complete Chapter 3.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -71,5 +89,6 @@ export const ACHIEVEMENTS = [
   { id: 'secret_gavin', name: 'Undecided', desc: "Catch Gavin's allegiance changing.", secret: true },
   { id: 'secret_pocket', name: 'Pocket Dimension', desc: 'Find the hidden dimension above the city.', secret: true },
   { id: 'secret_afterlife', name: 'Menu Sound', desc: 'Touch a memory of the Gaming Afterlife.', secret: true },
+  { id: 'secret_quiet', name: 'Nobody Fought Today', desc: 'Find the quiet timeline.', secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
 ];
