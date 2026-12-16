@@ -133,7 +133,8 @@ export class Party {
 
   serialize() {
     const m = (p) => ({ energy: Math.round(p.energy), charge: Math.round(p.charge), ult: Math.round(p.ult) });
-    return { active: this.active, colton: m(this.bodies.colton.player), isaiah: m(this.bodies.isaiah.player) };
+    const pl = this.g.player;
+    return { active: this.active, hpFrac: pl.alive ? +(pl.hp / pl.maxHp).toFixed(3) : 1, colton: m(this.bodies.colton.player), isaiah: m(this.bodies.isaiah.player) };
   }
   /** Restores both heroes' meters, then who was in control. Call after the player's own stats are applied. */
   deserialize(d) {
@@ -146,7 +147,7 @@ export class Party {
     const g = this.g;
     if (d.active === 'isaiah' && g.unlocks.switch && g.companion.enabled) {
       // the saved health belongs to Isaiah: hand it to him through the swap
-      const pl = g.player, c = g.companion, f = pl.hp / pl.maxHp;
+      const pl = g.player, c = g.companion, f = d.hpFrac ?? pl.hp / pl.maxHp;
       pl.hp = pl.maxHp; c.hp = Math.max(1, Math.round(c.maxHp * f));
       this.switchTo('isaiah', { quiet: true });
     }

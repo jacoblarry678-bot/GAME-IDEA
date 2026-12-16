@@ -96,6 +96,7 @@ export class Menus {
     this.screenBody.innerHTML = '';
     this.screen.classList.remove('hidden');
     S[1]();
+    this.screenBody.scrollTop = 0;
   }
 
   closeScreen() {
@@ -223,7 +224,7 @@ export class Menus {
         const f = FORMS[id];
         const ok = !!unlocked[id] || (id === 'atomic' && this.profile.data.chapter2Complete);
         const cost = id === 'maxpower' ? `<p>Energy cost: needs a full transformation charge (filled by fighting); drains ${f.drain}/s while active. Tap T.</p>`
-          : id === 'atomic' ? `<p>Energy cost: hold T with a full charge, or hold T in Maximum Power for 25 energy. Drains ${f.drain}/s — running dry causes a meltdown: 10 s exhausted and reduced max health until you rest.</p>` : '';
+          : id === 'atomic' ? `<p>Energy cost: hold T with a full charge, or hold T in Maximum Power for 25 energy. Drains ${f.drain}/s — running dry causes a meltdown: 10 s exhausted and 20% less max health until you next respawn.</p>` : '';
         return `<div class="card click" data-f="${id}" style="margin-bottom:10px"><h3>${f.name} <span class="tag ${ok ? 'ok' : 'no'}">${ok ? 'Unlocked' : `Unlocks in Chapter ${f.chapter || 1}`}</span></h3><p>${esc(f.desc)}</p><p>${f.traits.map((t) => '▸ ' + esc(t)).join('<br>')}</p>${cost}</div>`;
       }).join('')}
       <div class="section-title">PLANNED FORMS</div>
