@@ -164,8 +164,7 @@ export const CH2_STEPS = {
     wp: (g) => (g.lab.inside ? V(LAB.x, 1, LAB.z + 14.5) : V(-72, 1, -48)),
     enter(m, g) { g.lab.locked = false; g.lab.setPowered(true); },
     update(m, g) {
-      if (g.lab.inside) { m.flags.out = 0; return; }
-      m.flags.out = (m.flags.out || 0) + 1 / 60;
+      if (g.lab.inside) return;
       const close = Math.hypot(g.player.pos.x + 72, g.player.pos.z + 72) < 70;
       if ((close || m.t > 45) && !g.inCombat && !g.director.active && !m.flags.ambush) {
         m.flags.ambush = true;

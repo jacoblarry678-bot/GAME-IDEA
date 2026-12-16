@@ -132,12 +132,23 @@ export class Party {
   }
 
   serialize() {
-    const iz = this.bodies.isaiah.player;
-    return { active: this.active, isaiah: { energy: iz.energy, charge: iz.charge, ult: iz.ult } };
+    const m = (p) => ({ energy: Math.round(p.energy), charge: Math.round(p.charge), ult: Math.round(p.ult) });
+    return { active: this.active, colton: m(this.bodies.colton.player), isaiah: m(this.bodies.isaiah.player) };
   }
+  /** Restores both heroes' meters, then who was in control. Call after the player's own stats are applied. */
   deserialize(d) {
     if (!d) return;
-    const iz = this.bodies.isaiah.player;
-    if (d.isaiah) { iz.energy = d.isaiah.energy ?? iz.energy; iz.charge = d.isaiah.charge || 0; iz.ult = d.isaiah.ult || 0; }
+    for (const id of ['colton', 'isaiah']) {
+      const p = this.bodies[id].player, m = d[id];
+      if (!m) continue;
+      p.energy = Math.min(p.maxEnergy, m.energy ?? p.energy); p.charge = m.charge || 0; p.ult = m.ult || 0;
+    }
+    const g = this.g;
+    if (d.active === 'isaiah' && g.unlocks.switch && g.companion.enabled) {
+      // the saved health belongs to Isaiah: hand it to him through the swap
+      const pl = g.player, c = g.companion, f = pl.hp / pl.maxHp;
+      pl.hp = pl.maxHp; c.hp = Math.max(1, Math.round(c.maxHp * f));
+      this.switchTo('isaiah', { quiet: true });
+    }
   }
 }

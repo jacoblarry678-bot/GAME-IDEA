@@ -111,7 +111,10 @@ export class IsaiahPlayer extends Player {
     const grow = Math.min(1, d.t / 0.25);
     const fade = Math.min(1, (d.life - d.t) / 0.5);
     d.grp.scale.setScalar(Math.max(0.01, grow));
-    d.m1.material.opacity = 0.12 * fade; d.m2.material.opacity = 0.3 * fade;
+    // fainter when the camera is inside, so the dome never hides the fight
+    const cam = g.engine.camera.position;
+    const inside = Math.hypot(cam.x - d.pos.x, cam.z - d.pos.z) < d.r && cam.y - d.pos.y < d.r;
+    d.m1.material.opacity = (inside ? 0.035 : 0.09) * fade; d.m2.material.opacity = (inside ? 0.14 : 0.28) * fade;
     d.m2.rotation.y += dt * 0.4;
     // heroes inside take half damage
     for (const h of [this, g.companion]) {

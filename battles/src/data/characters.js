@@ -3,27 +3,34 @@
  * `status` says honestly what exists in this build.
  *   playable  – controllable now
  *   companion – fights beside you as an AI ally
- *   boss      – encountered as an enemy variant
+ *   boss      – encountered as a boss variant
+ *   echo      – fought as a hostile alternate-timeline Echo variant
+ *   ally      – a non-combat ally (story and services)
  *   planned   – designed for later builds, not implemented
  *   secret    – hidden until discovered (also planned)
  */
 export const ROSTER = [
   { id: 'colton', name: 'Colton Benton', style: 'Transformations, portals and reality manipulation', status: 'playable', look: 'colton',
     detail: 'Light/heavy combos, aerial strings, charged launcher and breaker, portal blink and portal pairs, energy blasts, perfect dodge, parry and counter, Maximum Power, two ultimates and a team combo.' },
-  { id: 'isaiah', name: 'Isaiah Cox', style: 'Energy manipulation and powerful defensive abilities', status: 'companion', look: 'isaiah',
-    detail: 'Follows you through Chapter 1. Fires energy bolts, throws punches, raises a protective barrier when you are in trouble and joins the Supernova Breaker team combo (V).' },
+  { id: 'isaiah', name: 'Isaiah Cox', style: 'Energy manipulation and powerful defensive abilities', status: 'playable', look: 'isaiah',
+    detail: 'AI companion in Chapter 1; playable from Chapter 2 (press C to switch). Shield-bash combos, a parry that refills energy, Barrier Dome (destroys projectiles, halves damage inside), homing Energy Volley, Overcharge and the Bastion Nova ultimate.' },
   { id: 'ezra', name: 'Ezra', style: 'Reality corruption and dimensional abilities', status: 'boss', look: 'ezra',
     detail: 'Met in this build as Rift Master Ezra — an alternate-timeline variant and the three-phase boss of Chapter 1.' },
-  { id: 'bryar', name: 'Bryar Devine', style: 'Strategic combat and equipment upgrades', status: 'planned' },
+  { id: 'bryar', name: 'Bryar Devine', style: 'Strategic combat and equipment upgrades', status: 'ally', look: 'bryar',
+    detail: 'Runs an underground workshop beneath the construction site in Chapter 2, turning Glitch Shards into upgrades for both heroes. Not yet playable.' },
   { id: 'paisley', name: 'Paisley Robinson', style: 'Mysterious supernatural abilities and illusions', status: 'planned' },
   { id: 'brady', name: 'Brady', style: 'Devil\'s Hand abilities and corrupted energy', status: 'planned' },
   { id: 'gavin', name: 'Gavin', style: 'Unpredictable abilities and allegiance mechanics', status: 'planned' },
-  { id: 'zander', name: 'Zander Story', style: 'Maximum Strength and environmental interaction', status: 'planned' },
+  { id: 'zander', name: 'Zander Story', style: 'Maximum Strength and environmental interaction', status: 'echo', look: 'zander',
+    detail: 'Fought in Chapter 2 as Echo Zander, an alternate-timeline version: haymakers that leave him open when they miss, ground quakes, and chunks of the street thrown at you. The real Zander is not yet playable.' },
   { id: 'spencer', name: 'Spencer Lyons', style: 'Technological abilities and gadgets', status: 'planned' },
-  { id: 'raylee', name: 'Raylee', style: 'Light and dark transformations', status: 'planned' },
-  { id: 'mason', name: 'Mason', style: 'Defensive abilities and heavy attacks', status: 'planned' },
+  { id: 'raylee', name: 'Raylee', style: 'Light and dark transformations', status: 'boss', look: 'raylee',
+    detail: 'Met in Chapter 2 as Darth Raylee, a variant who chose the dark: a three-phase boss who shifts between light and dark stances, hides in a shroud until the Light Beacons are lit, and reads which kind of attack you rely on.' },
+  { id: 'mason', name: 'Mason', style: 'Defensive abilities and heavy attacks', status: 'echo', look: 'mason',
+    detail: 'Fought in Chapter 2 as Echo Mason: a frontal guard that only heavy hits, Atomic Zero or attacks from behind can break, shield charges and ground slams.' },
   { id: 'devin', name: 'Devin', style: 'Classic combat abilities', status: 'planned' },
-  { id: 'gabe', name: 'Gabe Middleton', style: 'Rapid combat and combination attacks', status: 'planned' },
+  { id: 'gabe', name: 'Gabe Middleton', style: 'Rapid combat and combination attacks', status: 'echo', look: 'gabe',
+    detail: 'Fought in Chapter 2 as Echo Gabe: lightning rush combos that a well-timed parry breaks, zig-zag flurries and thrown energy knives.' },
   { id: 'colten', name: 'Colten Goodlett', style: 'Agility and unique energy abilities', status: 'planned' },
   { id: 'boadie', name: 'Boadie', style: 'Defensive support and team abilities', status: 'planned' },
   { id: 'jluws', name: 'Jluws', style: 'Dimensional manipulation', status: 'planned' },
@@ -35,13 +42,15 @@ export const STATUS_LABEL = {
   playable: 'Playable',
   companion: 'AI companion',
   boss: 'Boss variant',
+  echo: 'Echo variant (enemy)',
+  ally: 'Ally — not playable',
   planned: 'Not in this build',
   secret: 'Secret — not in this build',
 };
 
 /** Worlds for the Multiverse screen. Only Battle City exists in this build. */
 export const WORLDS = [
-  { id: 'battlecity', name: 'Battle City', desc: 'One district of the city: streets, rooftops, the plaza, a construction site, a park — fully destructible.', available: true },
+  { id: 'battlecity', name: 'Battle City', desc: 'One district of the city: streets, rooftops, the plaza, a construction site, a park — fully destructible — and Bryar\'s underground workshop.', available: true },
   { id: 'original', name: 'The Original World', desc: 'A nostalgic take on the early Battles universe.', available: false },
   { id: 'afterlife', name: 'The Gaming Afterlife', desc: 'Floating platforms, glowing blue triangles and forgotten memories.', available: false },
   { id: 'spored', name: 'The Spored Universe', desc: 'An abandoned world of enormous fungal structures.', available: false },

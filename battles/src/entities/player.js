@@ -1007,7 +1007,8 @@ export class Player extends Actor {
     const c = g.companion;
     const teamOk = c.enabled && c.alive && !c.downed;
     const bc = Math.round(12 * this.costMul), pc = Math.round(25 * this.costMul);
-    let tLabel = tLocked ? 'Locked' : this.form === 'maxpower' ? (g.unlocks.atomic ? 'Revert · hold: Atomic' : 'Revert') : atomic ? 'Revert' : g.unlocks.atomic ? 'Max Power · hold: Atomic' : 'Maximum Power';
+    // short labels: the HUD tile fits about two lines
+    let tLabel = tLocked ? 'Locked' : this.form === 'maxpower' ? (g.unlocks.atomic ? 'Revert / hold Atomic' : 'Revert') : atomic ? 'Revert' : g.unlocks.atomic ? 'Max / hold Atomic' : 'Maximum Power';
     return [
       { id: 'energy', k: 'E', label: atomic ? 'Atomic Blast' : this.transformed ? 'Maximum Blast' : 'Energy Blast', cost: String(blastCost), off: en < blastCost },
       { id: 'blink', k: 'F', label: 'Blink / Portal', cost: `${bc}/${pc}`, off: en < bc || this.blinkCd > 0 },

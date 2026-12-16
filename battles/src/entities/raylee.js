@@ -536,7 +536,8 @@ export class LightBeacon extends Actor {
     this.crystal = crystal;
     this.rig = { root: grp, flash: () => { this.flashT = 0.08; }, pose() {}, update() {}, dispose: () => grp.removeFromParent() };
     game.scene.add(grp);
-    game.col.add({ minX: pos.x - 0.8, maxX: pos.x + 0.8, minY: pos.y, maxY: pos.y + 1.2, minZ: pos.z - 0.8, maxZ: pos.z + 0.8, beacon: true });
+    this.box = { minX: pos.x - 0.8, maxX: pos.x + 0.8, minY: pos.y, maxY: pos.y + 1.2, minZ: pos.z - 0.8, maxZ: pos.z + 0.8, beacon: true };
+    game.col.add(this.box);
     this.flashT = 0;
     this.syncRig();
   }
@@ -578,7 +579,7 @@ export class LightBeacon extends Actor {
   }
   dispose() {
     if (this.beam) this.beam.dur = 0;
-    this.game.col.remove?.((b) => b.beacon);
+    if (this.box) this.box.disabled = true;
     this.rig.dispose();
     this.mat.dispose();
   }

@@ -185,7 +185,7 @@ export class Lab {
     g.events.emit('zone', to);
   }
 
-  flip(i) {
+  flip(i, { silent = false } = {}) {
     const g = this.g;
     const sw = this.switches[i];
     if (sw.on) return;
@@ -193,9 +193,10 @@ export class Lab {
     const m = this.switchMeshes[i];
     m.lamp.material.emissive.set(0x5affc8);
     m.lever.rotation.x = -0.6;
+    this.scanMat.emissiveIntensity = 0.15 + this.poweredCount * 0.6;
+    if (silent) return;
     g.audio.play('portalOpen', { vol: 0.5, pitch: 1.4 });
     g.fx.burst(m.s.position.clone().setY(1.6), 20, 0x5affc8, { speed: 5, size: 0.3 });
-    this.scanMat.emissiveIntensity = 0.15 + this.poweredCount * 0.6;
     g.mission?.event('labSwitch');
   }
 
@@ -218,7 +219,7 @@ export class Lab {
   deserialize(d) {
     this.resetState();
     if (!d) return;
-    d.switches?.forEach((on, i) => { if (on && this.switches[i]) this.flip(i); });
+    d.switches?.forEach((on, i) => { if (on && this.switches[i]) this.flip(i, { silent: true }); });
   }
 
   update(dt) {

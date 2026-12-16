@@ -3,7 +3,7 @@ import { Settings } from './core/settings.js';
 import { Profile } from './core/save.js';
 import { Input } from './core/input.js';
 import { AudioSys } from './audio/audio.js';
-import { Music } from './audio/music.js';
+import { Music, TRACKS, GALLERY } from './audio/music.js';
 import { Voice } from './audio/voice.js';
 import { UI, el } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
@@ -46,7 +46,8 @@ export class App {
   }
 
   trackTitle(id) {
-    return { menu: 'Multiversal Collapse (Main Theme)', explore: 'Battle City Nights', combat: 'Glitch Signatures', maxpower: 'Maximum Power', boss1: 'Rift Master — I', boss2: 'Rift Master — II', boss3: 'Rift Master — III', emotional: 'Erased Memories' }[id] || id;
+    const gal = GALLERY.find((x) => x.id === id);
+    return gal?.title || TRACKS[gal?.track || id]?.title || id;
   }
 
   buildGate() {
@@ -80,14 +81,18 @@ export class App {
     this.input.wantLock = true; this.input.freeLook = true;
     this.input.requestLock();
   }
-  newGame() { this.beginPlay(); this.game.start('story'); }
+  newGame(chapter = 1) {
+    if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; this.onModal(false); }
+    if (this.state !== 'menu') this.game.stop();
+    this.beginPlay(); this.game.start('story', { chapter });
+  }
   loadSave(s) { this.beginPlay(); this.game.start(s.mode === 'freeroam' ? 'freeroam' : 'story', { save: s }); this.ui.toast('Game loaded', 'save'); }
   startFreeRoam(opts) { this.beginPlay(); this.game.start('freeroam', opts); }
   startSandbox(o) { this.beginPlay(); this.game.start('sandbox', { sandbox: o }); }
 
   toMenu() {
     this.voice.cancel();
-    if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; }
+    if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; }
     this.game.stop();
     this.state = 'menu';
     this.menus.showPause(false);
@@ -132,7 +137,7 @@ export class App {
     if (this.state === 'playing' && !this.input.lockFailed) this.pause();
   }
 
-  endCard() {
+  endCard(ch = 1) {
     const g = this.game, p = this.profile.data;
     const stats = [
       ['Play time', fmtTime((g.loadedPlaytime || 0) + g.playtime)],
@@ -142,7 +147,11 @@ export class App {
       ['Lore pages', `${Object.keys(p.lore).length} / ${LORE.length}`],
       ['Achievements', Object.keys(p.achievements).length],
     ];
-    this.menus.endCard(stats);
+    if (ch === 2) {
+      const pick = g.choices?.raylee;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned], ['Your choice', pick === 'restore' ? 'Restored Raylee' : pick === 'absorb' ? 'Took her power' : '—']);
+    }
+    this.menus.endCard(stats, ch);
   }
 
   // ---------------------------------------------------------------- loop
@@ -165,7 +174,7 @@ export class App {
     } else if (this.state === 'paused') {
       if (this.input.rawPressed('pause')) this.resume();
     } else if (this.state === 'modal') {
-      if (this.input.rawPressed('pause') || this.input.rawPressed('skip') || this.input.rawPressed('interact')) this.menus.closeModal(0);
+      if (this.input.rawPressed('pause') || this.input.rawPressed('skip') || this.input.rawPressed('interact')) this.menus.closeModal(0, true);
     }
     this.engine.render();
     if (this.fpsEl && this.engine.frame % 15 === 0) this.fpsEl.textContent = `${this.engine.fps.toFixed(0)} fps · ${this.engine.renderer.info.render.calls} calls`;

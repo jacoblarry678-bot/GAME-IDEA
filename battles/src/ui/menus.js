@@ -4,9 +4,11 @@ import { GRAPHICS_MODES, DIFFICULTY } from '../core/settings.js';
 import { CONTROLS_HELP } from '../core/input.js';
 import { ROSTER, STATUS_LABEL, WORLDS, MP_MODES } from '../data/characters.js';
 import { FORMS, ARCHIVE } from '../data/forms.js';
+import { UPGRADES } from '../game/upgrades.js';
 import { LORE, SECRETS, ACHIEVEMENTS } from '../data/lore.js';
 import { TRACKS, GALLERY } from '../audio/music.js';
-import { escapeHtml, fmtTime } from '../core/util.js';
+import { escapeHtml, fmtTime, pick } from '../core/util.js';
+import { BARKS } from '../data/story.js';
 
 const esc = escapeHtml;
 
@@ -39,7 +41,7 @@ export class Menus {
       <div class="left">
         <div class="logo"><div class="the">THE</div><div class="name">BATTLES</div><div class="sub">MULTIVERSAL COLLAPSE</div></div>
         <nav class="items"></nav>
-        <div class="menu-footer">Vertical slice · Chapter 1 “The First Glitch”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
+        <div class="menu-footer">Chapters 1–2 · “The First Glitch” and “Return to Battle City”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
       </div>
       <div id="screen" class="panel hidden"><div class="head"><h2></h2><button class="btn small" data-act="close">Back</button></div><div class="body"></div></div>`;
     document.body.appendChild(m);
@@ -61,7 +63,7 @@ export class Menus {
     const latest = saves.latest();
     const items = [
       ['continue', 'Continue', latest ? `${esc(latest.location || 'Battle City')} · ${new Date(latest.savedAt).toLocaleString()}` : 'No save yet', !latest],
-      ['new', 'New Game', 'Chapter 1 — The First Glitch'],
+      ['new', 'New Game', 'Chapter 1 or Chapter 2'],
       ['multiverse', 'Multiverse', 'Battle City free roam'],
       ['multiplayer', 'Multiplayer', 'Not in this build'],
       ['sandbox', 'Sandbox', 'Custom battles'],
@@ -108,67 +110,94 @@ export class Menus {
   newGameScreen() {
     const b = this.screenBody;
     const diff = this.settings.get('difficulty');
-    b.innerHTML = `<p class="muted">Begin Chapter 1. Battle City is coming apart — find out why. The opening cutscene can be skipped with Enter. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
+    const P = this.profile.data;
+    this.newChapter = this.newChapter || 1;
+    const ch = this.newChapter;
+    const chapters = [
+      [1, 'Chapter 1 — The First Glitch', 'Battle City is coming apart. Find out why. Starts at level 1; Maximum Power is unlocked during the chapter.', P.chapter1Complete],
+      [2, 'Chapter 2 — Return to Battle City', 'Alternate versions of your friends are coming through the fracture. Starts at level 5 with Maximum Power. Adds character switching, Atomic Zero, Bryar\'s workshop and Darth Raylee.', P.chapter2Complete],
+    ];
+    b.innerHTML = `<p class="muted">Pick a chapter. Chapter 2 can be started directly. Cutscenes can be skipped with Enter. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
+      <div class="section-title">CHAPTER</div>
+      <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>
       <div class="section-title">DIFFICULTY</div>
       <div class="grid">${Object.entries(DIFFICULTY).map(([k, d]) => `<div class="card click ${k === diff ? 'sel' : ''}" data-d="${k}"><h3>${d.label}</h3><p>Damage taken ×${d.dmgTaken} · dealt ×${d.dmgDealt}</p></div>`).join('')}</div>
-      <div class="actions" style="margin-top:20px"><button class="btn primary" data-act="start">Start Chapter 1</button></div>`;
+      <div class="actions" style="margin-top:20px"><button class="btn primary" data-act="start">Start Chapter ${ch}</button></div>`;
+    b.querySelectorAll('[data-ch]').forEach((c) => { c.onclick = () => { this.click(); this.newChapter = +c.dataset.ch; this.newGameScreen(); }; });
     b.querySelectorAll('[data-d]').forEach((c) => { c.onclick = () => { this.click(); this.settings.set('difficulty', c.dataset.d); this.newGameScreen(); }; });
-    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(); };
+    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch); };
   }
 
   multiverseScreen() {
     const b = this.screenBody;
     const tod = [['Night', 0.93], ['Dawn', 0.27], ['Day', 0.45], ['Dusk', 0.74]];
-    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Only Battle City exists in this vertical slice; the others are part of the planned multiverse and cannot be entered yet.</p>
+    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Only Battle City exists in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
       <div class="list">${WORLDS.map((w) => `<div class="card ${w.available ? '' : 'locked'}"><h3>${esc(w.name)} <span class="tag ${w.available ? 'ok' : 'no'}">${w.available ? 'Available' : 'Not in this build'}</span></h3><p>${esc(w.desc)}</p>
         ${w.available ? `<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tod.map(([n, t]) => `<button class="btn small" data-t="${t}">Free roam — ${n}</button>`).join('')}</div>
-        <p>Glitch Rifts open around you as you explore; secrets, lore pages and the restoration terminal are all here. ${this.profile.data.forms.maxpower ? 'Maximum Power is unlocked.' : 'Maximum Power unlocks once you finish its part of Chapter 1.'}</p>` : ''}</div>`).join('')}</div>`;
+        <p>Glitch Rifts open around you as you explore; secrets, lore pages and the restoration terminal are all here. Press C to switch between Colton and Isaiah. ${this.formsNote()}</p>` : ''}</div>`).join('')}</div>`;
     b.querySelectorAll('[data-t]').forEach((x) => { x.onclick = () => { this.click(); this.app.startFreeRoam({ time: parseFloat(x.dataset.t) }); }; });
+  }
+
+  formsNote() {
+    const P = this.profile.data;
+    return [
+      P.forms.maxpower ? 'Maximum Power is unlocked.' : 'Maximum Power unlocks in Chapter 1.',
+      P.forms.atomic || P.chapter2Complete ? 'Atomic Zero is unlocked.' : 'Atomic Zero unlocks in Chapter 2.',
+      P.labFound ? 'Bryar\'s workshop is open (elevator at the construction site); shards you earn here are spent there.' : 'Bryar\'s workshop opens in Chapter 2.',
+    ].join(' ');
   }
 
   multiplayerScreen() {
     this.screenBody.innerHTML = `<p class="muted"><b>Multiplayer is not in this build.</b> This vertical slice is single-player only. The modes below are part of the design and are listed so you know what is planned — none of them can be started yet. The code is split into modules (actors, combat, world, UI) so networked players can be added later.</p>
       <div class="grid">${MP_MODES.map(([n, d]) => `<div class="card locked"><h3>${esc(n)}</h3><p>${esc(d)}</p><p><span class="tag no">Not in this build</span></p></div>`).join('')}</div>
-      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against echoes and Ezra.</p>
+      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, Ezra or Darth Raylee.</p>
       <button class="btn" data-act="sb">Open Sandbox</button>`;
     this.screenBody.querySelector('[data-act=sb]').onclick = () => { this.click(); this.open('sandbox'); };
   }
 
   sandboxScreen() {
     const prev = this.profile.data.sandbox || {};
-    const o = { glitchling: 4, sentry: 1, brute: 0, boss: false, bossPhase: 1, companion: true, waves: false, infiniteEnergy: false, startMax: false, time: 0.92, weather: 'clear', ...prev };
+    const o = { glitchling: 4, sentry: 1, brute: 0, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
+    if (o.boss === true) o.boss = 'ezra'; if (o.boss === false) o.boss = 'none';
+    if (o.startMax === true) o.startMax = 'maxpower'; if (o.startMax === false) o.startMax = 'none';
     const b = this.screenBody;
     const num = (k, label, max) => `<div class="row"><label>${label}</label><span><input type="range" min="0" max="${max}" step="1" value="${o[k]}" data-k="${k}"><span class="val">${o[k]}</span></span></div>`;
     const chk = (k, label) => `<div class="row"><label>${label}</label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}></div>`;
-    b.innerHTML = `<p class="muted">Build a custom battle in Battle City Plaza. Everything you can use in Chapter 1 is available here, including Maximum Power. Sandbox battles are not saved.</p>
+    const sel = (k, label, opts) => `<div class="row"><label>${label}</label><select data-k="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    b.innerHTML = `<p class="muted">Build a custom battle in Battle City. Everything from Chapters 1 and 2 is available here, including Maximum Power, Atomic Zero and switching to Isaiah. Sandbox battles are not saved.</p>
       <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${chk('waves', 'Endless waves (respawn when cleared)')}
-      <div class="section-title">BOSS</div>${chk('boss', 'Rift Master Ezra')}<div class="row"><label>Starting phase</label><select data-k="bossPhase">${[1, 2, 3].map((p) => `<option value="${p}" ${o.bossPhase == p ? 'selected' : ''}>Phase ${['I', 'II', 'III'][p - 1]}</option>`).join('')}</select></div>
-      <div class="section-title">PLAYER</div>${chk('companion', 'Isaiah fights with you')}${chk('startMax', 'Start in Maximum Power')}${chk('infiniteEnergy', 'Infinite energy and meters')}
+      ${sel('echo', 'Echo variant (elite)', [['none', 'None'], ['zander', 'Echo Zander'], ['gabe', 'Echo Gabe'], ['mason', 'Echo Mason']])}
+      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)']])}
+      ${sel('bossPhase', 'Starting phase', [[1, 'Phase I'], [2, 'Phase II'], [3, 'Phase III']])}
+      <div class="section-title">PLAYER</div>${chk('companion', 'Bring the second hero (C switches)')}${sel('playAs', 'Start as', [['colton', 'Colton'], ['isaiah', 'Isaiah']])}
+      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero']])}${chk('atomic', 'Atomic Zero available (hold T)')}${chk('infiniteEnergy', 'Infinite energy and meters')}
       <div class="section-title">ENVIRONMENT</div>
-      <div class="row"><label>Time of day</label><select data-k="time">${[['Night', 0.92], ['Dawn', 0.27], ['Day', 0.45], ['Dusk', 0.74]].map(([n, t]) => `<option value="${t}" ${Math.abs(o.time - t) < 0.01 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="row"><label>Weather</label><select data-k="weather"><option value="clear" ${o.weather === 'clear' ? 'selected' : ''}>Clear</option><option value="rain" ${o.weather === 'rain' ? 'selected' : ''}>Storm</option></select></div>
+      ${sel('time', 'Time of day', [[0.92, 'Night'], [0.27, 'Dawn'], [0.45, 'Day'], [0.74, 'Dusk']])}
+      ${sel('weather', 'Weather', [['clear', 'Clear'], ['rain', 'Storm']])}
       <div style="margin-top:18px"><button class="btn primary" data-act="go">Start battle</button></div>`;
     b.querySelectorAll('[data-k]').forEach((inp) => {
       const k = inp.dataset.k;
       inp.oninput = inp.onchange = () => {
         if (inp.type === 'checkbox') o[k] = inp.checked;
         else if (inp.type === 'range') { o[k] = parseInt(inp.value, 10); inp.nextElementSibling.textContent = inp.value; }
-        else o[k] = k === 'weather' ? inp.value : parseFloat(inp.value);
+        else o[k] = k === 'time' || k === 'bossPhase' ? parseFloat(inp.value) : inp.value;
       };
     });
     b.querySelector('[data-act=go]').onclick = () => {
       this.click();
-      if (!o.boss && o.glitchling + o.sentry + o.brute === 0) { o.glitchling = 1; }
+      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute === 0) { o.glitchling = 1; }
       this.profile.data.sandbox = { ...o }; this.profile.save();
-      this.app.startSandbox(o);
+      const run = { ...o, boss: o.boss === 'none' ? false : o.boss, echo: o.echo === 'none' ? null : o.echo, startMax: o.startMax === 'none' ? false : o.startMax };
+      if (run.startMax === 'atomic') run.atomic = true;
+      this.app.startSandbox(run);
     };
   }
 
   charactersScreen() {
     const b = this.screenBody;
-    const tagCls = { playable: 'ok', companion: 'ally', boss: 'boss', planned: 'no', secret: 'secret' };
+    const tagCls = { playable: 'ok', companion: 'ally', boss: 'boss', echo: 'boss', ally: 'ally', planned: 'no', secret: 'secret' };
     const seenEzra = (this.profile.data.stats.bossesDefeated || 0) > 0 || this.profile.data.chapter1Complete;
-    b.innerHTML = `<p class="muted">The full roster from the design. Colton is playable in this build; Isaiah fights alongside you; Ezra appears as a boss variant. Everyone else is planned for later builds. Click a 3D character to view them.</p>
+    b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra and Darth Raylee are boss variants; Zander, Gabe and Mason appear as hostile Echo variants from another timeline; Bryar runs the workshop. Everyone else is planned for later builds. Click a 3D character to view them.</p>
       <div class="grid">${ROSTER.map((c) => {
         const secret = c.status === 'secret';
         const hidden = c.id === 'ezra' && !seenEzra;
@@ -189,11 +218,13 @@ export class Menus {
   formsScreen() {
     const b = this.screenBody;
     const unlocked = this.profile.data.forms;
-    b.innerHTML = `<p class="muted">Colton's transformations. Base Form and Maximum Power are fully playable in this build — each changes how he fights, not just how he looks. Higher forms are part of the planned campaign and are not implemented yet.</p>
-      ${['base', 'maxpower'].map((id) => {
+    b.innerHTML = `<p class="muted">Colton's transformations. Base Form, Maximum Power and Atomic Zero are fully playable in this build — each changes how he fights, not just how he looks. Higher forms are part of the planned campaign and are not implemented yet.</p>
+      ${['base', 'maxpower', 'atomic'].map((id) => {
         const f = FORMS[id];
-        const ok = !!unlocked[id];
-        return `<div class="card click" data-f="${id}" style="margin-bottom:10px"><h3>${f.name} <span class="tag ${ok ? 'ok' : 'no'}">${ok ? 'Unlocked' : 'Unlocks in Chapter 1'}</span></h3><p>${esc(f.desc)}</p><p>${f.traits.map((t) => '▸ ' + esc(t)).join('<br>')}</p>${id === 'maxpower' ? `<p>Energy cost: needs a full transformation charge (filled by fighting); drains ${f.drain}/s while active.</p>` : ''}</div>`;
+        const ok = !!unlocked[id] || (id === 'atomic' && this.profile.data.chapter2Complete);
+        const cost = id === 'maxpower' ? `<p>Energy cost: needs a full transformation charge (filled by fighting); drains ${f.drain}/s while active. Tap T.</p>`
+          : id === 'atomic' ? `<p>Energy cost: hold T with a full charge, or hold T in Maximum Power for 25 energy. Drains ${f.drain}/s — running dry causes a meltdown: 10 s exhausted and reduced max health until you rest.</p>` : '';
+        return `<div class="card click" data-f="${id}" style="margin-bottom:10px"><h3>${f.name} <span class="tag ${ok ? 'ok' : 'no'}">${ok ? 'Unlocked' : `Unlocks in Chapter ${f.chapter || 1}`}</span></h3><p>${esc(f.desc)}</p><p>${f.traits.map((t) => '▸ ' + esc(t)).join('<br>')}</p>${cost}</div>`;
       }).join('')}
       <div class="section-title">PLANNED FORMS</div>
       <div class="grid">${ARCHIVE.filter((f) => !FORMS[f.id]).map((f) => `<div class="card locked"><h3>${esc(f.name)}</h3><span class="tag no">Not in this build</span>${f.note ? `<p>${esc(f.note)}</p>` : ''}</div>`).join('')}</div>`;
@@ -260,17 +291,20 @@ export class Menus {
 
   controlsHtml() {
     return `<table class="controls-table">${CONTROLS_HELP.map(([a, k]) => `<tr><td>${esc(a)}</td><td><span class="kbd">${esc(k)}</span></td></tr>`).join('')}</table>
-      <p class="muted" style="margin-top:12px">Combat tips: chain light attacks (up to 4) and press heavy at the end of a chain for a finisher. Hold heavy to charge: a short hold launches enemies, a full charge is a ground breaker. In the air, light attacks juggle and the third spikes. Tap Q right before a hit to parry, then attack to counter. Dodge at the last moment for a perfect dodge. Gamepad: left stick move, right stick camera, A jump, B dodge, X light, Y heavy, LB block, RB energy, LT portal, RT transform, D-pad up ultimate, D-pad down team, D-pad left interact, R3 lock, Start pause.</p>`;
+      <p class="muted" style="margin-top:12px">Combat tips: chain light attacks (up to 4) and press heavy at the end of a chain for a finisher. Hold heavy to charge: a short hold launches enemies, a full charge is a ground breaker. In the air, light attacks juggle and the third spikes. Tap Q right before a hit to parry, then attack to counter. Dodge at the last moment for a perfect dodge. Gamepad: left stick move, right stick camera, A jump, B dodge, X light, Y heavy, LB block, RB energy, LT portal, RT transform, D-pad up ultimate, D-pad down team, D-pad left interact, D-pad right switch hero, R3 lock, Start pause.</p>
+      <p class="muted">Isaiah: his blocks refill energy, and his heavy finisher is a shield hammer. Atomic Zero hits hardest but drains fast — if energy hits zero you suffer a meltdown, so drop out (tap T) before it runs dry.</p>`;
   }
 
   creditsHtml() {
-    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — vertical slice</h3>
+    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–2</h3>
       <p class="muted">A fan-made, alternate and non-canon game continuity inspired by The Battles Cinematic Universe by Benton Studios. Its story is original and does not alter, replace or interfere with the official films or any official Benton Studios project.</p>
       <p class="muted">Everything here — 3D models, the city, effects, the soundtrack and sound effects — is generated in code at runtime. Character designs are original stylised figures. Built with three.js.</p>
       <div class="section-title">WHAT THIS BUILD CONTAINS</div>
-      <p class="muted">Main menu, one destructible Battle City district, playable Colton, third-person movement and camera, combat with combos, dodge, block/parry/counter, energy attacks, portals, Maximum Power, AI enemies, Isaiah as an AI companion, a three-phase boss (Rift Master Ezra), health/energy systems, autosave and three manual save slots, Sandbox mode, secrets, lore and achievements.</p>
+      <p class="muted">Chapter 1: one destructible Battle City district, playable Colton, third-person movement and camera, combat with combos, dodge, block/parry/counter, energy attacks, portals, Maximum Power, AI enemies, Isaiah as an AI companion and a three-phase boss (Rift Master Ezra).</p>
+      <p class="muted">Chapter 2: Isaiah playable with his own defensive kit and free switching between the two heroes, Atomic Zero with meltdown risk, Echo variants of Zander, Gabe and Mason, Bryar's underground workshop with shard upgrades earned in play, a three-phase Darth Raylee fight with Light Beacons, and a saved end-of-chapter choice.</p>
+      <p class="muted">Also: autosave and three manual save slots, Sandbox mode, free roam, secrets, lore and achievements.</p>
       <div class="section-title">NOT YET BUILT</div>
-      <p class="muted">Other worlds, other playable characters, further transformations, Chapters 2–12 and multiple endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content.</p>`;
+      <p class="muted">Other worlds, the rest of the playable roster, further transformations, Chapters 3–12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 2 choice is saved, but later chapters that would react to it are not built.</p>`;
   }
 
   // ---------------------------------------------------------------- settings (shared)
@@ -359,16 +393,17 @@ export class Menus {
     // status
     const pl = g.player;
     const lore = Object.keys(this.profile.data.lore).length;
-    c.innerHTML = `<h3 style="margin-bottom:6px">${esc(g.mission ? 'Chapter 1 — The First Glitch' : g.mode === 'sandbox' ? 'Sandbox' : 'Battle City — Free Roam')}</h3>
+    const shards = g.shardsOn ? `<span>Glitch Shards</span><span>${g.upgrades.shards}</span>` : '';
+    c.innerHTML = `<h3 style="margin-bottom:6px">${esc(g.mission ? g.mission.title : g.mode === 'sandbox' ? 'Sandbox' : 'Battle City — Free Roam')}</h3>
       <p class="muted">${esc(this.app.ui.e.objO.textContent || '')}</p>
-      <div class="endcard"><div class="stats"><span>Level</span><span>${pl.level}</span><span>Play time</span><span>${fmtTime((g.loadedPlaytime || 0) + g.playtime)}</span><span>District damage</span><span>${g.city.destroyedCount} sections</span><span>Lore pages</span><span>${lore} / ${LORE.length}</span><span>Difficulty</span><span>${DIFFICULTY[this.settings.get('difficulty')].label}</span></div></div>`;
+      <div class="endcard"><div class="stats"><span>Level</span><span>${pl.level}</span><span>Play time</span><span>${fmtTime((g.loadedPlaytime || 0) + g.playtime)}</span><span>District damage</span><span>${g.city.destroyedCount} sections</span><span>Lore pages</span><span>${lore} / ${LORE.length}</span><span>Difficulty</span><span>${DIFFICULTY[this.settings.get('difficulty')].label}</span>${shards}</div></div>`;
   }
 
   slotsPanel(c, mode) {
     const g = this.app.game;
     const can = g.canSave();
     const list = saves.list();
-    const desc = (d) => d ? `<div class="name">${esc(d.location || 'Battle City')}${d.mode === 'freeroam' ? ' (free roam)' : ''}</div><div class="meta">Level ${d.player?.level || 1} · ${fmtTime(d.playtime || 0)} played · ${new Date(d.savedAt).toLocaleString()}</div>` : '<div class="name" style="color:var(--dim)">Empty slot</div>';
+    const desc = (d) => d ? `<div class="name">${d.mode === 'freeroam' ? '' : `Ch. ${d.chapter || 1} · `}${esc(d.location || 'Battle City')}${d.mode === 'freeroam' ? ' (free roam)' : ''}</div><div class="meta">Level ${d.player?.level || 1} · ${fmtTime(d.playtime || 0)} played · ${new Date(d.savedAt).toLocaleString()}</div>` : '<div class="name" style="color:var(--dim)">Empty slot</div>';
     c.innerHTML = `<h3 style="margin-bottom:10px">${mode === 'save' ? 'Save game' : 'Load game'}</h3>` +
       (mode === 'save' && !can.ok ? `<p class="muted" style="color:var(--warn)">Can't save right now: ${esc(can.why)}.</p>` : '') +
       list.filter((s) => mode === 'load' || s.slot !== 'auto').map(({ slot, data }) => `<div class="slot"><div><div class="meta">${slot === 'auto' ? 'AUTOSAVE' : 'SLOT ' + slot.slice(-1)}</div>${desc(data)}</div><div style="display:flex;gap:6px">${mode === 'save' ? `<button class="btn small" data-s="${slot}" ${can.ok ? '' : 'disabled'}>${data ? 'Overwrite' : 'Save'}</button>` : `<button class="btn small" data-l="${slot}" ${data ? '' : 'disabled'}>Load</button>`}${data && slot !== 'auto' ? `<button class="btn small danger" data-x="${slot}">Delete</button>` : ''}</div></div>`).join('');
@@ -385,17 +420,20 @@ export class Menus {
   }
 
   // ================================================================ modals
-  modal(html, actions = [['Close', null, true]]) {
+  /** `dismiss` is the action Esc / Enter / G pick, and the one focused first. */
+  modal(html, actions = [['Close', null, true]], { dismiss = 0 } = {}) {
+    this.modalDismiss = dismiss;
     this.modalBox.innerHTML = html + `<div class="actions">${actions.map(([label], i) => `<button class="btn ${i === 0 ? 'primary' : ''}" data-i="${i}">${esc(label)}</button>`).join('')}</div>`;
     this.modalEl.classList.remove('hidden');
     this.modalOpen = true;
     this.app.onModal(true);
     this.modalActions = actions;
     this.modalBox.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { this.click(); this.closeModal(+b.dataset.i); }; });
-    setTimeout(() => this.modalBox.querySelector('[data-i="0"]')?.focus(), 30);
+    setTimeout(() => this.modalBox.querySelector(`[data-i="${dismiss}"]`)?.focus(), 30);
   }
-  closeModal(i = 0) {
-    if (!this.modalOpen) return;
+  closeModal(i = 0, fromKey = false) {
+    if (!this.modalOpen || (fromKey && this.modalLocked)) return;
+    if (fromKey) i = this.modalDismiss || 0;
     this.modalEl.classList.add('hidden');
     this.modalOpen = false;
     const act = this.modalActions?.[i];
@@ -404,10 +442,70 @@ export class Menus {
   }
   loreModal(l) { this.modal(`<div class="section-title">LORE PAGE</div><h2>${esc(l.title)}</h2><p>${esc(l.text)}</p>`); }
   secretModal(s) { if (!s) return; this.modal(`<div class="section-title">SECRET FOUND</div><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>`); }
-  endCard(stats) {
-    this.modal(`<div class="endcard"><div class="section-title">END OF VERTICAL SLICE</div><h2>CHAPTER 1 COMPLETE</h2><p>The First Glitch is over — but the fracture is still open, and somewhere out there the Forgotten Player is remembering.</p>
-      <div class="stats">${stats.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(String(v))}</span>`).join('')}</div>
-      <p class="muted">Chapters 2–12, more worlds and characters are not in this build. You can keep exploring Battle City: Glitch Rifts keep opening, and there are secrets left to find.</p></div>`,
-    [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
+  endCard(stats, ch = 1) {
+    const st = `<div class="stats">${stats.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(String(v))}</span>`).join('')}</div>`;
+    if (ch === 2) {
+      this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 2 COMPLETE</h2><p>Battle City is quiet for one night. Two fragments are accounted for. The fracture is not closed — and whatever Raylee saw on the other side of it saw her back.</p>
+        ${st}
+        <p class="muted">Chapters 3–12 are not in this build. Your choice is stored in this save. You can keep exploring: Glitch Rifts keep opening, the workshop stays open and there are secrets left to find.</p></div>`,
+      [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
+      return;
+    }
+    this.modal(`<div class="endcard"><div class="section-title">CHAPTER COMPLETE</div><h2>CHAPTER 1 COMPLETE</h2><p>The First Glitch is over — but the fracture is still open, and somewhere out there the Forgotten Player is remembering.</p>
+      ${st}
+      <p class="muted">Chapter 2 continues the story. You can start it now, or keep exploring Battle City first — Chapter 2 is also on the New Game screen.</p></div>`,
+    [['Continue to Chapter 2', () => this.app.newGame(2)], ['Keep exploring', null], ['Main menu', () => this.app.toMenu()]], { dismiss: 1 });
+  }
+
+  /** A decision that must be made: no Close button, Esc does not pick for you. */
+  choiceModal({ title, text, options }, cb) {
+    this.modalBox.innerHTML = `<div class="choice"><div class="section-title">DECISION</div><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>
+      <div class="options">${options.map((o, i) => `<button class="card click opt" data-o="${i}"><h3>${esc(o.label)}</h3><p>${esc(o.desc)}</p></button>`).join('')}</div></div>`;
+    this.modalEl.classList.remove('hidden');
+    this.modalOpen = true;
+    this.modalLocked = true;
+    this.app.onModal(true);
+    this.modalActions = null;
+    this.modalBox.querySelectorAll('[data-o]').forEach((b) => {
+      b.onclick = () => {
+        this.click();
+        this.modalLocked = false;
+        this.closeModal(-1);
+        cb(options[+b.dataset.o].id);
+      };
+    });
+  }
+
+  /** Bryar's workbench: spend Glitch Shards on upgrades for both heroes. */
+  workshop() {
+    const g = this.app.game, U = g.upgrades;
+    const quote = (k) => `Bryar: “${pick(BARKS.bryar[k])}”`;
+    const render = (msg = '', bad = false) => {
+      this.modalBox.innerHTML = `<div class="workshop"><div class="section-title">BRYAR'S WORKSHOP</div>
+        <h2>Glitch Shards: <span class="shard-count">${U.shards}</span></h2>
+        <p class="muted">Shards drop from enemies, Echo variants and bosses. Upgrades apply to Colton and Isaiah and are kept in this save. Nothing here costs real money.</p>
+        <p class="wmsg ${bad ? 'bad' : ''}">${esc(msg)}</p>
+        <div class="ulist">${UPGRADES.map((u) => {
+          const t = U.tier(u.id), cost = U.nextCost(u.id), max = cost == null;
+          const pips = u.costs.map((_, i) => `<i class="${i < t ? 'on' : ''}"></i>`).join('');
+          return `<div class="urow"><div class="ui"><b>${esc(u.name)}</b> <span class="pips">${pips}</span><p>${esc(u.desc)}</p><p class="note">${esc(u.note)}</p></div>
+            <button class="btn small ${max ? '' : U.shards >= cost ? 'primary' : ''}" data-u="${u.id}" ${max || U.shards < cost ? 'disabled' : ''}>${max ? 'Max' : `Buy · ${cost}`}</button></div>`;
+        }).join('')}</div>
+        <div class="actions"><button class="btn" data-close>Done</button></div></div>`;
+      this.modalBox.querySelector('[data-close]').onclick = () => { this.back(); this.closeModal(0); };
+      this.modalBox.querySelectorAll('[data-u]').forEach((b) => {
+        b.onclick = () => {
+          const r = U.buy(b.dataset.u);
+          if (r.ok) render(`${U.def(b.dataset.u).name} → tier ${U.tier(b.dataset.u)}. ${quote('buy')}`);
+          else { this.app.audio.play('ui_deny'); render(`${r.why}. ${quote('broke')}`, true); }
+        };
+      });
+    };
+    render(quote('hello'));
+    this.modalEl.classList.remove('hidden');
+    this.modalOpen = true;
+    this.app.onModal(true);
+    this.modalActions = [['Done', null]];
+    this.modalDismiss = 0;
   }
 }

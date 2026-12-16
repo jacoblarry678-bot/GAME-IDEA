@@ -247,7 +247,8 @@ await p.keyboard.press('Enter');
 await until(() => window.__battles.state === 'modal', null, 15000);
 check('boss defeated → chapter complete card', await ev(() => window.__battles.profile.data.chapter1Complete && window.__battles.game.mission.step === 'complete'));
 await S('e2e-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+check('chapter 1 card offers Chapter 2', await ev(() => /Chapter 2/.test(document.querySelector('.modal:not(#pause) [data-i="0"]')?.textContent || '')));
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(500);
 check('keep exploring returns to play', await ev(() => window.__battles.state === 'playing'));
 

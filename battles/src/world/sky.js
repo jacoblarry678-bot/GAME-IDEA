@@ -278,11 +278,18 @@ export class Atmosphere {
     this.sun.intensity = k.sunI * (1 - this.rain * 0.5) * (1 - this.rift * 0.5) * (1 - this.veil * 0.8) * (1 - this.indoor * 0.92);
     this.hemi.color.copy(k.top).lerp(new THREE.Color(0xffffff), 0.35).lerp(new THREE.Color(0x7a4cff), this.rift * 0.6);
     this.hemi.groundColor.set(0x1a1420);
-    this.hemi.intensity = k.hemiI * (1 + this.flash * 3 + this.previewBoost) * (1 - this.veil * 0.5) * (1 - this.indoor * 0.35);
+    this.hemi.intensity = k.hemiI * (1 + this.flash * 3 + this.previewBoost) * (1 - this.veil * 0.5);
+    if (this.indoor > 0) {
+      // the lab has its own work lighting, whatever the time outside
+      this.hemi.color.lerp(new THREE.Color(0xcfe4ff), this.indoor);
+      this.hemi.groundColor.lerp(new THREE.Color(0x2a3440), this.indoor);
+      this.hemi.intensity = lerp(this.hemi.intensity, 1.35, this.indoor);
+    }
     const fog = this.scene.fog;
     fog.color.copy(k.fog).lerp(new THREE.Color(0x3a3d4a), this.rain * 0.4).lerp(riftC, this.rift);
     fog.color.lerp(new THREE.Color(0x0a0612), this.veil * 0.85);
     fog.density = 0.0036 + this.rain * 0.004 + this.rift * 0.004 + night * 0.0008 + this.veil * 0.014;
+    if (this.indoor > 0) { fog.color.lerp(new THREE.Color(0x0c1418), this.indoor); fog.density = lerp(fog.density, 0.012, this.indoor); }
     this.riftLight.intensity = 0.25 + this.fractureMat.uniforms.uOpen.value * 0.35 + this.rift * 1.2;
     this.engine.renderer.toneMappingExposure = lerp(1.0, 1.12, night);
     if (forceEnv || Math.abs(this.time - this.lastEnvT) > 0.02 || this._lastRift !== this.rift) this.updateEnv();

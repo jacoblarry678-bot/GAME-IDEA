@@ -160,6 +160,7 @@ export class Input {
 export const CONTROLS_HELP = [
   ['Move', 'W A S D'], ['Camera', 'Mouse'], ['Jump / double jump', 'Space'], ['Dodge (tap) · Sprint (hold)', 'Shift'],
   ['Light attack', 'Left click / J'], ['Heavy attack (hold to charge)', 'Right click / K'], ['Block · Parry (tap on impact)', 'Q'],
-  ['Energy blast', 'E'], ['Portal: tap = blink, hold = aim & open pair', 'F'], ['Transform (Maximum Power)', 'T'],
-  ['Ultimate', 'R'], ['Team combo with Isaiah', 'V'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
+  ['Energy (Colton: blast · Isaiah: homing volley)', 'E'], ['Colton: portal (tap blink, hold pair) · Isaiah: Barrier Dome', 'F'],
+  ['Colton: tap = Maximum Power, hold = Atomic Zero · Isaiah: Overcharge', 'T'],
+  ['Ultimate', 'R'], ['Team combo', 'V'], ['Switch hero (Colton ⇄ Isaiah)', 'C'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
 ];

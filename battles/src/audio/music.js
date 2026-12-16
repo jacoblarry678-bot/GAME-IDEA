@@ -35,6 +35,23 @@ const MEMORY_MOTIF = [
   [[0, 70, 4], [4, 69, 4], [8, 65, 8]],
 ];
 
+// Chapter 2 motifs.
+const RAYLEE_MOTIF = [
+  [[0, 74, 4], [4, 76, 2], [6, 78, 2], [8, 81, 6], [14, 79, 2]],
+  [[0, 78, 6], [6, 76, 2], [8, 74, 8]],
+  [[0, 71, 4], [4, 74, 4], [8, 79, 4], [12, 78, 4]],
+  [[0, 76, 10], [10, 74, 2], [12, 73, 4]],
+];
+const ECHO_MOTIF = [
+  [[0, 64, 2], [2, 64, 2], [4, 67, 2], [6, 64, 2], [8, 70, 4], [12, 69, 4]],
+  [[0, 64, 2], [2, 64, 2], [4, 67, 2], [6, 64, 2], [8, 62, 8]],
+];
+const LAB_MOTIF = [
+  [[0, 72, 2], [4, 79, 2], [8, 76, 2], [12, 74, 2]],
+  [[0, 72, 2], [4, 77, 2], [8, 76, 4], [14, 71, 2]],
+];
+const shift = (motif, n) => motif.map((bar) => bar.map(([s, m, l]) => [s, m + n, l]));
+
 export const TRACKS = {
   menu: {
     title: 'Multiversal Collapse (Main Theme)', bpm: 84,
@@ -82,6 +99,47 @@ export const TRACKS = {
     melody: MEMORY_MOTIF, piano: true, bassRate: 16,
     mix: () => ({ pad: 0.8, bass: 0.6, arp: 1, lead: 0.7, drums: 0, power: 0, choir: 0.3 }),
   },
+  // ---------------- Chapter 2 ----------------
+  explore2: {
+    title: 'Return to Battle City', bpm: 102,
+    chords: [chord(52), chord(48, 'M'), chord(55, 'M'), chord(50, 'sus')],
+    arp: { rate: 2, oct: 12 }, bassRate: 4, hats: 'x...x.x.x...x.x.',
+    mix: (f) => ({ pad: 0.9, bass: 0.8, arp: 0.6, drums: 0.4 + f.intensity * 0.4, lead: 0, choir: f.maxpower ? 0.3 : 0, power: 0 }),
+  },
+  echo: {
+    title: 'Familiar Strangers', bpm: 146,
+    chords: [chord(52), chord(53, 'M'), chord(52), chord(50)],
+    melody: ECHO_MOTIF, arp: { rate: 1, oct: 12, random: true }, bassRate: 2, glitch: true,
+    kick: 'x..x..x...x..x..', snare: '....x.......x...', hats: 'x.xxx.xxx.xxx.xx',
+    mix: (f) => ({ pad: 0.5, bass: 1, arp: 0.7, drums: 1, power: f.maxpower ? 1 : 0.5, lead: 0.8, choir: 0 }),
+  },
+  lab: {
+    title: "Bryar's Workshop", bpm: 92,
+    chords: [chord(60, 'M'), chord(57), chord(53, 'M'), chord(55, 'sus')],
+    melody: LAB_MOTIF, piano: true, bassRate: 8, hats: '..x...x...x...x.',
+    mix: () => ({ pad: 0.6, bass: 0.6, arp: 0.5, lead: 0.6, drums: 0.35, power: 0, choir: 0 }),
+  },
+  raylee1: {
+    title: 'Darth Raylee — I. Halo', bpm: 138,
+    chords: [chord(50, 'M'), chord(52, 'M'), chord(47), chord(55, 'M')],
+    melody: RAYLEE_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.......x.......', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 0.9, bass: 0.9, arp: 0.6, drums: 0.9, power: 0.5, lead: 0.85, choir: f.maxpower ? 0.7 : 0.45 }),
+  },
+  raylee2: {
+    title: 'Darth Raylee — II. Shroud', bpm: 138,
+    chords: [chord(50), chord(51, 'M'), chord(50), chord(48, 'M')],
+    melody: shift(RAYLEE_MOTIF, -12), arp: { rate: 1, oct: 0 }, bassRate: 2, toms: true,
+    kick: 'x..x....x..x....', snare: '........x.......', hats: '..x...x...x...x.',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.7, drums: 0.8, power: 0.7, lead: 0.5, choir: 0.6 }),
+  },
+  raylee3: {
+    title: 'Darth Raylee — III. Eclipse', bpm: 156,
+    chords: [chord(50), chord(51, 'M'), chord(55), chord(49, 'M')],
+    melody: shift(RAYLEE_MOTIF, 1), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, glitch: true, taiko: true,
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -94,6 +152,12 @@ export const GALLERY = [
   { id: 'boss2', track: 'boss2', flags: {} },
   { id: 'boss3', track: 'boss3', flags: {} },
   { id: 'emotional', track: 'emotional', flags: {} },
+  { id: 'explore2', track: 'explore2', flags: { intensity: 0.4 } },
+  { id: 'echo', track: 'echo', flags: {} },
+  { id: 'lab', track: 'lab', flags: {} },
+  { id: 'raylee1', track: 'raylee1', flags: {} },
+  { id: 'raylee2', track: 'raylee2', flags: {} },
+  { id: 'raylee3', track: 'raylee3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

@@ -642,7 +642,7 @@ export class Game {
   }
   onBeaconLit() {
     const lit = this.beacons.filter((x) => x.lit).length;
-    this.atmo.veilTarget = 1 - lit * 0.22;
+    this.atmo.veilTarget = 1 - lit * 0.28;
     if (lit < this.beacons.length) { this.popup(`Light Beacon ignited — ${this.beacons.length - lit} left`, 'perfect'); return; }
     this.unlock('beacons');
     this.talk([['isaiah', 'That\'s all three — she\'s exposed!']]);
@@ -770,7 +770,6 @@ export class Game {
   // ------------------------------------------------------------------ Bryar's workshop
   openWorkshop() {
     if (this.inCombat) { this.popup('Not while fighting', 'warn'); this.audio.play('ui_deny'); return; }
-    this.bark('bryar', 'hello');
     this.app.menus.workshop();
   }
   refreshStats() {
@@ -1025,7 +1024,6 @@ export class Game {
     this.unlocks = { ...this.unlocks, ...(s.unlocks || {}) };
     this.choices = { ...(s.choices || {}) };
     this.upgrades.deserialize(s.upgrades);
-    this.party.deserialize(s.party);
     this.lab.deserialize(s.lab);
     if (s.lab?.zone === 'lab') this.lab.setZone('lab');
     pl.level = s.player?.level || 1; pl.xp = s.player?.xp || 0;
@@ -1044,7 +1042,8 @@ export class Game {
     pl.charge = s.player?.charge || 0; pl.ult = s.player?.ult || 0; pl.team2 = s.player?.team2 || 0;
     this.companion.reset(pos.clone().add(new THREE.Vector3(2, 0, 2)), pl.yaw);
     this.companion.recalcStats(pl.level); this.companion.hp = this.companion.maxHp;
-    this.camera.yaw = pl.yaw; this.camera.snap();
+    this.party.deserialize(s.party);
+    this.camera.yaw = this.player.yaw; this.camera.snap();
     if (this.mission) this.mission.resume(s.step);
   }
 }
