@@ -2,7 +2,7 @@ import json, sys, wave
 import numpy as np
 
 SR = 44100
-DUR = 56.0
+DUR = float(sys.argv[3]) if len(sys.argv) > 3 else 56.0
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 L = np.zeros(N); R = np.zeros(N)
@@ -111,6 +111,31 @@ def beam(length=6.3):
     sub = np.sin(2 * np.pi * 42 * t) * 0.8
     return (roar_ * (0.8 + 0.2 * np.sin(2 * np.pi * 13 * t)) + whine + sub) * a
 
+
+def jet(length=5.5):
+    n = int(SR * length); t = np.arange(n) / SR; u = t / length
+    x = rng.standard_normal(n)
+    # doppler-ish: loudness peaks mid-pass, whine pitch falls through the pass
+    a = np.exp(-((u - 0.45) / 0.18) ** 2)
+    roar_ = lp_fast(x, 2500) * 1.2
+    f = 2200 - 1400 * np.tanh((u - 0.45) * 8)
+    whine = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.15
+    return (roar_ + whine) * a
+
+def missile_launch():
+    n = int(SR * 1.6); t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    return (bp_fast(x, 400, 5000) * env(n, 0.01, 0.6) + lp_fast(rng.standard_normal(n), 300) * env(n, 0.005, 0.2) * 1.5) * 0.8
+
+def pulse_boom():
+    n = int(SR * 7.0); t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    suck = bp_fast(x, 200, 4000) * np.exp(-((t - 0.0) / 0.05) ** 2)
+    blast = lp_fast(x, 500) * env(n, 0.005, 2.2) * 4 + bp_fast(x, 500, 6000) * env(n, 0.002, 0.6) * 1.2
+    sub = np.sin(2 * np.pi * np.cumsum(40 * np.exp(-t * 0.8) + 18) / SR) * env(n, 0.01, 2.5) * 2
+    rumble = lp_fast(rng.standard_normal(n), 100) * env(n, 0.5, 3.0) * 3
+    return blast + sub + rumble + suck
+
 events = json.load(open(sys.argv[1]))
 fs = footstep(); rs = roar(3.4)
 crashes = [crash(rng.uniform(0.6, 1.4)) for _ in range(8)]
@@ -129,6 +154,12 @@ for e in events:
     elif ty == 'emerge': add(emerge(8.0), t, 0.8)
     elif ty == 'charge': add(charge(2.8), t, 0.7)
     elif ty == 'beam': add(beam(e.get('dur', 6.3)), t, 0.6)
+    elif ty == 'jet': add(jet(e.get('dur', 5.5)), t, 0.55, float(np.clip(e.get('x', 0) / 30, -0.7, 0.7)))
+    elif ty == 'missile': add(missile_launch(), t, 0.35, pan)
+    elif ty == 'hit': add(exps[rng.integers(5)], t, 0.4, pan)
+    elif ty == 'jetboom': add(exps[rng.integers(5)], t, 0.6, pan)
+    elif ty == 'bigboom': add(explosion(), t, 0.75, pan)
+    elif ty == 'pulse': add(pulse_boom(), t, 0.9)
 
 # score: ominous drone + low brass-like pulses + taiko hits
 t = np.arange(N) / SR
@@ -145,7 +176,8 @@ def brass(f, length):
     s = sum(np.sin(ph * k * (1 + 0.002 * k)) / k ** 1.2 for k in range(1, 14))
     a = np.minimum(1, tt / 0.15) * np.minimum(1, (length - tt) / 0.8)
     return lp_fast(s, 900) * a
-for tb, f in [(13.6, 73.4), (17.2, 69.3), (29.6, 65.4), (32.3, 73.4), (48.6, 73.4), (53.4, 55.0)]:
+STABS = [(13.6, 73.4), (17.2, 69.3), (29.6, 65.4), (32.3, 73.4), (48.6, 73.4), (53.4, 55.0)] if DUR < 58 else [(12.8, 73.4), (23.3, 69.3), (28.4, 65.4), (31.4, 73.4), (44.6, 61.7), (47.6, 55.0), (53.6, 73.4), (57.4, 55.0)]
+for tb, f in STABS:
     add(brass(f, 3.5), tb, 0.25); add(brass(f * 1.5, 3.5), tb, 0.12); add(brass(f * 0.5, 3.5), tb, 0.2)
 music = np.zeros(N)
 L += drone; R += drone

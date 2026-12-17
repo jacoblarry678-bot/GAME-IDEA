@@ -16,3 +16,9 @@ node server.cjs &            # serves on :8765 (expects node_modules/three)
 node render.cjs              # -> video.mp4 + events.json (in /tmp/render paths; adjust)
 python3 audio.py events.json audio.wav
 ```
+
+## Part 2 — Night Siege
+`godzilla_part2_night_siege.mp4` — 60 s, continues from where Part 1 ends. Night over the burning city: searchlights,
+three waves of jets firing missiles at Godzilla, atomic breath shooting two jets out of the sky (wreckage crashes into
+buildings), a rampage, and a final blast of energy that flattens everything around him. Source: `src/film2.js`
+(render with `render2.cjs`, audio with `python3 audio.py events2.json audio2.wav 60`).
