@@ -29,3 +29,6 @@ tanks, attack helicopters, and three lightning-beam cannons that bring Godzilla 
 with his atomic breath, and walks back into the bay as the sun rises. Source: `src/film3.js`, rendered in 3 parallel chunks:
 `node render3.cjs 0 1800 a.mp4`, `node render3.cjs 1800 3600 b.mp4`, `node render3.cjs 3600 5400 c.mp4 events3.json`,
 then concat and `python3 audio3.py events3.json audio3.wav 180`.
+
+## Complete trilogy
+`godzilla_complete_trilogy.mp4` — Parts 1–3 joined into one 4:56 film (each part keeps its own title card).
