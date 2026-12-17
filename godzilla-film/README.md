@@ -22,3 +22,10 @@ python3 audio.py events.json audio.wav
 three waves of jets firing missiles at Godzilla, atomic breath shooting two jets out of the sky (wreckage crashes into
 buildings), a rampage, and a final blast of energy that flattens everything around him. Source: `src/film2.js`
 (render with `render2.cjs`, audio with `python3 audio.py events2.json audio2.wav 60`).
+
+## Part 3 — Dawn (3 min)
+`godzilla_part3_dawn.mp4` — 180 s, continues from Part 2. Before sunrise the army moves into the flattened ruins:
+tanks, attack helicopters, and three lightning-beam cannons that bring Godzilla to his knees. He gets up, destroys them
+with his atomic breath, and walks back into the bay as the sun rises. Source: `src/film3.js`, rendered in 3 parallel chunks:
+`node render3.cjs 0 1800 a.mp4`, `node render3.cjs 1800 3600 b.mp4`, `node render3.cjs 3600 5400 c.mp4 events3.json`,
+then concat and `python3 audio3.py events3.json audio3.wav 180`.
