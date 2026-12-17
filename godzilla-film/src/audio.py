@@ -1,0 +1,161 @@
+import json, sys, wave
+import numpy as np
+
+SR = 44100
+DUR = 56.0
+N = int(SR * DUR)
+rng = np.random.default_rng(7)
+L = np.zeros(N); R = np.zeros(N)
+
+def lp(x, a):  # one-pole lowpass, a in (0,1): smaller = darker
+    y = np.empty_like(x); s = 0.0
+    for i in range(len(x)):
+        s += a * (x[i] - s); y[i] = s
+    return y
+
+def lp_fast(x, cutoff):
+    # FFT brick-ish lowpass (fast for long signals)
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
+    X *= 1 / (1 + (f / cutoff) ** 4)
+    return np.fft.irfft(X, len(x))
+
+def bp_fast(x, lo, hi):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
+    X *= (1 / (1 + (f / hi) ** 4)) * (1 / (1 + (lo / np.maximum(f, 1)) ** 4))
+    return np.fft.irfft(X, len(x))
+
+def add(sig, t, gain=1.0, pan=0.0):
+    i = int(t * SR)
+    if i >= N: return
+    sig = sig[: N - i]
+    L[i:i + len(sig)] += sig * gain * np.sqrt(0.5 * (1 - pan))
+    R[i:i + len(sig)] += sig * gain * np.sqrt(0.5 * (1 + pan))
+
+def env(n, a, d):
+    t = np.arange(n) / SR
+    return np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / d)
+
+def footstep():
+    n = int(SR * 2.2); t = np.arange(n) / SR
+    f = 38 * np.exp(-t * 3) + 24
+    boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.005, 0.45)
+    crunch = lp_fast(rng.standard_normal(n), 900) * env(n, 0.002, 0.18) * 0.6
+    rumble = lp_fast(rng.standard_normal(n), 120) * env(n, 0.05, 0.8) * 1.5
+    return boom * 1.2 + crunch + rumble
+
+def crash(big=1.0):
+    n = int(SR * 3.0)
+    x = rng.standard_normal(n)
+    # crumbling: noise modulated by random grain bursts
+    grains = np.zeros(n)
+    for _ in range(int(40 * big)):
+        p = int(rng.uniform(0, 0.6 * n)); m = int(SR * rng.uniform(0.01, 0.08))
+        grains[p:p + m] += rng.uniform(0.3, 1.0) * np.exp(-np.arange(min(m, n - p)) / (m / 3))
+    body = bp_fast(x, 150, 3500) * (0.25 + grains) * env(n, 0.01, 0.9)
+    low = lp_fast(rng.standard_normal(n), 150) * env(n, 0.02, 1.0) * 2.0
+    glass = bp_fast(rng.standard_normal(n), 3000, 9000) * grains * 0.25
+    return body * 0.6 + low + glass
+
+def explosion():
+    n = int(SR * 4.0); t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    e = env(n, 0.003, 0.9)
+    s = lp_fast(x, 600) * e * 3 + bp_fast(x, 600, 4000) * env(n, 0.001, 0.25) * 0.8
+    sub = np.sin(2 * np.pi * np.cumsum(55 * np.exp(-t * 2) + 20) / SR) * env(n, 0.002, 0.6) * 1.2
+    return s + sub
+
+def roar(length=3.4):
+    n = int(SR * length); t = np.arange(n) / SR
+    u = t / length
+    f0 = 95 + 70 * np.sin(np.pi * np.minimum(1, u * 1.4)) - 30 * u + 3 * np.sin(2 * np.pi * 7 * t)
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    saw = sum(np.sin(ph * k) / k for k in range(1, 40))
+    rough = 1 + 0.5 * lp_fast(rng.standard_normal(n), 60)
+    src = saw * rough + 0.6 * rng.standard_normal(n)
+    # formants (rough vowel "aaa" -> "ooo"), screechy top
+    out = bp_fast(src, 300, 1200) * 1.0 + bp_fast(src, 1800, 3200) * 0.6 + bp_fast(src, 80, 300) * 0.8
+    # metallic screech layer (classic kaiju), detuned pair
+    f1 = 620 + 220 * np.sin(np.pi * np.minimum(1, u * 1.2)) - 150 * u
+    scr = np.sign(np.sin(2 * np.pi * np.cumsum(f1) / SR)) * 0.25 + np.sign(np.sin(2 * np.pi * np.cumsum(f1 * 1.013) / SR)) * 0.25
+    scr = bp_fast(scr, 500, 5000) * 0.5
+    a = np.minimum(1, t / 0.25) * np.minimum(1, (length - t) / 0.9)
+    return (out + scr) * a * 0.7
+
+def splash():
+    n = int(SR * 2.0)
+    x = rng.standard_normal(n)
+    return bp_fast(x, 300, 6000) * env(n, 0.02, 0.5) * 0.7 + lp_fast(rng.standard_normal(n), 200) * env(n, 0.02, 0.6)
+
+def emerge(length=8.0):
+    n = int(SR * length); t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    a = np.minimum(1, t / 2.0) * np.minimum(1, (length - t) / 2.5)
+    churn = bp_fast(x, 200, 3000) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t) ** 2)
+    return (churn * 0.8 + lp_fast(rng.standard_normal(n), 120) * 2) * a
+
+def charge(length=2.8):
+    n = int(SR * length); t = np.arange(n) / SR; u = t / length
+    f = 80 + 900 * u ** 2
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sin(2 * np.pi * np.cumsum(f * 1.5) / SR)
+    crackle = (rng.random(n) < 0.002 * (1 + 8 * u)) * rng.standard_normal(n) * 4
+    crackle = bp_fast(crackle, 1000, 8000)
+    hum = np.sin(2 * np.pi * 50 * t) * 0.5
+    return (tone * 0.35 + crackle * 0.5 + hum) * u ** 1.5
+
+def beam(length=6.3):
+    n = int(SR * length); t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    a = np.minimum(1, t / 0.08) * np.minimum(1, (length - t) / 0.4)
+    roar_ = lp_fast(x, 1500) * 1.6 + bp_fast(x, 2000, 7000) * 0.4
+    whine = np.sin(2 * np.pi * np.cumsum(1400 + 80 * np.sin(2 * np.pi * 5 * t)) / SR) * 0.12
+    sub = np.sin(2 * np.pi * 42 * t) * 0.8
+    return (roar_ * (0.8 + 0.2 * np.sin(2 * np.pi * 13 * t)) + whine + sub) * a
+
+events = json.load(open(sys.argv[1]))
+fs = footstep(); rs = roar(3.4)
+crashes = [crash(rng.uniform(0.6, 1.4)) for _ in range(8)]
+exps = [explosion() for _ in range(5)]
+last_crash = -1
+for e in events:
+    t, ty, g = e['t'], e['type'], e['gain']
+    pan = float(np.clip(e.get('x', 0) / 10, -0.8, 0.8))
+    if ty == 'step': add(fs * rng.uniform(0.9, 1.1), t, 0.9, -0.15 if e.get('side') == 'L' else 0.15)
+    elif ty == 'crash':
+        if t - last_crash < 0.06: continue
+        last_crash = t; add(crashes[rng.integers(8)], t + rng.uniform(0, 0.05), 0.28 * g, pan)
+    elif ty == 'explode': add(exps[rng.integers(5)], t, 0.35 * g, pan)
+    elif ty == 'roar': add(roar(4.0 if g > 1 else 3.4), t, 0.9)
+    elif ty == 'splash': add(splash(), t, 0.7)
+    elif ty == 'emerge': add(emerge(8.0), t, 0.8)
+    elif ty == 'charge': add(charge(2.8), t, 0.7)
+    elif ty == 'beam': add(beam(e.get('dur', 6.3)), t, 0.6)
+
+# score: ominous drone + low brass-like pulses + taiko hits
+t = np.arange(N) / SR
+drone = np.zeros(N)
+for f, a in [(36.7, 1.0), (55.0, 0.6), (73.4, 0.4), (77.8, 0.25)]:
+    drone += a * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.11 * t))
+swell = np.clip(t / 6, 0, 1) * (0.5 + 0.5 * np.clip((t - 13) / 20, 0, 1))
+swell *= np.clip((DUR - t) / 2.5, 0, 1)
+drone = lp_fast(drone, 300) * swell * 0.18
+# brass stabs (D minor-ish) at key beats
+def brass(f, length):
+    n = int(SR * length); tt = np.arange(n) / SR
+    ph = 2 * np.pi * f * tt
+    s = sum(np.sin(ph * k * (1 + 0.002 * k)) / k ** 1.2 for k in range(1, 14))
+    a = np.minimum(1, tt / 0.15) * np.minimum(1, (length - tt) / 0.8)
+    return lp_fast(s, 900) * a
+for tb, f in [(13.6, 73.4), (17.2, 69.3), (29.6, 65.4), (32.3, 73.4), (48.6, 73.4), (53.4, 55.0)]:
+    add(brass(f, 3.5), tb, 0.25); add(brass(f * 1.5, 3.5), tb, 0.12); add(brass(f * 0.5, 3.5), tb, 0.2)
+music = np.zeros(N)
+L += drone; R += drone
+# wind bed
+wind = lp_fast(rng.standard_normal(N), 400) * 0.05 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t))
+L += wind; R += lp_fast(rng.standard_normal(N), 400) * 0.05
+
+st = np.stack([L, R], 1)
+st = np.tanh(st * 0.9 / max(1e-6, np.percentile(np.abs(st), 99.9))) * 0.89
+st[: int(SR * 0.6)] *= np.linspace(0, 1, int(SR * 0.6))[:, None]
+pcm = (st * 32767).astype(np.int16)
+w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes()); w.close()
+print('ok', len(events))
