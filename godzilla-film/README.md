@@ -30,5 +30,14 @@ with his atomic breath, and walks back into the bay as the sun rises. Source: `s
 `node render3.cjs 0 1800 a.mp4`, `node render3.cjs 1800 3600 b.mp4`, `node render3.cjs 3600 5400 c.mp4 events3.json`,
 then concat and `python3 audio3.py events3.json audio3.wav 180`.
 
+## Part 4 — Birth (2 min)
+`godzilla_part4_birth.mp4` — 120 s, dusk into night after Part 3. A glowing egg lies in the crater where the giant knelt.
+Its heartbeat grows, cracks spread, and it hatches into the newborn (the uploaded 1954-style brown model). The baby takes
+its first wobbly steps and falls, the parent returns from the sea, chases off two searchlight helicopters, meets the
+newborn, and watches its first tries at a breath (a puff of smoke, then a tiny beam). Then both walk off toward the bay.
+Source: `src/film4.js` (newborn model in `src/assets/jr/`: converted to a single skeleton with FBX2glTF, UDIM tiles packed
+into 4×1 atlases). Rendered with `node render4.cjs 0 1200 a.mp4 ev4a.json` (and 1200–2400, 2400–3600), concat, then
+`python3 audio4.py ev4.json audio4.wav 120`. Contact sheet: `contact_sheet_part4.jpg`.
+
 ## Complete trilogy
 `godzilla_complete_trilogy.mp4` — Parts 1–3 joined into one 4:56 film (each part keeps its own title card).
