@@ -22,6 +22,8 @@ export const LORE = [
   { id: 'lore17', title: 'Page 17 — Sand', text: 'The sand in the Deleted Desert is not sand. Look closely and every grain is a tiny piece of something: half a window, a single letter, one second of a song. The King counts them. He says somebody has to.' },
   { id: 'lore18', title: 'Page 18 — The Hand', text: 'Nobody knows who made the Devil\'s Hand. The carvings in the temple only show who buried it: twelve figures, one of them holding a sun. It does not hunger for blood or souls. It reaches for whatever burns brightest. For a very long time, nothing burned brighter than the sun. Then someone carried a Zero Point fragment into the world.' },
   { id: 'lore19', title: 'Page 19 — Stone That Listens', text: 'The guardians in the court are not statues that come alive. They are guards who chose to become statues, so they could keep watch longer than a life lasts. They wake only when the Hand calls them. They do not want to. You can hear it in the way they move.' },
+  { id: 'lore20', title: 'Page 20 — What Grew Here', text: 'This world had cities once. You can still see their shape under the caps: a straight line of stalks where a street was, a ring where a fountain stood. Nobody fought the spores. They arrived slowly and politely, and by the time anyone thought to be afraid, everyone was already asleep.' },
+  { id: 'lore21', title: 'Page 21 — The Gardener', text: 'The Queen was not always a queen. The first spores grew around someone who was trying to save a single plant during a drought. The fungus kept her alive by keeping her company. Now she keeps everything alive the same way, whether it wants to be kept or not.' },
 ];
 
 export const SECRETS = {
@@ -38,6 +40,7 @@ export const SECRETS = {
   afterlife: { title: 'A Memory of the Gaming Afterlife', text: 'A glowing blue triangle, humming with something that feels like a memory you never had. When you touch it you hear, faintly, a menu sound.', ach: 'secret_afterlife' },
   todo: { title: 'TODO', text: 'A sticky note pinned to nothing, on a slab that is only the missing-texture checkerboard: "// TODO: finish this world". Underneath, in different handwriting: "we are still here."', ach: 'secret_todo' },
   journal: { title: "Brady's Journal", text: 'Day 1: the rubbing of the Hand on my map moved. Day 2: it moved again, toward Battle City. Toward the plaza. Day 3: it points at Colton. Every time. Day 4: found the temple. It found me first, I think. Note to self: bring a bigger flashlight. — B.', ach: 'secret_journal' },
+  stash: { title: "Gavin's Stash", text: 'A box inside a box inside a box. At the bottom: a map of the Spored Universe with an X on the Queen\'s throne and the words "BIG FIRE?" crossed out three times, then written again, smaller.', ach: 'secret_stash' },
 };
 
 export const ACHIEVEMENTS = [
@@ -118,6 +121,25 @@ export const ACHIEVEMENTS = [
   { id: 'sunflare', name: 'Brightest Flashlight', desc: "Call Brady's Sunflare." },
   { id: 'devilsgrasp', name: 'Firm Handshake', desc: "Use the Devil's Grasp ultimate." },
   { id: 'chapter5', name: "The Devil's Hand", desc: 'Complete Chapter 5.' },
+  // Chapter 6
+  { id: 'spored', name: 'Asleep-Quiet', desc: 'Step into the Spored Universe.' },
+  { id: 'firestarter', name: 'Bring Fire', desc: 'Burn through the mycelium wall.' },
+  { id: 'overgrown', name: 'Overgrown', desc: 'Let the spores overgrow you. (It happens.)' },
+  { id: 'springs', name: 'Clean Water', desc: 'Wash the spores off in a Lumen Spring.' },
+  { id: 'clouds', name: 'Clear Skies', desc: 'Burn away 25 spore clouds.' },
+  { id: 'unwrapped', name: 'Unwrapped', desc: 'Cut Gavin out of the cocoon.' },
+  { id: 'boing', name: 'Boing', desc: 'Ride a bounce cap up to a shelf fungus.' },
+  { id: 'rootgate', name: 'Root and Branch', desc: 'Burn the three Root Locks and open the Root Gate.' },
+  { id: 'seeds', name: 'Seed Keeper', desc: 'Collect all six Lumen Seeds.' },
+  { id: 'capflank', name: 'Around the Cap', desc: 'Burn the cap of 5 Cap Knights.' },
+  { id: 'clean_burn', name: 'Clean Burn', desc: 'Burn 15 Sporelings with energy before they can burst.' },
+  { id: 'hearts', name: 'Heartbreaker', desc: 'Break all three Spore Hearts and make the Queen wilt.' },
+  { id: 'bloombreak', name: 'Nipped in the Bud', desc: 'Interrupt the Great Bloom by breaking its buds.' },
+  { id: 'queen', name: 'The Garden Sleeps', desc: 'Defeat the Fungus Queen.' },
+  { id: 'burn_heart', name: 'Big Fire', desc: 'Burn the Spore Heart.' },
+  { id: 'cure_queen', name: 'Gardener', desc: 'Cure the Fungus Queen.' },
+  { id: 'mysterybox', name: 'What\'s in the Box', desc: 'Get all five Mystery Box results.' },
+  { id: 'chapter6', name: 'The Spored World', desc: 'Complete Chapter 6.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -131,5 +153,6 @@ export const ACHIEVEMENTS = [
   { id: 'secret_quiet', name: 'Nobody Fought Today', desc: 'Find the quiet timeline.', secret: true },
   { id: 'secret_todo', name: 'Still Here', desc: 'Read the note on the unfinished slab.', secret: true },
   { id: 'secret_journal', name: 'Bring a Bigger Flashlight', desc: "Read Brady's journal at his camp.", secret: true },
+  { id: 'secret_stash', name: 'Box in a Box', desc: "Find Gavin's stash in the Spored Universe.", secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
 ];

@@ -273,6 +273,10 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: 0.08em; margin: 0; fon
 .bar.cor { height: 9px; margin-top: 4px; }
 .bar.cor .fill { background: linear-gradient(90deg, #5a1a9a, #c04cff); }
 .bar.cor .txt { font-size: 8px; letter-spacing: 0.25em; line-height: 9px; }
+.bar.spore { height: 9px; margin-top: 4px; }
+.bar.spore .fill { background: linear-gradient(90deg, #3a6a1a, #b8f05a); }
+.bar.spore .txt { font-size: 8px; letter-spacing: 0.25em; line-height: 9px; }
+.bar.spore.high .fill { background: linear-gradient(90deg, #6a8a1a, #f0ff6a); animation: corpulse 0.5s infinite alternate; }
 .bar.cor.high .fill { background: linear-gradient(90deg, #a01a6a, #ff4f9a); animation: corpulse 0.5s infinite alternate; }
 @keyframes corpulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }
 .bar.en.corrupted .fill { background: linear-gradient(90deg, #6a2aff, #d08aff); }

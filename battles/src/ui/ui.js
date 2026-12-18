@@ -53,6 +53,7 @@ export class UI {
         <div class="bar hp"><div class="ghost"></div><div class="fill"></div><span class="txt"></span></div>
         <div class="bar sh thin hidden"><div class="fill"></div></div>
         <div class="bar cor hidden"><div class="fill"></div><span class="txt">CORRUPTION</span></div>
+        <div class="bar spore hidden"><div class="fill"></div><span class="txt">SPORES</span></div>
         <div class="bar en"><div class="fill"></div><span class="txt"></span></div>
         <div class="bar ch thin"><div class="fill"></div></div>
         <div class="xp"><div></div></div>
@@ -74,7 +75,7 @@ export class UI {
       mate: q('.mate'), mateFill: q('.mate .fill'), mateSt: q('.mate .st'), mateN: q('.mate .nm'), who: q('.meters .who .n'), meters: q('.meters'),
       shards: q('.shards'), shardsV: q('.shards .v'),
       lv: q('.meters .lv'), form: q('.meters .form'), hp: q('.bar.hp'), hpFill: q('.bar.hp .fill'), hpGhost: q('.bar.hp .ghost'), hpTxt: q('.bar.hp .txt'),
-      sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
+      sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), spore: q('.bar.spore'), sporeFill: q('.bar.spore .fill'), sporeTxt: q('.bar.spore .txt'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
       abil: q('.abilities'), assists: q('.assists'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
     };
     const AB = [
@@ -183,9 +184,9 @@ export class UI {
     if (this.app.touch?.active) {
       return escapeHtml(touchText(text, this.game?.player?.kit)).replace(/\u0001([^\u0002]*)\u0002/g, '<span class="tkey">$1</span>');
     }
-    return escapeHtml(text).replace(/\b(WASD|Space|Shift|Esc|Tab|Enter|[EFTRVCQGJKLXZP]|[1-5])\b(?=[ ,.:)/—–-])/g, (m, k, i, str) => {
+    return escapeHtml(text).replace(/\b(WASD|Space|Shift|Esc|Tab|Enter|[EFTRVCQGJKLXZP]|[1-6])\b(?=[ ,.:)/—–-])/g, (m, k, i, str) => {
       // digits only in "key" contexts such as "press 1" or "keys 1–3"
-      if (/^[1-5]$/.test(k) && !/(?:press|keys?|tap)\s$/i.test(str.slice(Math.max(0, i - 6), i))) return m;
+      if (/^[1-6]$/.test(k) && !/(?:press|keys?|tap)\s$/i.test(str.slice(Math.max(0, i - 6), i))) return m;
       return `<span class="kbd">${k}</span>`;
     });
   }
@@ -285,6 +286,15 @@ export class UI {
     const cor = g.corruption;
     e.cor.classList.toggle('hidden', cor == null);
     if (cor != null) { e.corFill.style.transform = `scaleX(${clamp(cor / 100, 0, 1)})`; e.cor.classList.toggle('high', cor > 70); }
+    const sp = g.spore;
+    e.spore.classList.toggle('hidden', sp == null);
+    if (sp != null) {
+      e.sporeFill.style.transform = `scaleX(${clamp(sp / 100, 0, 1)})`;
+      const og = !!g.spored?.overgrown;
+      e.spore.classList.toggle('high', og || sp > 70);
+      const txt = og ? 'OVERGROWN' : 'SPORES';
+      if (e.sporeTxt.textContent !== txt) e.sporeTxt.textContent = txt;
+    }
     e.xp.style.width = `${clamp(pl.xp / pl.xpNeeded(), 0, 1) * 100}%`;
     e.lv.textContent = `LV ${pl.level}`;
     e.form.textContent = pl.F.name;

@@ -90,6 +90,7 @@ export class App {
     if (chapter >= 3 && !choices?.raylee) choices = { ...(choices || {}), raylee: saved.raylee || 'restore' };
     if (chapter >= 4 && !choices?.fragment) choices = { ...(choices || {}), fragment: saved.fragment || 'give' };
     if (chapter >= 5 && !choices?.king) choices = { ...(choices || {}), king: saved.king || 'seal' };
+    if (chapter >= 6 && !choices?.hand) choices = { ...(choices || {}), hand: saved.hand || 'destroy' };
     if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; this.onModal(false); }
     if (this.state !== 'menu') this.game.stop();
     this.beginPlay(); this.game.start('story', { chapter, choices: choices || {} });
@@ -184,6 +185,15 @@ export class App {
         ['Chapter 5 choice', h === 'destroy' ? 'Destroyed the Devil\'s Hand' : h === 'bind' ? 'Bound it to the fragments' : '—'],
         ['Hidden chambers', `${g.temple.chambersFound} / 4`], ['Temple Relics', `${g.temple.relicsFound} / 6`],
         ['Guardians cracked (all time)', p.stats.guardiansCracked || 0], ['Grasping Hands broken (all time)', p.stats.graspsBroken || 0]);
+    }
+    if (ch === 6) {
+      const h = g.choices?.hand, q = g.choices?.queen;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 5 choice', h === 'destroy' ? 'Destroyed the Devil\'s Hand' : h === 'bind' ? 'Bound it to the fragments' : '—'],
+        ['Chapter 6 choice', q === 'burn' ? 'Burned the Spore Heart' : q === 'cure' ? 'Cured the Fungus Queen' : '—'],
+        ['Gavin', q === 'burn' ? 'Trusts you' : q === 'cure' ? 'Has doubts' : '—'],
+        ['Lumen Seeds', `${g.spored.seedsFound} / 6`],
+        ['Spore clouds burned (all time)', p.stats.cloudsBurned || 0], ['Mystery Box results seen', `${(p.boxResults || []).length} / 5`]);
     }
     this.menus.endCard(stats, ch);
   }

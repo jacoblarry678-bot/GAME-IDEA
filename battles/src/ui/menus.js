@@ -53,7 +53,7 @@ export class Menus {
       <div class="left">
         <div class="logo"><div class="the">THE</div><div class="name">BATTLES</div><div class="sub">MULTIVERSAL COLLAPSE</div></div>
         <nav class="items"></nav>
-        <div class="menu-footer">Chapters 1–5 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline”, “Forgotten Friends” and “The Devil’s Hand”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
+        <div class="menu-footer">Chapters 1–6 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline”, “Forgotten Friends”, “The Devil’s Hand” and “The Spored World”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
       </div>
       <div id="screen" class="panel hidden"><div class="head"><h2></h2><button class="btn small" data-act="close">Back</button></div><div class="body"></div></div>`;
     document.body.appendChild(m);
@@ -75,7 +75,7 @@ export class Menus {
     const latest = saves.latest();
     const items = [
       ['continue', 'Continue', latest ? `${esc(latest.location || 'Battle City')} · ${new Date(latest.savedAt).toLocaleString()}` : 'No save yet', !latest],
-      ['new', 'New Game', 'Chapters 1–5'],
+      ['new', 'New Game', 'Chapters 1–6'],
       ['multiverse', 'Multiverse', 'Battle City free roam'],
       ['multiplayer', 'Multiplayer', 'Not in this build'],
       ['sandbox', 'Sandbox', 'Custom battles'],
@@ -132,12 +132,14 @@ export class Menus {
       [3, 'Chapter 3 — The Broken Timeline', 'Through a rift gate into the Fractured Multiverse, where Colton meets corrupted versions of himself. Starts at level 8 with Atomic Zero. Floating islands, Timeline Locks, three corrupted Coltons and Corrupted Zero Colton.', P.chapter3Complete],
       [4, 'Chapter 4 — Forgotten Friends', 'Through a draft gate into the Forgotten Dimension, an unfinished world where deleted timelines end up. Starts at level 11. Render the world with energy, rescue three friends who become assists, and face the Storm Sand King.', P.chapter4Complete],
       [5, 'Chapter 5 — The Devil\'s Hand', 'Brady finds that an ancient artifact is reacting to the Zero Point fragments. Starts at level 14 with your friends. Read glyphs by lantern light, find hidden chambers, bend sunlight with mirrors, crack stone guardians and face Corrupted Brady.', P.chapter5Complete],
+      [6, 'Chapter 6 — The Spored World', 'Gavin went after the thing with no face and vanished into a corrupted fungal universe. Starts at level 17 with your friends. Burn through mycelium, keep the spores off, cut Gavin out of a cocoon, ride bounce caps up the Canopy and face the Fungus Queen.', P.chapter6Complete],
     ];
     // Chapter 3 reacts to the Chapter 2 choice: use the saved one, or pick one here
     const savedPick = P.choices?.raylee;
     this.newRaylee = this.newRaylee || savedPick || 'restore';
     this.newFragment = this.newFragment || P.choices?.fragment || 'give';
     this.newKing = this.newKing || P.choices?.king || 'seal';
+    this.newHand = this.newHand || P.choices?.hand || 'destroy';
     const pickRow = ch === 3 ? `<div class="section-title">YOUR CHAPTER 2 CHOICE</div>
       <p class="muted">${savedPick ? `Your saved choice from Chapter 2 is selected. ` : 'No Chapter 2 choice is saved on this profile — pick one. '}It changes the Chapter 3 boss fight.</p>
       <div class="grid">${[['restore', 'Restored Raylee', 'She returns the favour: Raylee helps at the Zero Point and cleanses your corruption.'], ['absorb', 'Took her power', 'Corruption builds slower, and when it bursts it hurts Zero Colton instead of you.']].map(([id, n, d]) => `<div class="card click ${this.newRaylee === id ? 'sel' : ''}" data-rl="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>`
@@ -146,7 +148,10 @@ export class Menus {
       <div class="grid">${[['keep', 'Kept the fragment', `Colton carries it, and the Corrupted Colton form (hold ${this.app.touch?.active ? 'POWER' : 'T'} in Atomic Zero). The fragment hums names at night.`], ['give', 'Gave it to Bryar', 'Bryar keeps it sealed in the workshop, and the Zero Anchor upgrade is on sale.']].map(([id, n, d]) => `<div class="card click ${this.newFragment === id ? 'sel' : ''}" data-fr="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>`
       : ch === 5 ? `<div class="section-title">YOUR CHAPTER 4 CHOICE</div>
       <p class="muted">${P.choices?.king ? 'Your saved choice from Chapter 4 is selected. ' : 'No Chapter 4 choice is saved on this profile — pick one. '}It decides whether the Storm Sand King can be called in Chapter 5 and how the chapter opens. Earlier choices come from this profile${P.choices?.fragment ? '' : ' (or the defaults)'}.</p>
-      <div class="grid">${[['ally', 'Allied with the King', 'He answers as a friend assist: Sandstorm (key 4).'], ['seal', 'Sealed him away', 'He stays in the old save file. Spencer, Paisley and Boadie still come along.']].map(([id, n, d]) => `<div class="card click ${this.newKing === id ? 'sel' : ''}" data-kg="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
+      <div class="grid">${[['ally', 'Allied with the King', 'He answers as a friend assist: Sandstorm (key 4).'], ['seal', 'Sealed him away', 'He stays in the old save file. Spencer, Paisley and Boadie still come along.']].map(([id, n, d]) => `<div class="card click ${this.newKing === id ? 'sel' : ''}" data-kg="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>`
+      : ch === 6 ? `<div class="section-title">YOUR CHAPTER 5 CHOICE</div>
+      <p class="muted">${P.choices?.hand ? 'Your saved choice from Chapter 5 is selected. ' : 'No Chapter 5 choice is saved on this profile — pick one. '}It decides whether Brady's Sunflare or the Devil's Grasp comes with you, and how the chapter opens. Earlier choices come from this profile${P.choices?.king ? '' : ' (or the defaults)'}.</p>
+      <div class="grid">${[['destroy', 'Destroyed the Hand', 'Brady comes along as a friend assist: Sunflare (key 5).'], ['bind', 'Bound it to the fragments', 'Colton\'s base-form ultimate is Devil\'s Grasp.']].map(([id, n, d]) => `<div class="card click ${this.newHand === id ? 'sel' : ''}" data-hd="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
     b.innerHTML = `<p class="muted">Pick a chapter. Every chapter can be started directly. Cutscenes can be skipped with ${this.app.touch?.active ? 'the SKIP button' : 'Enter'}. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
       <div class="section-title">CHAPTER</div>
       <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>${pickRow}
@@ -158,14 +163,15 @@ export class Menus {
     b.querySelectorAll('[data-rl]').forEach((c) => { c.onclick = () => { this.click(); this.newRaylee = c.dataset.rl; this.newGameScreen(); }; });
     b.querySelectorAll('[data-fr]').forEach((c) => { c.onclick = () => { this.click(); this.newFragment = c.dataset.fr; this.newGameScreen(); }; });
     b.querySelectorAll('[data-kg]').forEach((c) => { c.onclick = () => { this.click(); this.newKing = c.dataset.kg; this.newGameScreen(); }; });
-    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : ch === 4 ? { fragment: this.newFragment } : ch === 5 ? { king: this.newKing } : null); };
+    b.querySelectorAll('[data-hd]').forEach((c) => { c.onclick = () => { this.click(); this.newHand = c.dataset.hd; this.newGameScreen(); }; });
+    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : ch === 4 ? { fragment: this.newFragment } : ch === 5 ? { king: this.newKing } : ch === 6 ? { hand: this.newHand } : null); };
   }
 
   multiverseScreen() {
     const b = this.screenBody;
     const tod = [['Night', 0.93], ['Dawn', 0.27], ['Day', 0.45], ['Dusk', 0.74]];
     const P = this.profile.data;
-    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City, the first stretch of the Fractured Multiverse, the Forgotten Dimension and the Ancient Temple exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
+    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City, the first stretch of the Fractured Multiverse, the Forgotten Dimension, the Ancient Temple and the Spored Universe exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
       <div class="list">${WORLDS.map((w) => `<div class="card ${w.available ? '' : 'locked'}"><h3>${esc(w.name)} <span class="tag ${w.available ? 'ok' : 'no'}">${w.available ? 'Available' : 'Not in this build'}</span></h3><p>${esc(w.desc)}</p>
         ${w.id === 'fractured' ? (P.chapter3Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="fractured">Free roam — start in the Fractured Multiverse</button></div>
         <p>Rewind Wraiths ambush you on the bigger islands. Six Memory Shards and three lore pages are hidden here, plus one quiet place. The rift gate on the first island goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 3 to roam here; after that the rift gate in the Battle City plaza leads in.</p>')
@@ -173,6 +179,8 @@ export class Menus {
         <p>Nulls and Sand Soldiers roam the slabs; render drafts with energy to get around. Six Lost Save Files, five Abandoned Memories and three lore pages are here, plus one place nobody finished. Your friends wait at the camp, and the gate on the Loading Edge goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 4 to roam here; after that the draft gate at the west intersection leads in.</p>')
         : w.id === 'temple' ? (P.chapter5Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="temple">Free roam — start in the Ancient Temple</button></div>
         <p>Stone guardians wake in the big rooms and the floor grows hands. Six Temple Relics, four hidden chambers, four inscriptions and two lore pages are here, plus one journal. The gate in the Sun Court goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 5 to roam here; after that the temple gate at the north-west intersection leads in.</p>')
+        : w.id === 'spored' ? (P.chapter6Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="spored">Free roam — start in the Spored Universe</button></div>
+        <p>Sporelings, Cap Knights and Spore Spitters crawl out from under the caps. Six Lumen Seeds (three of them inside husks that only fire opens), two lore pages and one stash are here. ${P.sporeImmune ? 'The Queen is cured: the spores no longer overgrow you.' : 'Mind the spores; the Lumen Springs wash them off.'} The gate at the Landing goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 6 to roam here; after that the spore gate at the north-east intersection leads in.</p>')
         : w.available ? `<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tod.map(([n, t]) => `<button class="btn small" data-t="${t}">Free roam — ${n}</button>`).join('')}</div>
         <p>Glitch Rifts open around you as you explore; secrets, lore pages and the restoration terminal are all here. Press C to switch between Colton and Isaiah. ${this.formsNote()}</p>` : ''}</div>`).join('')}</div>`;
     b.querySelectorAll('[data-t]').forEach((x) => { x.onclick = () => { this.click(); this.app.startFreeRoam({ time: parseFloat(x.dataset.t) }); }; });
@@ -188,6 +196,7 @@ export class Menus {
       P.chapter3Complete ? 'The rift gate in the plaza leads to the Fractured Multiverse.' : '',
       P.chapter4Complete ? 'The draft gate at the west intersection leads to the Forgotten Dimension.' : '',
       P.chapter5Complete ? 'The temple gate at the north-west intersection leads to the Ancient Temple.' : '',
+      P.chapter6Complete ? 'The spore gate at the north-east intersection leads to the Spored Universe.' : '',
       P.devilsGrasp ? 'Devil\'s Grasp replaces Rift Barrage as Colton\'s base-form ultimate.' : '',
       (P.assists || []).length ? `Friend assists: ${(P.assists || []).length} (${this.assistKeys}).` : '',
       P.corruptedForm ? 'Corrupted Colton is unlocked (hold T in Atomic Zero).' : '',
@@ -206,7 +215,7 @@ export class Menus {
     const prev = this.profile.data.sandbox || {};
     const corrOk = !!(this.profile.data.corruptedForm || this.profile.data.chapter3Complete);
     const nAssist = (this.profile.data.assists || []).length;
-    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, null: 0, sandsoldier: 0, guardian: 0, grasp: 0, assists: true, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
+    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, null: 0, sandsoldier: 0, guardian: 0, grasp: 0, sporeling: 0, capKnight: 0, spitter: 0, assists: true, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
     if (o.boss === true) o.boss = 'ezra'; if (o.boss === false) o.boss = 'none';
     if (o.startMax === true) o.startMax = 'maxpower'; if (o.startMax === false) o.startMax = 'none';
     if (o.startMax === 'corrupted' && !corrOk) o.startMax = 'atomic';
@@ -214,10 +223,10 @@ export class Menus {
     const num = (k, label, max) => `<div class="row"><label>${label}</label><span><input type="range" min="0" max="${max}" step="1" value="${o[k]}" data-k="${k}"><span class="val">${o[k]}</span></span></div>`;
     const chk = (k, label) => `<div class="row"><label>${label}</label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}></div>`;
     const sel = (k, label, opts) => `<div class="row"><label>${label}</label><select data-k="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
-    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–5 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point, the Storm Sand King to the Deleted Desert, and Corrupted Brady to the Sanctum of the Hand. Friend assists you have earned in the story can be called here (${nAssist ? `${nAssist} earned` : 'none earned yet — rescue friends in Chapter 4'}). Sandbox battles are not saved.</p>
-      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${num('null', 'Nulls (energy renders them)', 8)}${num('sandsoldier', 'Sand Soldiers', 6)}${num('guardian', 'Temple guardians (parry to crack)', 4)}${num('grasp', 'Grasping Hands (rise under you)', 6)}${chk('waves', 'Endless waves (respawn when cleared)')}
+    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–6 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point, the Storm Sand King to the Deleted Desert, Corrupted Brady to the Sanctum of the Hand, and the Fungus Queen to her garden. Friend assists you have earned in the story can be called here (${nAssist ? `${nAssist} earned` : 'none earned yet — rescue friends in Chapter 4'}). Sandbox battles are not saved.</p>
+      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${num('null', 'Nulls (energy renders them)', 8)}${num('sandsoldier', 'Sand Soldiers', 6)}${num('guardian', 'Temple guardians (parry to crack)', 4)}${num('grasp', 'Grasping Hands (rise under you)', 6)}${num('sporeling', 'Sporelings (burst into spores)', 10)}${num('capKnight', 'Cap Knights (flank or burn the cap)', 4)}${num('spitter', 'Spore Spitters (rooted)', 4)}${chk('waves', 'Endless waves (respawn when cleared)')}
       ${sel('echo', 'Elite', [['none', 'None'], ['zander', 'Echo Zander'], ['gabe', 'Echo Gabe'], ['mason', 'Echo Mason'], ['burnout', 'Burnout Colton'], ['hollow', 'Hollow Colton'], ['rift', 'Rift Colton']])}
-      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)'], ['brady', 'Corrupted Brady (Sanctum of the Hand)']])}
+      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)'], ['brady', 'Corrupted Brady (Sanctum of the Hand)'], ['queen', 'The Fungus Queen (Queen\'s Garden)']])}
       ${sel('bossPhase', 'Starting phase', [[1, 'Phase I'], [2, 'Phase II'], [3, 'Phase III']])}
       <div class="section-title">PLAYER</div>${chk('companion', 'Bring the second hero (C switches)')}${sel('playAs', 'Start as', [['colton', 'Colton'], ['isaiah', 'Isaiah']])}
       ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : [])])}${chk('atomic', `Atomic Zero available (hold ${this.app.touch?.active ? 'POWER' : 'T'})`)}${chk('infiniteEnergy', 'Infinite energy and meters')}${nAssist ? chk('assists', `Friend assists (${this.assistKeys})`) : ''}
@@ -235,7 +244,7 @@ export class Menus {
     });
     b.querySelector('[data-act=go]').onclick = () => {
       this.click();
-      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith + o.null + o.sandsoldier === 0) { o.glitchling = 1; }
+      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith + o.null + o.sandsoldier + (o.guardian || 0) + (o.sporeling || 0) + (o.capKnight || 0) + (o.spitter || 0) === 0) { o.glitchling = 1; }
       this.profile.data.sandbox = { ...o }; this.profile.save();
       const run = { ...o, boss: o.boss === 'none' ? false : o.boss, echo: o.echo === 'none' ? null : o.echo, startMax: o.startMax === 'none' ? false : o.startMax };
       if (run.startMax === 'atomic' || run.startMax === 'corrupted') run.atomic = true;
@@ -250,11 +259,12 @@ export class Menus {
     const seenZero = !!(this.profile.data.chapter3Complete || this.profile.data.achievements?.zero);
     const seenKing = !!(this.profile.data.chapter4Complete || this.profile.data.achievements?.sandking);
     const seenBrady = !!(this.profile.data.chapter5Complete || this.profile.data.achievements?.brady);
-    b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra, Darth Raylee and Corrupted Zero Colton are boss variants; Zander, Gabe and Mason appear as hostile Echo variants, and Burnout, Hollow and Rift Colton as corrupted Coltons from broken timelines; Bryar runs the workshop. Spencer, Paisley and Boadie are friend assists from deleted timelines, Jluws and Chaos keep the camp in the Forgotten Dimension, and the Storm Sand King rules its desert. Brady is the Chapter 5 boss, taken by the Devil's Hand. Everyone else is planned for later builds. Click a 3D character to view them.</p>
+    const seenQueen = !!(this.profile.data.chapter6Complete || this.profile.data.achievements?.queen);
+    b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra, Darth Raylee and Corrupted Zero Colton are boss variants; Zander, Gabe and Mason appear as hostile Echo variants, and Burnout, Hollow and Rift Colton as corrupted Coltons from broken timelines; Bryar runs the workshop. Spencer, Paisley and Boadie are friend assists from deleted timelines, Jluws and Chaos keep the camp in the Forgotten Dimension, and the Storm Sand King rules its desert. Brady is the Chapter 5 boss, taken by the Devil's Hand. Gavin is rescued in Chapter 6 and joins as a friend assist; the Fungus Queen is its boss. Everyone else is planned for later builds. Click a 3D character to view them.</p>
       <div class="grid">${ROSTER.map((c) => {
         const secret = c.status === 'secret';
-        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero) || (c.id === 'sandking' && !seenKing) || (c.id === 'brady' && !seenBrady);
-        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : c.id === 'sandking' ? 'Reach the Deleted Desert in Chapter 4 to learn more.' : c.id === 'brady' ? 'Reach the Sanctum of the Hand in Chapter 5 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
+        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero) || (c.id === 'sandking' && !seenKing) || (c.id === 'brady' && !seenBrady) || (c.id === 'fungusqueen' && !seenQueen);
+        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : c.id === 'sandking' ? 'Reach the Deleted Desert in Chapter 4 to learn more.' : c.id === 'brady' ? 'Reach the Sanctum of the Hand in Chapter 5 to learn more.' : c.id === 'fungusqueen' ? 'Reach the Queen\'s Garden in Chapter 6 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
       }).join('')}</div>`;
     b.querySelectorAll('.card.click').forEach((c) => {
       c.onclick = () => {
@@ -345,7 +355,7 @@ export class Menus {
   }
 
   /** How friend assists are called with the current controls. */
-  get assistKeys() { return this.app.touch?.active ? 'their round buttons' : 'keys 1–5'; }
+  get assistKeys() { return this.app.touch?.active ? 'their round buttons' : 'keys 1–6'; }
 
   controlsHtml() {
     const touch = this.app.touch?.active ? `<div class="section-title" style="margin-top:0">TOUCH CONTROLS</div><table class="controls-table">${TOUCH_HELP.map(([a, k]) => `<tr><td>${esc(a)}</td><td><span class="tkey">${esc(k)}</span></td></tr>`).join('')}</table>
@@ -356,7 +366,7 @@ export class Menus {
   }
 
   creditsHtml() {
-    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–5</h3>
+    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–6</h3>
       <p class="muted">A fan-made, alternate and non-canon game continuity inspired by The Battles Cinematic Universe by Benton Studios. Its story is original and does not alter, replace or interfere with the official films or any official Benton Studios project.</p>
       <p class="muted">Everything here — 3D models, the city, effects, the soundtrack and sound effects — is generated in code at runtime. Character designs are original stylised figures. Built with three.js.</p>
       <div class="section-title">WHAT THIS BUILD CONTAINS</div>
@@ -365,9 +375,10 @@ export class Menus {
       <p class="muted">Chapter 3: the first stretch of the Fractured Multiverse — floating islands of broken timelines with void falls, phasing bridges and Timeline Locks — Rewind Wraiths, three corrupted Coltons (Burnout, Hollow and Rift), a three-phase Corrupted Zero Colton who adapts to your attacks, splits and corrupts you, the Corrupted Colton form, and a second saved choice. The Chapter 2 choice changes the Chapter 3 boss fight.</p>
       <p class="muted">Chapter 4: the Forgotten Dimension — an unfinished world of wireframe drafts that energy attacks render solid — Nulls and Sand Soldiers, three friends from deleted timelines (Spencer, Paisley and Boadie) rescued as callable friend assists, Jluws and Chaos's camp, abandoned memories and Lost Save Files, a three-phase Storm Sand King with a moving storm eye and Sandfall shelters, and a third saved choice. The Chapter 3 choice changes how Chapter 4 opens.</p>
       <p class="muted">Chapter 5: the Ancient Temple — a dark Hall of Glyphs read by Brady's lantern, four hidden chambers behind cracked walls, a Gallery of Mirrors that bends sunlight onto a seal, stone guardians that only crack when parried or caught after a slam, Grasping Hands that rise from the floor, a three-phase Corrupted Brady (the Hand detaches and fights on its own, then Brady fights back from inside), and a fourth saved choice that gives either a fifth friend assist or a new ultimate.</p>
+      <p class="muted">Chapter 6: the Spored Universe — a corrupted fungal world with spore clouds that overgrow you, Lumen Springs that wash them off, a mycelium wall and Root Locks that only fire (energy) burns, bounce caps up to shelf fungi, Sporelings, Cap Knights and Spore Spitters, Gavin rescued from a cocoon as a sixth friend assist (Mystery Box), a three-phase Fungus Queen (Spore Hearts, then uprooted, then the Great Bloom), and a fifth saved choice that sets how much Gavin trusts you.</p>
       <p class="muted">Also: autosave and three manual save slots, Sandbox mode, free roam, secrets, lore and achievements.</p>
       <div class="section-title">NOT YET BUILT</div>
-      <p class="muted">Other worlds, the rest of the playable roster (the friends from Chapters 4 and 5 are assists, not playable characters), further transformations, Chapters 6–12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 5 choice is saved, but the later chapters that would react to it are not built.</p>`;
+      <p class="muted">Other worlds, the rest of the playable roster (the friends from Chapters 4–6 are assists, not playable characters), further transformations, Chapters 7–12 and the endings (including Chapter 7's betrayal), multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 6 choice and Gavin's trust are saved, but the later chapters that would react to them are not built.</p>`;
   }
 
   // ---------------------------------------------------------------- settings (shared)
@@ -548,7 +559,15 @@ export class Menus {
     if (ch === 5) {
       this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 5 COMPLETE</h2><p>Brady is himself again, and the Devil's Hand no longer holds anyone. It reached for the brightest thing it could find — the fragments — and it will not be the last thing that does.</p>
         ${st}
-        <p class="muted">Chapters 6–12 are not in this build. All four of your choices are stored in this save. You can keep exploring: the temple gate at the north-west intersection leads back to the Ancient Temple, Temple Relics and hidden chambers are still there, and your friends can still be called (${this.assistKeys}).</p></div>`,
+        <p class="muted">Chapter 6 continues the story and reacts to your choice. You can start it now, or keep exploring first — the temple gate at the north-west intersection leads back to the Ancient Temple, your friends can still be called (${this.assistKeys}), and Chapter 6 is also on the New Game screen.</p></div>`,
+      [['Continue to Chapter 6', () => this.app.newGame(6, { ...this.app.game.choices })], ['Keep exploring', null], ['Main menu', () => this.app.toMenu()]], { dismiss: 1 });
+      return;
+    }
+    if (ch === 6) {
+      const cure = this.app.game.choices.queen === 'cure';
+      this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 6 COMPLETE</h2><p>${cure ? 'The Queen sits at her throne, awake, and her world has started to heal. Gavin keeps writing in his notebook and will not say what.' : 'The Spore Heart is ash and the clouds are thinning. Gavin says he will not forget that you trusted him.'} PLAYER_UNKNOWN went through the garden toward the next world over.</p>
+        ${st}
+        <p class="muted">Chapters 7–12 are not in this build, including Chapter 7, where Gavin's allegiance would change based on your choices. All five of your choices and Gavin's trust are stored in this save. You can keep exploring: the spore gate at the north-east intersection leads back to the Spored Universe, the Lumen Seeds are still there, and your friends can still be called (${this.assistKeys}).</p></div>`,
       [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
       return;
     }

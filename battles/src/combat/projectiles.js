@@ -20,7 +20,7 @@ export class Projectiles {
       pos: o.pos.clone(), vel: o.vel.clone(), yaw: 0, team: o.team, owner: o.owner, dmg: o.dmg, radius: o.radius ?? 0.35,
       life: o.life ?? 3, color: o.color ?? 0x5aa8ff, explode: o.explode ?? 0, destroy: o.destroy ?? 0, pierce: !!o.pierce,
       knock: o.knock ?? 4, launch: o.launch ?? 0, homing: o.homing ?? 0, target: o.target || null, portalCd: 0, hit: new Set(),
-      parryable: o.parryable !== false, kind: o.kind || 'orb', size: o.size ?? 0.35, gravity: o.gravity ?? 0, spin: 0, shooter: o.owner,
+      parryable: o.parryable !== false, kind: o.kind || 'orb', size: o.size ?? 0.35, gravity: o.gravity ?? 0, spin: 0, shooter: o.owner, onEnd: o.onEnd || null,
     };
     const mat = new THREE.MeshBasicMaterial({ color: p.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     const core = new THREE.Mesh(p.kind === 'shard' ? octaGeo : sphereGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -99,6 +99,8 @@ export class Projectiles {
 
   impact(p) {
     const g = this.game;
+    if (p.team === 'hero') g.spored?.onImpact(p); // energy burns fungus (Chapter 6)
+    else p.onEnd?.(p);
     g.fx.burst(p.pos, 18 + p.explode * 6, p.color, { speed: 6 + p.explode * 2, size: 0.45 });
     if (p.explode > 0) {
       g.fx.flash(p.pos, p.color, 0.5, p.explode, 0.35);

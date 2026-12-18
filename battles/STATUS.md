@@ -80,6 +80,22 @@ working unless it can be played.
 | Saves | ✅ Saving works inside the temple (not during fights): doors, glyphs, chambers, mirrors, the seal, the lantern, the altar and where Brady is are stored | `world/temple.js` |
 | Touch | ✅ The fifth friend gets its own round button; tutorial text names the buttons | `ui/touch.js` |
 
+## Chapter 6 — The Spored World
+
+| Feature | Status | Where |
+|---|---|---|
+| Chapter 6 story | ✅ An opening that depends on the Chapter 5 choice, Gavin's note (he went in alone), a spore gate at the north-east intersection, the Sporewood, a mycelium wall to burn, the Cocoon Hollow where Gavin is cut free, the Shelf Climb up bounce caps and shelf mushrooms to burn three root locks, the Root Gate, then the Fungus Queen in her garden, the choice, and an ending. Cutscenes can be skipped. Can be started from New Game (level 17 with the friends; asks for a Chapter 5 choice if none is saved) or from the Chapter 5 end card | `game/chapter6.js`, `game/cinematics6.js`, `data/story6.js` |
+| The Spored Universe | ✅ A separate zone reached through the gate: a fungal forest of giant mushrooms, ridges, shelf mushrooms, bounce caps, glowing Lumen Springs, spore clouds, a cocoon, the Queen's garden and throne, a green sky that heals after the cure ending, and its own music. **Spores:** clouds fill a SPORES bar; at 100 you are Overgrown (slowed, losing health down to 1 hp) until it drains below half; springs wash spores off and heal. **Burning:** energy attacks burn clouds (they regrow), mycelium walls, root locks and husks | `world/spored.js` |
+| Sporelings, Cap Knights, Spitters (new enemies) | ✅ Sporelings burst into a spore cloud when they die unless killed with energy. Cap Knights take 30% damage from the front and 140% from behind; energy sets their cap alight. Spitters are rooted and lob spore balls that leave clouds | `entities/spored-enemies.js` |
+| The Fungus Queen (3 phases) | ✅ Phase I: rooted, shielded by three Spore Hearts (damage ×0.2); breaking all three makes her wilt for 10 s (×1.5). Phase II: she uproots and chases you; her front takes half damage and energy scorches her until she staggers. Phase III: she reroots and every so often grows a Great Bloom with three buds; break them to stun her (double damage), or shelter in a spring or Boadie's ward when it goes off. Moves: spore volleys, root-spike lines, summons, a vine whip, a charge and a spin | `entities/fungus-queen.js` |
+| Gavin, friend assist 6 | ✅ The Mystery Box: confetti that stuns, healing snacks, a small Lumen Spring, a decoy, or a chicken | `game/assists.js` |
+| Chapter 5 choice matters | ✅ The opening is different if the Hand was destroyed or bound, and Brady's Sunflare comes along only if he is a friend | `game/cinematics6.js`, `game/game.js` |
+| End-of-chapter choice | ✅ Burn the Queen's heart (+150 shards) or cure her (spores can no longer overgrow you, and the world heals). Gavin's trust in the team is stored with the choice. Saved in the save and the profile. Chapter 7 (Gavin's allegiance) and anything else that would react to it are **not** built | `game/game.js` |
+| Collectibles, secrets, music, achievements | ✅ 6 Spore Seeds, 2 lore pages, a secret (Gavin's stash), 4 new procedural tracks (the zone and three Queen phases), 19 new achievements | `world/spored.js`, `audio/music.js`, `data/lore.js` |
+| Sandbox / free roam | ✅ Sandbox adds Sporelings, Cap Knights, Spitters and the Fungus Queen (fought in the garden). After Chapter 6 the spore gate stays open in free roam and the Multiverse screen can start free roam in the zone | `game/game.js`, `ui/menus.js` |
+| Saves | ✅ Saving works inside the zone (not during fights): burned walls and locks, the cocoon, the Root Gate, the Queen's heart, the healed world and where Gavin is are stored (seeds are kept with the other collectibles) | `world/spored.js` |
+| Touch | ✅ The sixth friend gets its own round button | `ui/touch.js` |
+
 Save files are now version 2. Version 1 saves from the Chapter 1 build are
 upgraded when they load.
 
@@ -94,7 +110,7 @@ upgraded when they load.
 - **Day/night cycle, rain and lightning, fog, bloom**, and a colour grade with glitch and aberration effects. Graphics modes: Quality, Performance and Minimal.
 - **Dynamic soundtrack.** Original procedural music: menu theme, exploration, combat, a Maximum Power layer, three boss phases and an emotional theme. It reacts to combat, transformation and boss phases. Tracks unlock into the soundtrack gallery.
 - **GAME VOICE** lines are read by the browser's speech synthesis. You can turn this off.
-- **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, the Origins Season Two concept archive, an unfinished TODO slab in the Forgotten Dimension, and Brady's journal in the Ancient Temple. There are also 19 lore pages, 6 Memory Shards, 6 Lost Save Files, 5 Abandoned Memories, 6 Temple Relics, 4 temple inscriptions and 90 achievements. There is no pay-to-win and there are no loot boxes.
+- **Easter eggs**, each with a secret achievement: the original portal from Battles I, Ezra's Cube, the Zero Point (story fragment and restoration terminal), Fluffy's memorial, Jluws and Chaos's hidden dimension, Mason's legendary couch, Brady's flashlight, Gavin's changing allegiance (a billboard that changes while you are not looking), Bryar's unpaid invoices, a Gaming Afterlife memory, the Origins Season Two concept archive, an unfinished TODO slab in the Forgotten Dimension, Brady's journal in the Ancient Temple, and Gavin's stash in the Spored Universe. There are also 21 lore pages, 6 Memory Shards, 6 Lost Save Files, 5 Abandoned Memories, 6 Temple Relics, 4 temple inscriptions, 6 Spore Seeds and 109 achievements. There is no pay-to-win and there are no loot boxes.
 - **Mobile and touch support.** On-screen touch controls appear automatically on phones and tablets: a floating move stick (push past the ring to sprint), drag-to-look, an arc of action buttons with tap and hold like the keys, slide-to-aim from a held button, friend-assist buttons, a USE button for interactables, a pause button and a SKIP button for cutscenes. The HUD, menus, pause menu and cards are laid out for phone screens in landscape and portrait, and tutorial hints and objectives name the buttons. Settings → Touch: on / off / automatic, camera speed, button size, and fullscreen where the browser allows it.
 - Settings for graphics, FOV, camera shake, volumes, GAME VOICE, difficulty (Story, Normal, Hard), sensitivity, invert Y, subtitles and tutorial hints.
 
@@ -103,10 +119,10 @@ upgraded when they load.
 These features appear in menus as information, always marked
 **"Not in this build"**:
 
-- Other worlds: Original World, Gaming Afterlife, Spored Universe, Animated Shorts Universe. Only the first part of the Fractured Multiverse is built; the Forgotten Dimension is built as the Chapter 4 zone and the Ancient Temple as the Chapter 5 zone.
+- Other worlds: Original World, Gaming Afterlife, Animated Shorts Universe. Only the first part of the Fractured Multiverse is built; the Forgotten Dimension is built as the Chapter 4 zone, the Ancient Temple as the Chapter 5 zone and the Spored Universe as the Chapter 6 zone.
 - Playable characters other than Colton and Isaiah. Zander, Gabe and Mason appear only as enemy Echo variants, Raylee, the Storm Sand King and Corrupted Brady only as bosses, Bryar only as the workshop ally, Spencer, Paisley, Boadie and Brady only as friend assists, and Jluws and Chaos only as camp allies.
 - Transformations beyond Base, Maximum Power, Atomic Zero and Corrupted Colton: Gaming Afterlife, Omnipotent God 1–12, Forgotten God.
-- Chapters 6–12, the other bosses, the wider alliances and the multiple endings. The Chapter 2 choice changes the Chapter 3 boss fight, the Chapter 3 choice the Chapter 4 opening and the Chapter 4 choice the Chapter 5 opening; the Chapter 5 choice is saved, but nothing that reacts to it later exists yet.
+- Chapters 7–12, the other bosses, the wider alliances and the multiple endings. The Chapter 2 choice changes the Chapter 3 boss fight, the Chapter 3 choice the Chapter 4 opening, the Chapter 4 choice the Chapter 5 opening and the Chapter 5 choice the Chapter 6 opening; the Chapter 6 choice and Gavin's trust are saved, but nothing that reacts to them later exists yet.
 - Multiplayer in any form: co-op, arena, royale, raids.
 - Character creator, skill trees, cosmetics, mastery.
 - Full voice acting. Dialogue is subtitled with short synthesized "voice blips", and GAME VOICE uses speech synthesis.

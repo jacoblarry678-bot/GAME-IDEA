@@ -853,6 +853,7 @@ export class Temple {
     if (inside) {
       if (g.fractured.inside) g.fractured.setZone('city');
       if (g.forgotten.inside) g.forgotten.setZone('city');
+      if (g.spored?.inside) g.spored.setZone('city');
       this.ensureNpcs();
     }
     this.zone = to;
@@ -914,7 +915,7 @@ export class Temple {
   // ---------------------------------------------------------------- per frame
   update(dt) {
     const g = this.g, t = g.time;
-    this.cityGate.visible = !!g.unlocks.temple && !this.inside && !g.fractured.inside && !g.forgotten.inside && !g.lab.inside;
+    this.cityGate.visible = !!g.unlocks.temple && !this.inside && !g.fractured.inside && !g.forgotten.inside && !g.lab.inside && !g.spored?.inside;
     if (this.cityGate.visible) { this.cityGate.userData.fill.material.opacity = 0.4 + 0.15 * Math.sin(t * 2); if (Math.random() < dt * 5) g.fx.aura(GATE_CITY_TP, 1.6, 0xffb060, 1, { h: 4.6, rise: 0.6 }); }
     if (this.cityBrady?.root.visible) { const r = this.cityBrady; r.pose((P[this.cityBradyPose] || P.idle)(t), 8); r.update(dt); }
     if (!this.inside) { g.atmo.temple = 0; return; }

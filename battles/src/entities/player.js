@@ -213,8 +213,12 @@ export class Player extends Actor {
     if (this.aiming) speed = 3;
     const want = v.clone().normalize().multiplyScalar(speed * mag);
     const accel = this.grounded ? 14 : 4;
-    this.vel.x += (want.x - this.vel.x) * damp(accel, dt);
-    this.vel.z += (want.z - this.vel.z) * damp(accel, dt);
+    // bounce caps (Chapter 6) throw you along an arc: no steering until it lands
+    if (this.launchT > 0) { this.launchT -= dt; this.launchAge = (this.launchAge || 0) + dt; if (this.grounded && this.launchAge > 0.25) this.launchT = 0; }
+    else {
+      this.vel.x += (want.x - this.vel.x) * damp(accel, dt);
+      this.vel.z += (want.z - this.vel.z) * damp(accel, dt);
+    }
     if (mag > 0.1 && !this.blocking) {
       const targetYaw = this.aiming ? g.camera.yaw : Math.atan2(v.x, v.z);
       this.yaw += wrapAngle(targetYaw - this.yaw) * damp(this.grounded ? 14 : 6, dt);
@@ -471,7 +475,7 @@ export class Player extends Actor {
       else {
         dir = g.camera.aimDir(); if (dir.y < -0.3) dir.y = -0.3; dir.normalize();
         // in the Forgotten Dimension a blast fired at a wireframe finds it
-        const dr = g.forgotten?.aimDraft(from, dir);
+        const dr = g.forgotten?.aimDraft(from, dir) || g.spored?.aimBurn(from, dir);
         if (dr) dir = dr.point.clone().sub(from).normalize();
       }
       const atomic = this.atomicLike;

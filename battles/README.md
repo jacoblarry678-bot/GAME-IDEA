@@ -1,4 +1,4 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–5
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–6
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
@@ -46,6 +46,21 @@ Ancient Temple.
   A fourth saved choice: destroy the Hand (Brady becomes friend assist 5,
   Sunflare) or bind it to the fragments (Colton's base ultimate becomes
   **Devil's Grasp**). The Chapter 4 choice changes how the chapter opens.
+- **Chapter 6 — The Spored World.** A giant mushroom pushes up through a
+  Battle City road, and Gavin has left a note: he went in alone. A spore gate
+  at the north-east intersection leads to
+  the **Spored Universe**, an abandoned world overgrown by giant fungus. Spore
+  clouds fill a SPORES bar; when it is full you are **Overgrown** (slowed and
+  losing health) until you wash it off in a glowing Lumen Spring. Energy
+  attacks (E) burn clouds, mycelium walls and root locks. Bounce caps launch
+  you onto shelf mushrooms. New enemies: **Sporelings** (burst into a cloud
+  unless burned), shielded **Cap Knights** (flank or burn them) and rooted
+  **Spitters**. Cut Gavin out of a cocoon and he joins as friend assist 6, the
+  **Mystery Box** (you never know what is inside). The chapter ends against
+  **the Fungus Queen**, a three-phase boss shielded by Spore Hearts who
+  uproots and then grows a Great Bloom you must break or shelter from. A
+  fifth saved choice: burn her heart, or cure her (spores can no longer
+  overgrow you). The Chapter 5 choice changes how the chapter opens.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -56,8 +71,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2, 3 and 4. Other worlds, the
-rest of the playable roster, higher transformations, Chapters 5–12 and
+vertical-slice list works, and so do Chapters 2–6. Other worlds, the
+rest of the playable roster, higher transformations, Chapters 7–12 and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -92,7 +107,7 @@ to capture the mouse. Esc releases the mouse and pauses.
 | Ultimate | R | D-pad up |
 | Team combo | V | D-pad down |
 | Switch hero (Chapter 2 on) | C | D-pad right |
-| Call a friend assist (Chapter 4 on) | 1 / 2 / 3 / 4 / 5 | — |
+| Call a friend assist (Chapter 4 on) | 1 / 2 / 3 / 4 / 5 / 6 | — |
 | Call the selected friend · next friend | X · Z | View · L3 |
 | Lock on | Tab / middle click | R3 |
 | Interact | G | D-pad left |
@@ -162,7 +177,10 @@ keeps the King's storm off you and shelters you from Sandfall. The Storm Sand
 King (4, alliance ending only) raises a sandstorm that grinds and slows
 enemies. Brady (5, Chapter 5 "destroy" ending only) flares his lantern in a
 cone in front of you: enemies there are stunned for 3 s and guardians' stone
-skin cracks. The Friendship Weave upgrade (seal ending) shortens every recharge.
+skin cracks. Gavin (6, Chapter 6) throws a Mystery Box: it might burst into
+confetti that stuns, drop healing snacks, open a small Lumen Spring, pop out
+a decoy or release a chicken. The Friendship Weave upgrade (seal ending)
+shortens every recharge.
 Friends earned in a story run stay available in free roam and the sandbox.
 
 **Isaiah** plays defensively. His blocks refill energy, and his heavy
@@ -191,8 +209,8 @@ src/
                     Echo variants, Raylee, corrupted Coltons (variants.js), Zero Colton,
                     Nulls + Sand Soldiers (forgotten-enemies.js), the Storm Sand King
   game/             session (game.js), camera, cutscene director + sequences (cinematics,
-                    cinematics2–4), missions (mission.js = Ch1 + chapter table,
-                    chapter2.js, chapter3.js, chapter4.js),
+                    cinematics2–6), missions (mission.js = Ch1 + chapter table,
+                    chapter2.js … chapter6.js),
                     party switching, workshop upgrades, friend assists (assists.js)
   data/             forms, roster/worlds, story dialogue, lore, secrets, achievements
   ui/               HUD + overlays, menus (main, pause, settings, extras), touch controls, triangle FX
@@ -221,6 +239,7 @@ node tools/e2e2.mjs     # Chapter 2: switching, Isaiah, echoes, lab + workshop, 
 node tools/e2e3.mjs     # Chapter 3: rift gate, void falls, Wraiths, Timeline Locks, corrupted Coltons, Zero Colton, choice, Corrupted form
 node tools/e2e4.mjs     # Chapter 4: draft gate, rendering, Nulls, rescues + assists, ward defence, Storm Sand King, choice, secrets
 node tools/e2e5.mjs     # Chapter 5: temple gate, lantern glyphs, hidden chambers, mirrors + seal, guardians, Grasping Hands, Corrupted Brady, choice, Sunflare, Devil's Grasp
+node tools/e2e6.mjs     # Chapter 6: spore gate, SPORES + springs, burning, Sporelings, cocoon + Gavin, bounce caps, root locks, Cap Knights, Fungus Queen, choice, Mystery Box
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

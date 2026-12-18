@@ -267,7 +267,7 @@ await until(() => window.__battles.state === 'modal' && /CHAPTER 5 COMPLETE/.tes
 check('chapter 5 end card', await ev(() => window.__battles.profile.data.chapter5Complete && window.__battles.game.mission.step === 'complete' && /CHAPTER 5 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box').textContent)));
 check('achievements: brady, chapter5, destroy_hand', await ev(() => { const a = window.__battles.profile.data.achievements; return ['brady', 'chapter5', 'destroy_hand', 'temple', 'glyphs', 'sunseal', 'handbreak', 'resist'].every((k) => a[k]); }));
 await S('c5-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: the temple stays open, Brady at the camp, gate home', await ev(() => { const g = window.__battles.game, Tm = g.temple; return window.__battles.state === 'playing' && Tm.inside && !Tm.locked && !g.boss && Tm.npcState.brady === 'camp' && g.secrets.items.find((i) => i.id === 'templeGateHome').active(); }));
 check('HUD shows five friends', await ev(() => document.querySelectorAll('#hud .assists .as').length === 5));

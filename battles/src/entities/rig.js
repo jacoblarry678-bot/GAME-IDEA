@@ -103,6 +103,18 @@ export class Rig {
       }
     }
 
+    if (S.mushroom != null) {
+      // a mushroom cap instead of hair (the Spored Universe, Chapter 6), with pale spots
+      const mm = mat(S.mushroom, { emissive: S.mushroomGlow ?? S.mushroom, ei: 0.25, rough: 0.6, unique: true });
+      if (S.mushroomGlow != null) this.glowMats.push(mm);
+      const r = S.mushroomR ?? 0.24;
+      add(head, new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mm, 0, 0.06, 0, { scale: [1, 0.62, 1] });
+      const spot = mat(0xf0e8d0, { rough: 0.8 });
+      for (let k = 0; k < 5; k++) { const a2 = (k / 5) * Math.PI * 2 + 0.4; add(head, new THREE.SphereGeometry(r * 0.16, 6, 4), spot, Math.sin(a2) * r * 0.6, 0.06 + r * 0.42, Math.cos(a2) * r * 0.6); }
+      const gill = mat(0x3a2a20, { rough: 1 });
+      add(head, new THREE.CircleGeometry(r * 0.98, 14), gill, 0, 0.058, 0, { rot: [Math.PI / 2, 0, 0] });
+    }
+
     // arms
     for (const side of ['L', 'R']) {
       const sx = side === 'L' ? 1 : -1;
@@ -404,6 +416,11 @@ export const CHARACTER_LOOKS = {
   brady: { skin: 0xd8a482, hair: 0x6a4626, hairStyle: 'swept', top: 0x55603a, shirt: 0x2a2a24, openJacket: true, pants: 0x3e3a2c, shoes: 0x5a4632, accent: 0xffd070, eye: 0xfff0c0, gloves: 0x3a3a30 },
   corruptedBrady: { skin: 0xa8806e, hair: 0x2a1610, hairStyle: 'swept', top: 0x2e1614, shirt: 0x120808, openJacket: true, pants: 0x1c1210, shoes: 0x2a1a14, accent: 0xff3a2a, eye: 0xff5a3a, gloves: 0x2a1010, shards: true, scale: 1.2, build: { shoulders: 1.14, torso: 1.04, limbs: 1.04 } },
   guardian: { skin: 0x9a8a72, headShape: 'tri', hairStyle: 'none', top: 0x8a7a62, pants: 0x766a54, shoes: 0x665a46, accent: 0xff9a3a, eye: 0xffc060, gloves: 0x8a7a62, crown: 0xb89a6a, scale: 1.45, build: { shoulders: 1.32, torso: 1.2, limbs: 1.18 } },
+  // Chapter 6 (original stylised figures and creatures for this alternate timeline)
+  gavin: { skin: 0xc89470, hair: 0x3a2414, hairStyle: 'crest', top: 0x4a2a6a, shirt: 0x14101a, openJacket: true, pants: 0x2a2a34, shoes: 0xff7a3a, accent: 0x9aff3a, eye: 0xc8ff8a, hood: true, gloves: 0x2a1e34 },
+  sporeling: { skin: 0x7a8a5a, headShape: 'round', hairStyle: 'none', top: 0x4a5a34, pants: 0x3a4628, shoes: 0x2a301e, accent: 0x9aff6a, eye: 0xd8ff9a, gloves: 0x5a6a40, mushroom: 0xb84a3a, mushroomGlow: 0x6a1a10, mushroomR: 0.3, scale: 0.8, build: { limbs: 0.86, torso: 0.9 } },
+  capKnight: { skin: 0x5a4a3a, hairStyle: 'none', top: 0x3a2e22, pants: 0x2e241a, shoes: 0x1e1810, accent: 0x6affc8, eye: 0xa0ffe0, gloves: 0x3a2e22, mushroom: 0x6a5a8a, mushroomGlow: 0x2a1a4a, mushroomR: 0.34, shards: true, scale: 1.3, build: { shoulders: 1.28, torso: 1.16, limbs: 1.12 } },
+  fungusQueen: { skin: 0xc8b8a0, hair: 0x3a6a3a, hairStyle: 'long', top: 0x2a4a2e, shirt: 0x14261a, coat: 0x5a8a4a, pants: 0x1e3020, shoes: 0x1a2a1a, accent: 0xb8ff6a, eye: 0xe8ff9a, gloves: 0x3a5a3a, mushroom: 0xd85aa0, mushroomGlow: 0x8a1a5a, mushroomR: 0.42, scale: 1.55, build: { shoulders: 1.1, torso: 1.08, limbs: 1.12 } },
   faceless: { skin: 0xdcdce2, hairStyle: 'none', top: 0xe4e4ea, shirt: 0xd0d0d8, pants: 0xc4c4cc, shoes: 0xd0d0d0, accent: 0xffffff, eye: 0xdcdce2 },
   hollowCitizen: { skin: 0xbcbcc0, hair: 0xa0a0a6, hairStyle: 'short', top: 0xc4c4c8, shirt: 0xb0b0b4, pants: 0x9a9aa0, shoes: 0xaaaaaa, accent: 0xdddddd, eye: 0xeeeeee },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },

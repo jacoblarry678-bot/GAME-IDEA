@@ -17,6 +17,8 @@ const LORE_SPOTS = {
   lore12: [413, 21.3, 72], lore13: [446.5, 14.3, 52.5], lore14: [341.5, 24.3, 79.5],
   // Chapter 4: the Forgotten Dimension (zone origin x -420, slab tops y 12)
   lore15: [-438, 13.3, 6], lore16: [-497, 13.3, -47.5], lore17: [-428, 13.3, -98], lore18: [-14, 17.3, -346], lore19: [22, 17.3, -476],
+  // Chapter 6: the Spored Universe (zone origin x 420 z 420, floor y 10); page 21 sits on a high shelf fungus
+  lore20: [386, 11.3, 450], lore21: [470, 22.3, 398],
 };
 
 function canvasTex(w, h, draw) {

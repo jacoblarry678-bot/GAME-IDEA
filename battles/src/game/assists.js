@@ -20,7 +20,12 @@ import { rand } from '../core/util.js';
  *   5 Brady — Sunflare (Chapter 5, only if the Devil's Hand is destroyed): his
  *     lantern flares in a cone in front of you, stunning enemies and cracking
  *     the stone skin of temple guardians.
- * Keys: 1–5 call a friend directly; X calls the selected one and Z cycles it
+ *   6 Gavin — Mystery Box (Chapter 6): he lobs one of his boxes in front of
+ *     you and nobody, Gavin included, knows what is inside: confetti that
+ *     blasts and stuns, snacks that heal and wash off spores, a spring that
+ *     throws enemies into the air, a cardboard Gavin that enemies chase, or a
+ *     rubber chicken (which gives half the cooldown back).
+ * Keys: 1–6 call a friend directly; X calls the selected one and Z cycles it
  * (gamepad: View calls, left-stick click cycles).
  */
 export const ASSISTS = [
@@ -29,6 +34,7 @@ export const ASSISTS = [
   { id: 'boadie', key: '3', name: 'Ward', who: 'Boadie', cd: 40, color: '#8affb0', desc: 'A dome for 6 s: 80% less damage and healing inside; shelters from Sandfall.' },
   { id: 'king', key: '4', name: 'Sandstorm', who: 'The Storm Sand King', cd: 45, color: '#ffc860', desc: 'A sandstorm around you for 8 s that grinds and slows enemies. Alliance ending only.' },
   { id: 'brady', key: '5', name: 'Sunflare', who: 'Brady', cd: 32, color: '#ffd070', desc: 'A blinding flash in front of you: stuns enemies for 3 s and cracks guardians\' stone skin. Chapter 5, "destroy the Hand" ending only.' },
+  { id: 'gavin', key: '6', name: 'Mystery Box', who: 'Gavin', cd: 30, color: '#b88aff', desc: 'A box lands in front of you. Confetti blast, snacks (heal + clear spores), a spring that launches enemies, a cardboard decoy, or… a rubber chicken (half the cooldown back).' },
 ];
 const BY_ID = Object.fromEntries(ASSISTS.map((a) => [a.id, a]));
 
@@ -101,6 +107,8 @@ export class Assists {
     this.ward = null;
     this.storm = null;
     this.decoys = [];
+    this.box = null;
+    this.lastBox = null;
     this.uses = 0;
   }
 
@@ -115,6 +123,7 @@ export class Assists {
     if (this.drone) { this.drone.grp.removeFromParent(); this.drone = null; }
     if (this.ward) { this.ward.grp.removeFromParent(); this.ward.rig?.dispose(); this.ward = null; }
     if (this.storm) { this.storm.grp.removeFromParent(); this.storm = null; }
+    if (this.box) { this.box.mesh.removeFromParent(); this.box = null; }
     for (const d of this.decoys) if (d.alive) { d.alive = false; d.removeMe = true; }
     this.decoys = [];
     for (const h of [g.player, g.companion]) if (h) h.wardMul = 1;
@@ -145,7 +154,7 @@ export class Assists {
     if (!this.unlocked.has(id)) return 'Not unlocked';
     if (!g.mode || g.director.active || !g.player.alive || g.player.locked) return 'Not now';
     if ((this.cd[id] || 0) > 0) return 'Recharging';
-    if ((id === 'spencer' && this.drone) || (id === 'boadie' && this.ward) || (id === 'king' && this.storm) || (id === 'paisley' && this.decoys.some((d) => d.alive))) return 'Already here';
+    if ((id === 'spencer' && this.drone) || (id === 'boadie' && this.ward) || (id === 'king' && this.storm) || (id === 'paisley' && this.decoys.some((d) => d.alive && !d.cardboard)) || (id === 'gavin' && this.box)) return 'Already here';
     return null;
   }
 
@@ -162,6 +171,7 @@ export class Assists {
     else if (id === 'boadie') this.spawnWard();
     else if (id === 'king') this.spawnStorm();
     else if (id === 'brady') this.sunflare();
+    else if (id === 'gavin') this.throwBox();
     return true;
   }
 
@@ -331,6 +341,86 @@ export class Assists {
     if (n >= 3) g.profile.stat('sunflareMulti');
   }
 
+  // ---------------------------------------------------------------- 6 · Gavin's Mystery Box
+  throwBox() {
+    const g = this.g, pl = g.player;
+    const yaw = pl.lockTarget?.alive ? Math.atan2(pl.lockTarget.pos.x - pl.pos.x, pl.lockTarget.pos.z - pl.pos.z) : g.camera.yaw;
+    const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    let to = pl.pos.clone().addScaledVector(fwd, 4.5);
+    to.y = g.col.groundHeight(to.x, to.z, pl.pos.y + 1.5, 0.4);
+    if (Math.abs(to.y - pl.pos.y) > 2) to = pl.pos.clone().addScaledVector(fwd, 1.5);
+    this.boxTex ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#5a2a8a'; x.fillRect(0, 0, 32, 32); x.strokeStyle = '#9aff3a'; x.lineWidth = 3; x.strokeRect(2, 2, 28, 28); x.fillStyle = '#9aff3a'; x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.fillText('?', 16, 24); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ map: this.boxTex, roughness: 0.6, emissive: 0x2a0a4a, emissiveIntensity: 0.5 }));
+    const from = pl.pos.clone().add(new THREE.Vector3(0, 6, 0)).addScaledVector(fwd, -3);
+    mesh.position.copy(from);
+    g.scene.add(mesh);
+    this.box = { mesh, from, to, t: 0, dur: 0.7, src: new AssistSource(g, 'gavin', 0xb88aff) };
+    g.audio.play('dodge', { at: from, pitch: 1.5, vol: 0.5 });
+    g.talk([['gavin', pickLine(['Catch!', 'Ooh, which one did I grab?', 'Mystery box! Mystery to me, too.', 'Stand back. Or don\'t. I really don\'t know.'])]]);
+  }
+  updateBox(dt) {
+    const g = this.g, B = this.box;
+    B.t += dt;
+    const k = Math.min(1, B.t / B.dur);
+    B.mesh.position.lerpVectors(B.from, B.to, k);
+    B.mesh.position.y = B.from.y + (B.to.y + 0.4 - B.from.y) * k + Math.sin(k * Math.PI) * 2;
+    B.mesh.rotation.x += dt * 9; B.mesh.rotation.z += dt * 6;
+    if (k < 1) return;
+    if (!B.landed) { B.landed = true; B.mesh.rotation.set(0, 0, 0); g.audio.play('land', { at: B.to, pitch: 1.6 }); g.fx.dust(B.to, 0.4); }
+    // it rattles for a moment, then opens
+    B.mesh.position.x = B.to.x + Math.sin(g.time * 50) * 0.04;
+    if (B.t < B.dur + 0.45) return;
+    this.openBox(B);
+    B.mesh.removeFromParent(); B.mesh.geometry.dispose(); B.mesh.material.dispose();
+    this.box = null;
+  }
+  openBox(B) {
+    const g = this.g, pl = g.player, at = B.to.clone().setY(B.to.y + 0.6), src = B.src;
+    src.pos.copy(at);
+    const opts = ['confetti', 'confetti', 'snacks', 'spring', 'spring', 'decoy', 'chicken'];
+    if (pl.hp < pl.maxHp * 0.5 || (g.spore || 0) > 50) opts.push('snacks', 'snacks');
+    let r = opts[Math.floor(Math.random() * opts.length)];
+    if (r === this.lastBox) r = opts[Math.floor(Math.random() * opts.length)];
+    this.lastBox = r;
+    g.fx.burst(at, 20, 0xb88aff, { speed: 6, size: 0.3, tri: true });
+    g.audio.play('pickup', { at, pitch: 0.8 });
+    const near = (rad) => hostiles(g, 'hero').filter((e) => !e.isDecoy && e.pos.distanceTo(at) < rad + (e.radius || 0.5));
+    if (r === 'confetti') {
+      for (const e of near(6)) applyHit(g, src, e, { dmg: 34, knock: 7, launch: 3, poise: 120, stun: e.isBoss ? 0.4 : 1.5, type: 'energy', flash: 0xff9ae8 }, new THREE.Vector3(e.pos.x - at.x, 0, e.pos.z - at.z).normalize());
+      for (const c of [0xff5a8a, 0x5affe0, 0xffd04a, 0x9aff3a, 0xb88aff]) g.fx.burst(at, 22, c, { speed: 12, size: 0.3, up: 1.2, tri: true });
+      g.fx.flash(at, 0xffffff, 0.6, 6, 0.3);
+      g.audio.play('explosion', { at, pitch: 1.6, size: 0.5 });
+      g.popup('Mystery Box: CONFETTI BOMB', 'perfect');
+    } else if (r === 'snacks') {
+      for (const h of [pl, g.companion]) if (h?.alive && (h === pl || h.enabled)) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.3); g.fx.aura(h.pos, 0.7, 0x9aff3a, 4, { h: 1.8, rise: 1.2 }); }
+      pl.energy = Math.min(pl.maxEnergy ?? 100, (pl.energy ?? 0) + 25);
+      g.spored?.clearSpore();
+      g.audio.play('levelup', { pitch: 1.4, vol: 0.5 });
+      g.popup('Mystery Box: SNACKS — healed and spores cleared', 'perfect');
+    } else if (r === 'spring') {
+      for (const e of near(6)) applyHit(g, src, e, { dmg: 14, knock: 2, launch: e.isBoss ? 0 : 13, poise: 200, type: 'heavy', flash: 0xb88aff }, new THREE.Vector3(e.pos.x - at.x, 0, e.pos.z - at.z).normalize());
+      g.fx.ring(at.clone().setY(B.to.y + 0.1), 0xb88aff, 0.5, 6.5, 0.4);
+      g.audio.play('dodge', { at, pitch: 0.4 });
+      g.audio.play('land', { at, pitch: 2 });
+      g.popup('Mystery Box: SPRING — boing', 'perfect');
+    } else if (r === 'decoy') {
+      const d = new Decoy(g, B.to.clone(), pl.yaw, 'gavin');
+      d.cardboard = true; d.life = 7; d.src = src;
+      d.rig.ghostMat?.color?.set(0xd8b070);
+      g.actors.push(d);
+      this.decoys.push(d);
+      for (const a of g.actors) if (a.team === 'enemy' && a.alive && !a.isBoss && a.pickTarget) a.target = null;
+      g.popup('Mystery Box: CARDBOARD GAVIN — they are going for it', 'perfect');
+    } else {
+      this.cd.gavin = this.cooldown('gavin') * 0.5;
+      g.audio.play('ui_deny', { pitch: 1.8 });
+      g.fx.burst(at, 10, 0xffd04a, { speed: 3, size: 0.4 });
+      g.popup('Mystery Box: …a rubber chicken (half the cooldown back)', 'info');
+      g.profile.stat('rubberChickens');
+    }
+    g.events.emit('mysteryBox', r);
+  }
+
   // ---------------------------------------------------------------- per frame
   update(dt, wallDt) {
     const g = this.g, inp = g.input;
@@ -347,6 +437,7 @@ export class Assists {
     if (this.drone) this.updateDrone(dt);
     if (this.ward) this.updateWard(dt);
     if (this.storm) this.updateStorm(dt);
+    if (this.box) this.updateBox(dt);
     this.decoys = this.decoys.filter((d) => d.alive);
   }
 
