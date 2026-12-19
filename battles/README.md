@@ -1,4 +1,4 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–9
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–10
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
@@ -127,6 +127,30 @@ Ancient Temple.
   fight beside you in free roam), or break it (+300 shards, no more
   Splicers). Former enemies, variants of the dead and the alternate Coltons
   are all original alternate-timeline versions.
+- **Chapter 10 — The Forgotten Player.** A pixel door on the south-west road
+  leads into **the Lost Save**: a small pink-sunset town from an old save
+  file, frozen on its Last Day and only 25% loaded. Light three save beacons
+  (the arcade, a rooftop and Rain Street) to load it. **Attract Ghosts** are
+  demo-mode players: hit one four times in a row with the same kind of attack
+  and it learns it (85% less damage for six seconds), so mix light, heavy and
+  energy hits. The rooftop needs **two players**: one hero on each pad, so
+  you switch (C) and leave the other one standing. **Erasers** make you
+  **forget** an ability when they hit you (energy attacks, portals, dodge,
+  block, transforming, friend assists or switching). The tile turns striped
+  and says FORGOTTEN, and the ability comes back when that Eraser is
+  destroyed or the timer runs out. On the Last Day plaza waits **the
+  Forgotten Player**: Phase I casts a FORGET pulse that you can't block and
+  drops a Memory you can pick up for a double-damage, staggering strike;
+  Phase II makes **Save States** (break the crystal within nine seconds or he
+  LOADS the health you took) and remixes deleted worlds into the plaza
+  (anvils, triangles, void); in Phase III the plaza's rings unload and he
+  channels **The Last Day**, pulling you to the edge until you land enough
+  hits (fewer if Isaiah is with you). Then the antagonist is revealed: Wren,
+  Colton's first friend and player two, who erased their own face from
+  everyone's memory after nobody came back on the Last Day. A ninth saved
+  choice: keep your promise (Wren keeps the fragments; in free roam forgotten
+  abilities come back twice as fast) or take the fragments back (+350 shards;
+  the plaza's outer ring stays unloaded). Wren is an original character.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -137,8 +161,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2–9. Other worlds, the
-rest of the playable roster, the Forgotten God transformation, Chapters 10–12 and
+vertical-slice list works, and so do Chapters 2–10. Other worlds, the
+rest of the playable roster, the Forgotten God transformation, Chapters 11–12 and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -311,6 +335,7 @@ node tools/e2e6.mjs     # Chapter 6: spore gate, SPORES + springs, burning, Spor
 node tools/e2e7.mjs     # Chapter 7: painted door, trust moments, Wind-up Bots, mimics + keycard, belt rescue, BOX OFFICE (wheel, buzzer, shell game, anvils), both branches, choices
 node tools/e2e8.mjs     # Chapter 8: triangle gate, void falls, Respawners + triangles, Wisps, memory replays, Memory Core, Afterlife form (Extra Life, marks), Omnipotent Colton (crown, mortal, Level Twelve, Rewrite), both choices
 node tools/e2e9.mjs     # Chapter 9: convergence gate, faction war, anchor capture + counter-attack, champions, Omnipotent God 1–12 (drain, broken triangle, Rewrite, collapse), Variant Prime (banners, splice, engine, war, Total Convergence), both choices
+node tools/e2e10.mjs    # Chapter 10: pixel door, three beacons, Attract Ghosts learning, two-player pads, Erasers + forgotten abilities, the Forgotten Player (FORGET + Memories, Save States + LOAD, remix, The Last Day), the reveal, both choices
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

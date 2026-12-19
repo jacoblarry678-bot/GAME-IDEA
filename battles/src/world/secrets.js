@@ -25,6 +25,8 @@ const LORE_SPOTS = {
   lore24: [-372, 31.3, -380], lore25: [-437, 31.3, -529],
   // Chapter 9: the Convergence (near the landing; at the edge of the Collision Point)
   lore26: [430, 9.3, -342], lore27: [406, 9.3, -432],
+  // Chapter 10: the Lost Save (zone origin x 0 z 470, floor y 0; by the camp; under the lamp on the Last Day plaza)
+  lore28: [9, 1.3, 548], lore29: [10, 1.3, 365],
 };
 
 function canvasTex(w, h, draw) {
@@ -63,7 +65,9 @@ export class Secrets {
       const glow = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.6, 3), new THREE.MeshBasicMaterial({ color: 0x5a8cff, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }));
       m.add(page, glow);
       m.position.set(x, y, z);
-      this.add({ id: l.id, kind: 'lore', pos: m.position.clone(), radius: 1.6, auto: true, mesh: m, bob: true, onUse: () => this.collectLore(l) });
+      // page 29 names the Forgotten Player: it only appears once the name is remembered
+      const gate = l.id === 'lore29' ? { active: () => !!g.lostsave?.revealed, hideInactive: true } : {};
+      this.add({ id: l.id, kind: 'lore', pos: m.position.clone(), radius: 1.6, auto: true, mesh: m, bob: true, onUse: () => this.collectLore(l), ...gate });
     }
     // ---------- the original portal (dormant until touched)
     {
@@ -296,6 +300,7 @@ export class Secrets {
     let best = null, bd = Infinity;
     const t = g.time;
     for (const it of this.items) {
+      if (it.hideInactive && it.mesh) it.mesh.visible = it.active() && !this.found.has(it.id);
       if (it.active && !it.active()) continue;
       if (it.requireTop) {
         // rooftop secrets go with their roof if the building is brought down

@@ -195,17 +195,21 @@ export class Player extends Actor {
   tickFree(dt) {
     const g = this.game, F = this.F;
     const { v, mag } = this.moveDir();
-    this.blocking = this.down('block') && this.grounded;
-    if (this.pressed('block')) { this.parryWindow = 0.22; this.blockT = 0; }
+    // Chapter 10: Erasers can make you FORGET an ability for a while
+    const fg = g.forgetting, forgot = (ab) => fg?.has(ab);
+    this.blocking = this.down('block') && this.grounded && !forgot('block');
+    if (this.pressed('block')) { if (forgot('block')) this.forgotDeny('block'); else { this.parryWindow = 0.22; this.blockT = 0; } }
     if (this.blocking) this.blockT += dt;
 
-    this.tickPortalInput(dt, v, mag);
+    if (forgot('blink')) { if (this.pressed('portal')) this.forgotDeny('blink'); this.portalHold = -1; }
+    else this.tickPortalInput(dt, v, mag);
     if (this.action) return;
 
     // Shift: tap = dodge, hold = sprint. In a fight the dodge fires on press.
     if (this.down('dodge')) this.dodgeHeld = (this.dodgeHeld || 0) + dt;
-    if (g.inCombat && this.pressed('dodge') && this.dodgeCd <= 0) { this.startDodge(v, mag); return; }
-    if (!g.inCombat && g.input.released('dodge') && (this.dodgeHeld || 0) < 0.22 && this.dodgeCd <= 0) { this.dodgeHeld = 0; this.startDodge(v, mag); return; }
+    if (forgot('dodge')) { if (g.inCombat && this.pressed('dodge')) this.forgotDeny('dodge'); }
+    else if (g.inCombat && this.pressed('dodge') && this.dodgeCd <= 0) { this.startDodge(v, mag); return; }
+    else if (!g.inCombat && g.input.released('dodge') && (this.dodgeHeld || 0) < 0.22 && this.dodgeCd <= 0) { this.dodgeHeld = 0; this.startDodge(v, mag); return; }
     if (!this.down('dodge')) this.dodgeHeld = 0;
     // touch: pushing the stick past its ring also sprints (the 'sprint' action)
     const sprint = ((this.down('dodge') && this.dodgeHeld > 0.22) || this.down('sprint')) && mag > 0.3 && !this.blocking && !this.aiming;
@@ -259,10 +263,19 @@ export class Player extends Actor {
       else this.startCharge();
       return;
     }
-    if (this.buffered('energy')) { this.consume('energy'); this.startBlast(); return; }
-    if (this.buffered('transform')) { this.consume('transform'); this.tryTransform(); return; }
+    if (this.buffered('energy')) { this.consume('energy'); if (forgot('energy')) this.forgotDeny('energy'); else this.startBlast(); return; }
+    if (this.buffered('transform')) { this.consume('transform'); if (forgot('transform')) this.forgotDeny('transform'); else this.tryTransform(); return; }
     if (this.buffered('ultimate')) { this.consume('ultimate'); this.tryUltimate(); return; }
-    if (this.buffered('team')) { this.consume('team'); this.tryTeam(); return; }
+    if (this.buffered('team')) { this.consume('team'); if (forgot('team')) this.forgotDeny('team'); else this.tryTeam(); return; }
+  }
+
+  /** The button of a forgotten ability: a short reminder, not a silent failure. */
+  forgotDeny(ab) {
+    const g = this.game;
+    if ((this._fdT || 0) > g.time) return;
+    this._fdT = g.time + 0.8;
+    g.audio.play('ui_deny', { vol: 0.5 });
+    g.popup(`You can't remember how — ${Math.ceil(g.forgetting.t[ab] || 0)}s`, 'warn');
   }
 
   /** F: tap = blink, hold = aim a portal pair. */

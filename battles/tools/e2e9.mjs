@@ -113,7 +113,7 @@ await until(() => window.__battles, null, 120000);
 await p.mouse.click(640, 400);
 await wait(600);
 check('main menu', await ev(() => window.__battles.state === 'menu'));
-check('menu footer lists Chapters 1–9', await ev(() => /Chapters 1–9/.test(document.querySelector('.menu-footer')?.textContent || '')));
+check('menu footer lists Chapters 1–10', await ev(() => /Chapters 1–10/.test(document.querySelector('.menu-footer')?.textContent || '')));
 
 // ---- chapter select with how Chapter 8 ended
 await p.click('[data-id=new]'); await wait(300);
@@ -296,11 +296,12 @@ await wait(500);
 check('choice recorded (recruit)', await ev(() => { const a = window.__battles, g = a.game; return g.choices.ch9 === 'recruit' && a.profile.data.choices.ch9 === 'recruit'; }));
 await skipAll(() => window.__battles.state === 'modal' && /CHAPTER 9 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box')?.textContent || ''), 40000);
 const end = await modalText();
-check('chapter 9 end card', await ev(() => window.__battles.profile.data.chapter9Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 9 COMPLETE/.test(end) && /Recruited the variants/.test(end) && /Fronts held/.test(end) && /Chapters 10–12 are not in this build/.test(end), end.slice(0, 160));
+check('chapter 9 end card', await ev(() => window.__battles.profile.data.chapter9Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 9 COMPLETE/.test(end) && /Recruited the variants/.test(end) && /Fronts held/.test(end) && /Chapter 10 continues the story/.test(end), end.slice(0, 160));
+check('the end card offers Chapter 10', await ev(() => /Continue to Chapter 10/.test(document.querySelector('.modal:not(#pause) [data-i="0"]')?.textContent || '')));
 check('PLAYER_UNKNOWN appears but is not identified', /PLAYER_UNKNOWN/.test(end) && !/Forgotten Player is|PLAYER_UNKNOWN is /.test(end));
 check('achievements: chapter9, recruit', (await ach('chapter9')) && (await ach('recruit')));
 await S('c9-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: every front held, allies dismissed, the way home open', await ev(() => { const g = window.__battles.game, C = g.convergence; return window.__battles.state === 'playing' && C.inside && !C.locked && !g.boss && C.captured === 6 && !C.coreLocked && !g.actors.some((a) => a.alive && a.isAlly) && g.secrets.items.find((i) => i.id === 'cvGateHome').active(); }));
 

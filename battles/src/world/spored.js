@@ -833,6 +833,7 @@ export class Spored {
       if (g.shorts?.inside) g.shorts.setZone('city');
       if (g.afterlife?.inside) g.afterlife.setZone('city');
       if (g.convergence?.inside) g.convergence.setZone('city');
+      if (g.lostsave?.inside) g.lostsave.setZone('city');
       this.ensureNpcs();
     }
     this.zone = to;
@@ -895,7 +896,7 @@ export class Spored {
   // ---------------------------------------------------------------- per frame
   update(dt) {
     const g = this.g, t = g.time;
-    this.cityGate.visible = !!g.unlocks.spored && !this.inside && !g.fractured.inside && !g.forgotten.inside && !g.temple?.inside && !g.lab.inside && !g.shorts?.inside && !g.afterlife?.inside && !g.convergence?.inside;
+    this.cityGate.visible = !!g.unlocks.spored && !this.inside && !g.fractured.inside && !g.forgotten.inside && !g.temple?.inside && !g.lab.inside && !g.shorts?.inside && !g.afterlife?.inside && !g.convergence?.inside && !g.lostsave?.inside;
     if (this.cityGate.visible) { this.cityGate.userData.fill.material.opacity = 0.35 + 0.15 * Math.sin(t * 2); if (Math.random() < dt * 5) g.fx.aura(GATE_CITY_SP, 1.6, 0x9aff6a, 1, { h: 4.6, rise: 0.6 }); }
     if (!this.inside) { g.atmo.spored = 0; if (g.spore != null && !this.inside) g.spore = null; return; }
     const pl = g.player;

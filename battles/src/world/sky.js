@@ -63,6 +63,8 @@ export class Atmosphere {
     this.inAfterlife = false;
     this.convergence = 0; // the Convergence: six skies at war, a white crack down the middle (Chapter 9)
     this.inConvergence = false;
+    this.lostsave = 0; // the Lost Save: an arcade sunset that never finishes setting (Chapter 10)
+    this.inLostSave = false;
     this.rain = 0; this.rainTarget = 0;
     this.lightningT = 4;
     this.flash = 0;
@@ -341,6 +343,13 @@ export class Atmosphere {
       this.sun.color.lerp(new THREE.Color(0xbfe0ff), this.afterlife);
       this.sun.intensity = lerp(this.sun.intensity, 1.1, this.afterlife);
     }
+    if (this.lostsave > 0) {
+      this.hemi.color.lerp(new THREE.Color(0xffd8e8), this.lostsave);
+      this.hemi.groundColor.lerp(new THREE.Color(0x3a2a4a), this.lostsave);
+      this.hemi.intensity = lerp(this.hemi.intensity, 1.15, this.lostsave);
+      this.sun.color.lerp(new THREE.Color(0xffb08a), this.lostsave);
+      this.sun.intensity = lerp(this.sun.intensity, 1.25, this.lostsave);
+    }
     if (this.convergence > 0) {
       this.hemi.color.lerp(new THREE.Color(0xe8d8ff), this.convergence);
       this.hemi.groundColor.lerp(new THREE.Color(0x4a3a5a), this.convergence);
@@ -363,6 +372,7 @@ export class Atmosphere {
     if (this.spored > 0) { fog.color.lerp(new THREE.Color(0x4a6a40).lerp(new THREE.Color(0xb8c8a8), this.sporeHeal), this.spored); fog.density = lerp(fog.density, lerp(0.016, 0.006, this.sporeHeal), this.spored); }
     if (this.shorts > 0) { fog.color.lerp(new THREE.Color(0xa8dcff), this.shorts); fog.density = lerp(fog.density, 0.0035, this.shorts); }
     if (this.afterlife > 0) { fog.color.lerp(new THREE.Color(0x061430), this.afterlife); fog.density = lerp(fog.density, 0.006, this.afterlife); }
+    if (this.lostsave > 0) { fog.color.lerp(new THREE.Color(0x3a2440), this.lostsave); fog.density = lerp(fog.density, 0.004, this.lostsave); }
     if (this.convergence > 0) { fog.color.lerp(new THREE.Color(0x2a2236), this.convergence); fog.density = lerp(fog.density, 0.0045, this.convergence); }
     this.riftLight.intensity = 0.25 + this.fractureMat.uniforms.uOpen.value * 0.35 + this.rift * 1.2;
     this.engine.renderer.toneMappingExposure = lerp(1.0, 1.12, night);
@@ -387,7 +397,7 @@ export class Atmosphere {
     if (this.rift !== this.riftTarget) {
       this.rift += Math.sign(this.riftTarget - this.rift) * Math.min(Math.abs(this.riftTarget - this.rift), dt * 0.7);
     }
-    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured && !this.inForgotten && !this.inTemple && !this.inSpored && !this.inShorts && !this.inAfterlife && !this.inConvergence;
+    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured && !this.inForgotten && !this.inTemple && !this.inSpored && !this.inShorts && !this.inAfterlife && !this.inConvergence && !this.inLostSave;
     if (this.voidGroup.visible) {
       const t = this.uniforms.uTime.value;
       for (const r of this.voidRocks) {
@@ -400,7 +410,7 @@ export class Atmosphere {
     this.veil += (this.veilTarget - this.veil) * Math.min(1, dt * 0.9);
     // weather
     this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.4);
-    this.rainMesh.visible = this.rain > 0.03 && this.indoor < 0.5 && !this.inTemple && !this.inSpored && !this.inShorts && !this.inAfterlife && !this.inConvergence;
+    this.rainMesh.visible = this.rain > 0.03 && this.indoor < 0.5 && !this.inTemple && !this.inSpored && !this.inShorts && !this.inAfterlife && !this.inConvergence && !this.inLostSave;
     if (this.rainMesh.visible) this.updateRain(dt, focus);
     if (this.rain > 0.5) {
       this.lightningT -= dt;

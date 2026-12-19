@@ -182,6 +182,7 @@ export class Assists {
 
   call(id) {
     const g = this.g;
+    if (g.forgetting?.has('assist')) { g.popup(`You can't remember your friends' signals — ${Math.ceil(g.forgetting.t.assist)}s`, 'warn'); g.audio.play('ui_deny'); return false; }
     const why = this.blocked(id);
     if (why) { if (why === 'Recharging') { g.popup(`${BY_ID[id].who} is recharging — ${Math.ceil(this.cd[id])}s`, 'warn'); g.audio.play('ui_deny'); } return false; }
     this.cd[id] = this.cooldown(id);

@@ -115,6 +115,10 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: 0.08em; margin: 0; fon
 .ab.ready { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 200, 90, 0.45) inset; }
 .ab.off { opacity: 0.38; }
 .ab.locked { opacity: 0.25; }
+.ab.forgot { opacity: 0.9; border-color: #ff7aa8; background: repeating-linear-gradient(135deg, rgba(255, 122, 168, 0.16) 0 6px, rgba(8, 8, 24, 0.8) 6px 12px); }
+.ab.forgot .l { color: #ff9ac0; letter-spacing: 0.12em; } .ab.forgot .cost { color: #ff9ac0; }
+.assists.forgot .as { opacity: 0.3; filter: grayscale(1); }
+.forgotlist { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.14em; color: #ff9ac0; text-shadow: 0 0 8px rgba(255, 90, 140, 0.6); pointer-events: none; text-align: center; }
 .mate { position: absolute; left: 28px; bottom: 140px; width: 220px; }
 .mate .n { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; color: var(--gold); display: flex; justify-content: space-between; }
 .mate .bar { height: 8px; }

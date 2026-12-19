@@ -168,6 +168,14 @@ const PRIME_MOTIF = [
   [[0, 64, 4], [4, 65, 4], [8, 67, 4], [12, 61, 4]],
   [[0, 62, 16]],
 ];
+// Chapter 10: an arcade "attract mode" tune — simple, square, a little lonely
+const SAVE_MOTIF = [
+  [[0, 72, 2], [2, 76, 2], [4, 79, 2], [6, 76, 2], [8, 74, 4], [12, 72, 4]],
+  [[0, 71, 2], [2, 74, 2], [4, 79, 4], [8, 77, 4], [12, 76, 4]],
+  [[0, 72, 2], [2, 76, 2], [4, 79, 2], [6, 81, 2], [8, 79, 4], [12, 76, 4]],
+  [[0, 74, 4], [4, 72, 4], [8, 71, 8]],
+];
+
 const QUEEN_MOTIF = [
   [[0, 69, 6], [6, 72, 2], [8, 76, 4], [12, 75, 4]],
   [[0, 72, 6], [6, 71, 2], [8, 69, 8]],
@@ -465,6 +473,34 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 10 ----------------
+  lostsave: {
+    title: 'Press Start (The Lost Save)', bpm: 96,
+    chords: [chord(60, 'M'), chord(57), chord(53, 'M'), chord(55, 'M')],
+    melody: SAVE_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 4, hats: '..x...x...x...x.',
+    mix: (f) => ({ pad: 0.9, bass: 0.6, arp: 0.7, lead: 0.7, drums: 0.1 + f.intensity * 0.4, power: 0, choir: 0.3 }),
+  },
+  player2_1: {
+    title: 'The Forgotten Player — I. Player Two', bpm: 134,
+    chords: [chord(57), chord(53, 'M'), chord(60, 'M'), chord(55, 'M')],
+    melody: shift(SAVE_MOTIF, -12), arp: { rate: 2, oct: 12 }, bassRate: 2, toms: true,
+    kick: 'x...x...x...x...', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 1, bass: 1, arp: 0.7, drums: 0.95, power: 0.5, lead: 0.8, choir: f.maxpower ? 0.6 : 0.35 }),
+  },
+  player2_2: {
+    title: 'The Forgotten Player — II. Every Deleted World', bpm: 146,
+    chords: [chord(57), chord(50), chord(53, 'M'), chord(52, 'M')],
+    melody: shift(SAVE_MOTIF, -5), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true, glitch: true, choirBars: [0, 4],
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.85, drums: 1, power: 0.85, lead: 0.7, choir: 0.6 }),
+  },
+  player2_3: {
+    title: 'The Forgotten Player — III. The Last Day', bpm: 120,
+    chords: [chord(57), chord(53, 'M'), chord(48, 'M'), chord(55, 'M')],
+    melody: shift(SAVE_MOTIF, -12), arp: { rate: 2, oct: 24 }, bassRate: 2, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.......x.x.....', snare: '....x.......x...', hats: 'x...x...x...x...',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.6, drums: 0.9, power: 0.9, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -511,6 +547,10 @@ export const GALLERY = [
   { id: 'prime1', track: 'prime1', flags: {} },
   { id: 'prime2', track: 'prime2', flags: {} },
   { id: 'prime3', track: 'prime3', flags: {} },
+  { id: 'lostsave', track: 'lostsave', flags: { intensity: 0.3 } },
+  { id: 'player2_1', track: 'player2_1', flags: {} },
+  { id: 'player2_2', track: 'player2_2', flags: {} },
+  { id: 'player2_3', track: 'player2_3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

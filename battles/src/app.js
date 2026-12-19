@@ -95,6 +95,7 @@ export class App {
     if (chapter >= 7) c.queen = saved.queen || 'burn';
     if (chapter >= 8) { c.ch7 = saved.ch7 || 'rig'; c.gavin = saved.gavin || (c.ch7 === 'forgive' || c.ch7 === 'exile' ? 'betrayed' : 'loyal'); }
     if (chapter >= 9) c.ch8 = saved.ch8 || 'remember';
+    if (chapter >= 10) c.ch9 = saved.ch9 || 'recruit';
     return c;
   }
   newGame(chapter = 1, choices = null) {
@@ -230,6 +231,15 @@ export class App {
         ['Fronts held', `${cv ? cv.captured : 0} / 6`], ['Champions who answered', champs],
         ['Reality Shards', `${cv ? cv.shardsFound : 0} / 6`],
         ['Variants defeated (all time)', p.stats.variantsDown || 0], ['Highest Omnipotent level (all time)', p.stats.omniBest || 0], ['Reality Rewrites (all time)', p.stats.rewrites || 0]);
+    }
+    if (ch === 10) {
+      const c9 = g.choices?.ch9, c10 = g.choices?.ch10, L = g.lostsave;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 9 ending', c9 === 'recruit' ? 'Spared Variant Prime' : c9 === 'break' ? 'Broke the Reality Engine' : '—'],
+        ['Chapter 10 choice', c10 === 'promise' ? 'Kept the promise' : c10 === 'stop' ? 'Took the fragments back' : '—'],
+        ['Save beacons lit', `${L ? L.loaded : 0} / 3`], ['Lost Tokens', `${L ? L.tokensFound : 0} / 6`],
+        ['Abilities forgotten', g.forgetting?.taken || 0],
+        ['Erasers destroyed (all time)', p.stats.erasersDown || 0], ['Save States broken (all time)', p.stats.savesBroken || 0], ['Memories caught (all time)', p.stats.memoriesCaught || 0]);
     }
     this.menus.endCard(stats, ch);
   }

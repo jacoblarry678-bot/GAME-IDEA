@@ -60,6 +60,7 @@ export class UI {
         <div class="xp"><div></div></div>
       </div>
       <div class="abilities"></div>
+      <div class="forgotlist hidden"></div>
       <div class="assists hidden"></div>
       <div class="subtitle"></div>
       <div class="hint"></div>
@@ -77,7 +78,7 @@ export class UI {
       shards: q('.shards'), shardsV: q('.shards .v'),
       lv: q('.meters .lv'), form: q('.meters .form'), hp: q('.bar.hp'), hpFill: q('.bar.hp .fill'), hpGhost: q('.bar.hp .ghost'), hpTxt: q('.bar.hp .txt'),
       sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), spore: q('.bar.spore'), sporeFill: q('.bar.spore .fill'), sporeTxt: q('.bar.spore .txt'), trust: q('.bar.trust'), trustFill: q('.bar.trust .fill'), trustTxt: q('.bar.trust .txt'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
-      abil: q('.abilities'), assists: q('.assists'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
+      abil: q('.abilities'), forgot: q('.forgotlist'), assists: q('.assists'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
     };
     const AB = [
       ['energy', 'E', 'Energy Blast', '18'], ['blink', 'F', 'Blink / Portal', '12/25'], ['dodge', '⇧', 'Dodge', ''],
@@ -318,11 +319,21 @@ export class UI {
       if (label != null && a.label.textContent !== label) a.label.textContent = label;
       if (cost != null && a.cost.textContent !== cost) a.cost.textContent = cost;
     };
-    for (const r of pl.abilityRows(g)) {
+    const fg = g.forgetting;
+    for (const r0 of pl.abilityRows(g)) {
+      // Chapter 10: a forgotten ability shows FORGOTTEN and its countdown
+      const lost = fg?.has(r0.id);
+      const r = lost ? { ...r0, off: true, ready: false, label: 'FORGOTTEN', cost: `${Math.ceil(fg.t[r0.id])}s` } : r0;
+      A[r.id].el.classList.toggle('forgot', !!lost);
+      if (!lost && r0.cost == null && A[r.id].cost.textContent) A[r.id].cost.textContent = '';
       setAb(r.id, r);
       const k = A[r.id].el.querySelector('.k');
       if (k.textContent !== r.k) k.textContent = r.k;
     }
+    const fl2 = fg?.list() || [];
+    e.forgot.classList.toggle('hidden', !fl2.length);
+    e.assists.classList.toggle('forgot', !!fg?.has('assist'));
+    if (fl2.length) { const t = 'FORGOTTEN: ' + fl2.map((f) => `${f.name.toUpperCase()} ${Math.ceil(f.t)}s`).join(' · '); if (e.forgot.textContent !== t) e.forgot.textContent = t; }
     const c = g.companion;
     const sw = g.party?.blocked();
     A.switch.el.classList.toggle('hidden', !g.unlocks.switch);

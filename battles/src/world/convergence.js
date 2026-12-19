@@ -347,7 +347,7 @@ export class Convergence {
     this.group.add(this.cvGate);
   }
 
-  others() { const g = this.g; return g.lab.inside || g.fractured.inside || g.forgotten.inside || g.temple?.inside || g.spored?.inside || g.shorts?.inside || g.afterlife?.inside; }
+  others() { const g = this.g; return g.lab.inside || g.fractured.inside || g.forgotten.inside || g.temple?.inside || g.spored?.inside || g.shorts?.inside || g.afterlife?.inside || g.lostsave?.inside; }
 
   addItems() {
     const g = this.g, s = g.secrets;
@@ -517,6 +517,7 @@ export class Convergence {
       if (g.spored?.inside) g.spored.setZone('city');
       if (g.shorts?.inside) g.shorts.setZone('city');
       if (g.afterlife?.inside) g.afterlife.setZone('city');
+      if (g.lostsave?.inside) g.lostsave.setZone('city');
     }
     this.zone = to;
     this.group.visible = inside;

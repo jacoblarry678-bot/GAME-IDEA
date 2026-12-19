@@ -30,6 +30,8 @@ export const LORE = [
   { id: 'lore25', title: 'Page 25 — Level Twelve', text: 'There is a version of Colton who never stopped. Every fragment, every timeline, every power that was ever offered — he took it, and he kept taking it, until there were twelve triangles over his head and nobody left to fight. He did not lose. He finished. The Afterlife is where finished things wait, and he has been waiting a very long time for someone to play against.' },
   { id: 'lore26', title: 'Page 26 — Fronts', text: 'When worlds are pulled into each other they do not blend. They touch at the edges, like slices of a pie, and each slice keeps its own sky, its own ground and its own rules. Where two slices meet there is a seam of light you can walk straight through. Everyone who lives in a slice assumes the slice next door is the invasion. They are usually right.' },
   { id: 'lore27', title: 'Page 27 — The Variant Who Won', text: 'In one timeline, every fight went Colton\'s way. Every war, every rescue, every last-second save. It sounds like a good timeline. It was not: when there was nothing left to win, he went looking for other worlds to win in, and other Coltons to win with. They call him Prime. He has never once been told no and meant it.' },
+  { id: 'lore28', title: 'Page 28 — SAVE 00', text: 'Before the first save there was a save zero: one small town, one arcade, two players. It was never meant to be a world. It was just where two kids kept their high scores. When the Zero Point broke, its pieces were thrown into other worlds and the town was left half-loaded, waiting for someone to press continue.' },
+  { id: 'lore29', title: 'Page 29 — Player Two', text: 'Wren was always player two. Wren picked it — "you can be player one" — and then spent years being the one nobody remembered. When nobody came on the Last Day, Wren took their own face out of every memory that had it. If nobody remembers you, the reasoning went, nobody has to feel bad. It did not work. It never does.' },
 ];
 
 export const SECRETS = {
@@ -49,6 +51,7 @@ export const SECRETS = {
   reel: { title: 'The Blooper Reel', text: 'A film can labelled BOX OFFICE — OUTTAKES, hidden behind the soundstage set. Take 1: the wrong box. Take 14: a chicken on set. Take 31: the couch did not break, so they used the couch take.', ach: 'secret_reel' },
   stash: { title: "Gavin's Stash", text: 'A box inside a box inside a box. At the bottom: a map of the Spored Universe with an X on the Queen\'s throne and the words "BIG FIRE?" crossed out three times, then written again, smaller.', ach: 'secret_stash' },
   ceasefire: { title: 'The Ceasefire Table', text: 'A plain wooden table in the one seam nobody fights over. Two empty crates for chairs. On it, a sheet of paper headed TERMS, and underneath, in six different handwritings: "we stop if they stop" — six times. Nobody signed it. Somebody left a pen.', ach: 'secret_ceasefire' },
+  highscore: { title: 'HIGH SCORES', text: 'ROW 1 — CLT — 999,990. ROW 2 — WRN — 999,980. Ten points. Colton won by ten points, and Wren put his name up there anyway — first, above their own. Scratched into the side of the cabinet, very small: "P2 4 EVER".', ach: 'secret_highscore' },
   gameover: { title: 'GAME OVER', text: 'A cracked screen on a ledge nobody was meant to reach, still showing the last thing a player saw: GAME OVER, in big friendly letters. Underneath, small: "Thank you for playing." Underneath that, scratched in by hand: "i wasn\'t finished."', ach: 'secret_gameover' },
 };
 
@@ -209,6 +212,23 @@ export const ACHIEVEMENTS = [
   { id: 'break_engine', name: 'Out of Order', desc: 'Break the Reality Engine.' },
   { id: 'reality_shards', name: 'Six Skies', desc: 'Find all six Reality Shards.' },
   { id: 'chapter9', name: 'War of Realities', desc: 'Complete Chapter 9.' },
+  { id: 'lostsave', name: 'Press Start', desc: 'Step into the Lost Save.' },
+  { id: 'two_player', name: '2 Players', desc: 'Hold both two-player pads at once.' },
+  { id: 'beacons', name: 'Loading Complete', desc: 'Light all three save beacons.' },
+  { id: 'ghost_learned', name: 'Demo Mode', desc: 'Get read by an Attract Ghost.' },
+  { id: 'remembered', name: 'It Comes Back', desc: 'Remember an ability you forgot.' },
+  { id: 'erasers25', name: 'Clean Slate', desc: 'Destroy 25 Erasers.' },
+  { id: 'lost_tokens', name: 'Insert Coin', desc: 'Find all six Lost Tokens.' },
+  { id: 'memory_caught', name: 'Pick It Back Up', desc: 'Catch a Memory the Forgotten Player knocked out of you.' },
+  { id: 'memory_strike', name: 'Remembered Strike', desc: 'Stagger the Forgotten Player with a remembered strike.' },
+  { id: 'save_broken', name: 'Save Corrupted', desc: 'Break a Save State before it loads.' },
+  { id: 'channel_break', name: 'Somebody Came', desc: 'Break the NOBODY CAME channel.' },
+  { id: 'player2_boss', name: 'Player One', desc: 'Defeat the Forgotten Player.' },
+  { id: 'never_forget', name: 'Never Forget', desc: 'Defeat the Forgotten Player without forgetting a single ability.' },
+  { id: 'reveal', name: 'W. R. N.', desc: 'Remember the name on the high score table.' },
+  { id: 'promise', name: 'Promise. Again.', desc: 'Keep your promise to Wren.' },
+  { id: 'take_back', name: 'What It Cost', desc: 'Take the fragments back.' },
+  { id: 'chapter10', name: 'The Forgotten Player', desc: 'Complete Chapter 10.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -226,5 +246,6 @@ export const ACHIEVEMENTS = [
   { id: 'secret_reel', name: 'Take 31', desc: 'Watch the blooper reel behind the soundstage.', secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
   { id: 'secret_ceasefire', name: 'We Stop If They Stop', desc: 'Find the ceasefire table in the quiet seam.', secret: true },
+  { id: 'secret_highscore', name: 'P2 4 EVER', desc: 'Read the high score table after it finishes loading.', secret: true },
   { id: 'secret_gameover', name: 'Thank You for Playing', desc: 'Find the GAME OVER screen nobody was meant to reach.', secret: true },
 ];

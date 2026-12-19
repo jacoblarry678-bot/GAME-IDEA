@@ -11,6 +11,7 @@ import { CH6_STEPS, CH6_RESUME } from './chapter6.js';
 import { CH7_STEPS, CH7_RESUME } from './chapter7.js';
 import { CH8_STEPS, CH8_RESUME } from './chapter8.js';
 import { CH9_STEPS, CH9_RESUME } from './chapter9.js';
+import { CH10_STEPS, CH10_RESUME } from './chapter10.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const L = LANDMARKS;
@@ -275,4 +276,5 @@ export const CHAPTERS = {
   7: { title: 'Chapter 7 — Betrayal', steps: CH7_STEPS, resume: CH7_RESUME, first: 'c7_open', fallback: 'c7_gate' },
   8: { title: 'Chapter 8 — The Gaming Afterlife', steps: CH8_STEPS, resume: CH8_RESUME, first: 'c8_open', fallback: 'c8_gate' },
   9: { title: 'Chapter 9 — War of Realities', steps: CH9_STEPS, resume: CH9_RESUME, first: 'c9_open', fallback: 'c9_gate' },
+  10: { title: 'Chapter 10 — The Forgotten Player', steps: CH10_STEPS, resume: CH10_RESUME, first: 'c10_open', fallback: 'c10_gate' },
 };
