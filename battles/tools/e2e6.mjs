@@ -281,7 +281,8 @@ await until(() => window.__battles.state === 'modal' && /CHAPTER 6 COMPLETE/.tes
 check('chapter 6 end card', await ev(() => window.__battles.profile.data.chapter6Complete && window.__battles.game.mission.step === 'complete' && /CHAPTER 6 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box').textContent)));
 check('achievements: queen, chapter6, cure_queen', await ev(() => { const a = window.__battles.profile.data.achievements; return ['queen', 'chapter6', 'cure_queen', 'spored', 'firestarter', 'unwrapped', 'rootgate', 'hearts', 'bloombreak'].every((k) => a[k]); }));
 await S('c6-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+check('the Chapter 6 end card offers Chapter 7', await ev(() => /Continue to Chapter 7/.test(document.querySelector('.modal:not(#pause) [data-i="0"]')?.textContent || '')));
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: the world healed, the Queen at her throne, Gavin at the camp, gate home', await ev(() => { const g = window.__battles.game, S = g.spored; return window.__battles.state === 'playing' && S.inside && !S.locked && !g.boss && S.healed && S.npcState.queen === 'throne' && S.npcState.gavin === 'camp' && g.secrets.items.find((i) => i.id === 'sporeGateHome').active(); }));
 check('spore immunity: no spore meter any more', await ev(() => window.__battles.game.spore == null && document.querySelector('#hud .bar.spore').classList.contains('hidden')));

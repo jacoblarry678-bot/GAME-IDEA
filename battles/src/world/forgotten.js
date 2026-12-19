@@ -790,6 +790,7 @@ export class Forgotten {
     if (inside && g.fractured.inside) g.fractured.setZone('city');
     if (inside && g.temple?.inside) g.temple.setZone('city');
     if (inside && g.spored?.inside) g.spored.setZone('city');
+    if (inside && g.shorts?.inside) g.shorts.setZone('city');
     this.zone = to;
     if (inside) this.ensureNpcs();
     this.group.visible = inside;
@@ -862,7 +863,7 @@ export class Forgotten {
   // ---------------------------------------------------------------- per frame
   update(dt) {
     const g = this.g, t = g.time;
-    this.cityGate.visible = !!g.unlocks.forgotten && !this.inside && !g.fractured.inside && !g.lab.inside && !g.temple?.inside && !g.spored?.inside;
+    this.cityGate.visible = !!g.unlocks.forgotten && !this.inside && !g.fractured.inside && !g.lab.inside && !g.temple?.inside && !g.spored?.inside && !g.shorts?.inside;
     if (this.cityGate.visible) { this.cityGate.userData.tex.offset.y -= dt * 0.3; if (Math.random() < dt * 5) g.fx.aura(GATE_CITY_FD, 1.6, 0x9ad0ff, 1, { h: 4.4, rise: 0.6 }); }
     // storm level eases toward its target (also tints the sky dome)
     this.stormTarget ??= 0;

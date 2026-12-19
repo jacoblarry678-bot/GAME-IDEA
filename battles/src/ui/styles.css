@@ -276,6 +276,10 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: 0.08em; margin: 0; fon
 .bar.spore { height: 9px; margin-top: 4px; }
 .bar.spore .fill { background: linear-gradient(90deg, #3a6a1a, #b8f05a); }
 .bar.spore .txt { font-size: 8px; letter-spacing: 0.25em; line-height: 9px; }
+.bar.trust { height: 9px; margin-top: 4px; }
+.bar.trust .fill { background: linear-gradient(90deg, #5a2a8a, #c88aff); }
+.bar.trust .txt { font-size: 8px; letter-spacing: 0.2em; line-height: 9px; }
+.bar.trust.low .fill { background: linear-gradient(90deg, #7a1a3a, #ff5a8a); }
 .bar.spore.high .fill { background: linear-gradient(90deg, #6a8a1a, #f0ff6a); animation: corpulse 0.5s infinite alternate; }
 .bar.cor.high .fill { background: linear-gradient(90deg, #a01a6a, #ff4f9a); animation: corpulse 0.5s infinite alternate; }
 @keyframes corpulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }

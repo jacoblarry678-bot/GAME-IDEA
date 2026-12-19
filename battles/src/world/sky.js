@@ -57,6 +57,8 @@ export class Atmosphere {
     this.spored = 0; // the Spored Universe: sick green-teal haze (Chapter 6)
     this.sporeHeal = 0; // ...and how far it has healed
     this.inSpored = false;
+    this.shorts = 0; // the Animated Shorts Universe: flat, bright cartoon daylight (Chapter 7)
+    this.inShorts = false;
     this.rain = 0; this.rainTarget = 0;
     this.lightningT = 4;
     this.flash = 0;
@@ -319,6 +321,14 @@ export class Atmosphere {
       this.sun.color.lerp(new THREE.Color(0xc8ff9a).lerp(new THREE.Color(0xffe0b0), h), this.spored);
       this.sun.intensity = lerp(this.sun.intensity, lerp(0.8, 1.7, h), this.spored);
     }
+    if (this.shorts > 0) {
+      // cartoon daylight: strong, warm, nearly shadowless
+      this.hemi.color.lerp(new THREE.Color(0xfff8f0), this.shorts);
+      this.hemi.groundColor.lerp(new THREE.Color(0x8a9ab0), this.shorts);
+      this.hemi.intensity = lerp(this.hemi.intensity, 1.5, this.shorts);
+      this.sun.color.lerp(new THREE.Color(0xfff0d0), this.shorts);
+      this.sun.intensity = lerp(this.sun.intensity, 1.6, this.shorts);
+    }
     if (this.storm > 0) {
       this.hemi.color.lerp(new THREE.Color(0xe0c090), this.storm * 0.7);
       this.sun.intensity *= 1 - this.storm * 0.6;
@@ -332,6 +342,7 @@ export class Atmosphere {
     if (this.storm > 0) { fog.color.lerp(new THREE.Color(0xb89a68), this.storm); fog.density = lerp(fog.density, 0.045, this.storm); }
     if (this.temple > 0) { fog.color.lerp(new THREE.Color(0xc89060), this.temple).lerp(new THREE.Color(0x1a0e08), this.templeDark * this.temple); fog.density = lerp(fog.density, lerp(0.0045, 0.03, this.templeDark), this.temple); }
     if (this.spored > 0) { fog.color.lerp(new THREE.Color(0x4a6a40).lerp(new THREE.Color(0xb8c8a8), this.sporeHeal), this.spored); fog.density = lerp(fog.density, lerp(0.016, 0.006, this.sporeHeal), this.spored); }
+    if (this.shorts > 0) { fog.color.lerp(new THREE.Color(0xa8dcff), this.shorts); fog.density = lerp(fog.density, 0.0035, this.shorts); }
     this.riftLight.intensity = 0.25 + this.fractureMat.uniforms.uOpen.value * 0.35 + this.rift * 1.2;
     this.engine.renderer.toneMappingExposure = lerp(1.0, 1.12, night);
     if (forceEnv || Math.abs(this.time - this.lastEnvT) > 0.02 || this._lastRift !== this.rift) this.updateEnv();
@@ -355,7 +366,7 @@ export class Atmosphere {
     if (this.rift !== this.riftTarget) {
       this.rift += Math.sign(this.riftTarget - this.rift) * Math.min(Math.abs(this.riftTarget - this.rift), dt * 0.7);
     }
-    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured && !this.inForgotten && !this.inTemple && !this.inSpored;
+    this.voidGroup.visible = this.rift > 0.02 && !this.inFractured && !this.inForgotten && !this.inTemple && !this.inSpored && !this.inShorts;
     if (this.voidGroup.visible) {
       const t = this.uniforms.uTime.value;
       for (const r of this.voidRocks) {
@@ -368,7 +379,7 @@ export class Atmosphere {
     this.veil += (this.veilTarget - this.veil) * Math.min(1, dt * 0.9);
     // weather
     this.rain += (this.rainTarget - this.rain) * Math.min(1, dt * 0.4);
-    this.rainMesh.visible = this.rain > 0.03 && this.indoor < 0.5 && !this.inTemple && !this.inSpored;
+    this.rainMesh.visible = this.rain > 0.03 && this.indoor < 0.5 && !this.inTemple && !this.inSpored && !this.inShorts;
     if (this.rainMesh.visible) this.updateRain(dt, focus);
     if (this.rain > 0.5) {
       this.lightningT -= dt;

@@ -19,6 +19,8 @@ const LORE_SPOTS = {
   lore15: [-438, 13.3, 6], lore16: [-497, 13.3, -47.5], lore17: [-428, 13.3, -98], lore18: [-14, 17.3, -346], lore19: [22, 17.3, -476],
   // Chapter 6: the Spored Universe (zone origin x 420 z 420, floor y 10); page 21 sits on a high shelf fungus
   lore20: [386, 11.3, 450], lore21: [470, 22.3, 398],
+  // Chapter 7: the Animated Shorts Universe (zone origin x -420 z 420, floor y 10)
+  lore22: [-486, 11.3, 474], lore23: [-390, 11.3, 346],
 };
 
 function canvasTex(w, h, draw) {

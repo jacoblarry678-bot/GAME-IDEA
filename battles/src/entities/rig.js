@@ -77,6 +77,13 @@ export class Rig {
     if (S.headShape === 'tri') {
       add(head, new THREE.ConeGeometry(0.16, 0.34, 3), mat(S.skin ?? 0x1a1424, { flat: true, rough: 0.4 }), 0, 0.02, 0, { rot: [0, Math.PI, 0] });
       add(head, new THREE.BoxGeometry(0.16, 0.025, 0.02), this.eyeMat, 0, 0.02, 0.085);
+    } else if (S.headShape === 'box') {
+      // a tin-toy box head with round eyes and an antenna (the Animated Shorts' wind-up bots, Chapter 7)
+      add(head, new THREE.BoxGeometry(0.28, 0.24, 0.24), mat(S.skin ?? 0xb8c0c8, { rough: 0.35, metal: 0.5, flat: true }), 0, 0.02, 0);
+      for (const ex of [0.065, -0.065]) add(head, new THREE.CylinderGeometry(0.04, 0.04, 0.02, 10), this.eyeMat, ex, 0.03, 0.125, { rot: [Math.PI / 2, 0, 0] });
+      add(head, new THREE.BoxGeometry(0.14, 0.02, 0.01), mat(0x1a1a1a), 0, -0.05, 0.122);
+      add(head, new THREE.CylinderGeometry(0.008, 0.008, 0.14, 5), mat(0x2a2a2a), 0, 0.2, 0);
+      add(head, new THREE.SphereGeometry(0.03, 8, 6), this.accentMat, 0, 0.28, 0);
     } else {
       add(head, new THREE.SphereGeometry(0.13, 16, 12), skin, 0, 0, 0, { scale: [0.92, 1.08, 1] });
       add(head, new THREE.BoxGeometry(0.035, 0.018, 0.01), this.eyeMat, 0.045, 0.015, 0.118);
@@ -154,6 +161,20 @@ export class Rig {
       for (const sx of [1, -1]) for (let k = 0; k < 3; k++) {
         add(this.j['sh' + (sx > 0 ? 'L' : 'R')], new THREE.ConeGeometry(0.05 + k * 0.01, 0.3 + k * 0.08, 4), cm, sx * 0.04 * k, 0.12 + k * 0.03, -0.05 + k * 0.04, { rot: [-0.3, 0, sx * (0.4 + k * 0.25)] });
       }
+    }
+    if (S.windKey) {
+      // a wind-up key in the back (it turns while the toy is wound; see Chapter 7's wind-up bots)
+      const km = mat(S.windKey === true ? 0xd8b040 : S.windKey, { metal: 0.7, rough: 0.3 });
+      const key = new THREE.Group(); key.position.set(0, 0.14, -0.16); chest.add(key);
+      add(key, new THREE.CylinderGeometry(0.02, 0.02, 0.14, 6), km, 0, 0, -0.07, { rot: [Math.PI / 2, 0, 0] });
+      for (const kx of [0.08, -0.08]) add(key, new THREE.TorusGeometry(0.06, 0.018, 5, 10), km, kx, 0, -0.15);
+      this.windKey = key;
+    }
+    if (S.boxHat) {
+      // a small mystery box worn as a hat (the counterfeit Gavin)
+      const bm = mat(S.boxHat, { emissive: S.boxHat, ei: 0.3, rough: 0.5, unique: true });
+      this.glowMats.push(bm);
+      add(head, new THREE.BoxGeometry(0.17, 0.17, 0.17), bm, 0, 0.2, 0, { rot: [0, 0.4, 0.12] });
     }
     const scale = S.scale ?? 1;
     this.root.scale.setScalar(scale);
@@ -421,6 +442,10 @@ export const CHARACTER_LOOKS = {
   sporeling: { skin: 0x7a8a5a, headShape: 'round', hairStyle: 'none', top: 0x4a5a34, pants: 0x3a4628, shoes: 0x2a301e, accent: 0x9aff6a, eye: 0xd8ff9a, gloves: 0x5a6a40, mushroom: 0xb84a3a, mushroomGlow: 0x6a1a10, mushroomR: 0.3, scale: 0.8, build: { limbs: 0.86, torso: 0.9 } },
   capKnight: { skin: 0x5a4a3a, hairStyle: 'none', top: 0x3a2e22, pants: 0x2e241a, shoes: 0x1e1810, accent: 0x6affc8, eye: 0xa0ffe0, gloves: 0x3a2e22, mushroom: 0x6a5a8a, mushroomGlow: 0x2a1a4a, mushroomR: 0.34, shards: true, scale: 1.3, build: { shoulders: 1.28, torso: 1.16, limbs: 1.12 } },
   fungusQueen: { skin: 0xc8b8a0, hair: 0x3a6a3a, hairStyle: 'long', top: 0x2a4a2e, shirt: 0x14261a, coat: 0x5a8a4a, pants: 0x1e3020, shoes: 0x1a2a1a, accent: 0xb8ff6a, eye: 0xe8ff9a, gloves: 0x3a5a3a, mushroom: 0xd85aa0, mushroomGlow: 0x8a1a5a, mushroomR: 0.42, scale: 1.55, build: { shoulders: 1.1, torso: 1.08, limbs: 1.12 } },
+  // Chapter 7 (the Animated Shorts Universe)
+  windupBot: { skin: 0xb8c4d0, headShape: 'box', hairStyle: 'none', top: 0xd84a3a, shirt: 0xf0d050, pants: 0x3a5aa8, shoes: 0x2a2a2a, accent: 0xffd040, eye: 0xfff8c0, gloves: 0xf0f0f0, windKey: true, scale: 1.1, build: { shoulders: 1.2, torso: 1.1, limbs: 0.9 } },
+  gavinFake: { skin: 0xe8a878, hair: 0x5a3018, hairStyle: 'crest', top: 0x8a3aff, shirt: 0xfff0f8, openJacket: true, pants: 0x3a3a8a, shoes: 0xff3a3a, accent: 0xff5ad8, eye: 0xffffff, hood: true, gloves: 0xffffff, boxHat: 0xff5ad8, scale: 1.25 },
+  gavinUnboxed: { skin: 0xb88a68, hair: 0x1a0e08, hairStyle: 'crest', top: 0x2a1240, shirt: 0x0a0610, openJacket: true, pants: 0x1a1824, shoes: 0xff5a1a, accent: 0xc84cff, eye: 0xff4fd8, hood: true, gloves: 0x1a1024, shards: true, boxHat: 0x9aff3a, scale: 1.25 },
   faceless: { skin: 0xdcdce2, hairStyle: 'none', top: 0xe4e4ea, shirt: 0xd0d0d8, pants: 0xc4c4cc, shoes: 0xd0d0d0, accent: 0xffffff, eye: 0xdcdce2 },
   hollowCitizen: { skin: 0xbcbcc0, hair: 0xa0a0a6, hairStyle: 'short', top: 0xc4c4c8, shirt: 0xb0b0b4, pants: 0x9a9aa0, shoes: 0xaaaaaa, accent: 0xdddddd, eye: 0xeeeeee },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },

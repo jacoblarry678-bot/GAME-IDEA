@@ -1,4 +1,4 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–6
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–7
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
@@ -61,6 +61,26 @@ Ancient Temple.
   uproots and then grows a Great Bloom you must break or shelter from. A
   fifth saved choice: burn her heart, or cure her (spores can no longer
   overgrow you). The Chapter 5 choice changes how the chapter opens.
+- **Chapter 7 — Betrayal.** A door painted on a wall at the south-east
+  intersection leads into the **Animated Shorts Universe**, a comedic cartoon
+  world with thick ink outlines and cartoon physics (a big fall squashes you
+  flat instead of hurting). Someone is selling Gavin's boxes. **Gavin's
+  trust** is shown on the HUD: each earlier chapter's choice counts +1 or −1,
+  and so do three moments here — letting him carry a fragment, believing him
+  about security footage, and stopping a conveyor belt before the box he is
+  packed in reaches the press (hit three STOP buttons). New enemies:
+  **Wind-up Bots** (they run down after a few swings and take double damage
+  while they rewind) and **Box Mimics** hiding among mystery boxes. Find a
+  keycard in the Box Lot, get into the Ezra Industries factory, and win
+  **BOX OFFICE**, a three-phase game show: buzz the prize wheel onto STUN! or
+  OOPS!, follow the host through a shell game, survive the anvil finale. With
+  trust of +1 or more the host is a counterfeit **Gavin™** and Gavin stays
+  with you; otherwise Gavin takes PLAYER_UNKNOWN's offer, hosts the show
+  himself (**Gavin, Unboxed**) and his assist is gone for the fight. A sixth
+  saved choice: re-tool the Box Press (Gavin's Mystery Box never gives a
+  rubber chicken and recharges faster) or smash it (+200 shards); or, after a
+  betrayal, forgive Gavin (he stays) or send him home (his assist is gone,
+  +250 shards).
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -71,8 +91,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2–6. Other worlds, the
-rest of the playable roster, higher transformations, Chapters 7–12 and
+vertical-slice list works, and so do Chapters 2–7. Other worlds, the
+rest of the playable roster, higher transformations, Chapters 8–12 and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -178,8 +198,10 @@ King (4, alliance ending only) raises a sandstorm that grinds and slows
 enemies. Brady (5, Chapter 5 "destroy" ending only) flares his lantern in a
 cone in front of you: enemies there are stunned for 3 s and guardians' stone
 skin cracks. Gavin (6, Chapter 6) throws a Mystery Box: it might burst into
-confetti that stuns, drop healing snacks, open a small Lumen Spring, pop out
-a decoy or release a chicken. The Friendship Weave upgrade (seal ending)
+confetti that stuns, drop healing snacks, a spring that launches enemies, a
+cardboard decoy or a rubber chicken (half the recharge back). After the
+Chapter 7 "re-tool" ending it never gives a chicken and recharges 30% faster;
+after the "exile" ending Gavin is gone. The Friendship Weave upgrade (seal ending)
 shortens every recharge.
 Friends earned in a story run stay available in free roam and the sandbox.
 
@@ -240,6 +262,7 @@ node tools/e2e3.mjs     # Chapter 3: rift gate, void falls, Wraiths, Timeline Lo
 node tools/e2e4.mjs     # Chapter 4: draft gate, rendering, Nulls, rescues + assists, ward defence, Storm Sand King, choice, secrets
 node tools/e2e5.mjs     # Chapter 5: temple gate, lantern glyphs, hidden chambers, mirrors + seal, guardians, Grasping Hands, Corrupted Brady, choice, Sunflare, Devil's Grasp
 node tools/e2e6.mjs     # Chapter 6: spore gate, SPORES + springs, burning, Sporelings, cocoon + Gavin, bounce caps, root locks, Cap Knights, Fungus Queen, choice, Mystery Box
+node tools/e2e7.mjs     # Chapter 7: painted door, trust moments, Wind-up Bots, mimics + keycard, belt rescue, BOX OFFICE (wheel, buzzer, shell game, anvils), both branches, choices
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

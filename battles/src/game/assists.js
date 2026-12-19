@@ -146,7 +146,29 @@ export class Assists {
     this.sel = Math.max(0, L.findIndex((a) => a.id === id));
     if (!quiet) { this.g.popup(`Friend assist: ${BY_ID[id].who} — ${BY_ID[id].name}  [${BY_ID[id].key}]`, 'perfect'); this.g.audio.play('achievement'); }
   }
-  cooldown(id) { return BY_ID[id].cd * (1 - 0.12 * (this.g.upgrades?.tier('weave') || 0)); }
+  /** Take a friend away (Chapter 7 exile, or Gavin while he is the boss). Free roam keeps its own list in the profile. */
+  lock(id, { profile = false } = {}) {
+    if (profile && this.g.profile) {
+      const P = this.g.profile.data;
+      P.assists = (P.assists || []).filter((a) => a !== id);
+      this.g.profile.save();
+    }
+    if (!this.unlocked.has(id)) return;
+    this.unlocked.delete(id);
+    if (id === 'gavin' && this.box) { this.box.mesh?.parent?.remove(this.box.mesh); this.box = null; }
+    const L = this.list();
+    this.sel = Math.max(0, Math.min(this.sel, L.length - 1));
+  }
+  /** Chapter 7's re-tooled Box Press: no rubber chickens, faster recharge (in the story save that chose it, and in free roam after). */
+  get rigged() {
+    const g = this.g;
+    if (!g.mode || g.mode === 'sandbox') return false;
+    return (g.mode === 'story' ? g.choices?.ch7 : g.profile?.data?.choices?.ch7) === 'rig';
+  }
+  cooldown(id) {
+    const rig = id === 'gavin' && this.rigged ? 0.7 : 1;
+    return BY_ID[id].cd * rig * (1 - 0.12 * (this.g.upgrades?.tier('weave') || 0));
+  }
 
   /** Why an assist cannot be called right now (or null). */
   blocked(id) {
@@ -377,7 +399,8 @@ export class Assists {
   openBox(B) {
     const g = this.g, pl = g.player, at = B.to.clone().setY(B.to.y + 0.6), src = B.src;
     src.pos.copy(at);
-    const opts = ['confetti', 'confetti', 'snacks', 'spring', 'spring', 'decoy', 'chicken'];
+    const rigged = this.rigged;
+    const opts = rigged ? ['confetti', 'confetti', 'snacks', 'spring', 'spring', 'decoy'] : ['confetti', 'confetti', 'snacks', 'spring', 'spring', 'decoy', 'chicken'];
     if (pl.hp < pl.maxHp * 0.5 || (g.spore || 0) > 50) opts.push('snacks', 'snacks');
     let r = opts[Math.floor(Math.random() * opts.length)];
     if (r === this.lastBox) r = opts[Math.floor(Math.random() * opts.length)];

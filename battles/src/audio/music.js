@@ -105,6 +105,27 @@ const SPORED_MOTIF = [
   [[0, 66, 4], [4, 68, 4], [8, 64, 4], [12, 66, 4]],
   [[0, 64, 16]],
 ];
+// Chapter 7: a bouncy cartoon march for the shorts, and a game-show fanfare for the host
+const SHORTS_MOTIF = [
+  [[0, 72, 2], [2, 74, 2], [4, 76, 2], [6, 79, 2], [8, 81, 4], [12, 79, 4]],
+  [[0, 76, 2], [2, 77, 2], [4, 76, 2], [6, 74, 2], [8, 72, 8]],
+  [[0, 72, 2], [2, 74, 2], [4, 76, 2], [6, 79, 2], [8, 84, 4], [12, 83, 4]],
+  [[0, 81, 4], [4, 79, 4], [8, 77, 2], [10, 76, 2], [12, 74, 4]],
+  [[0, 72, 2], [2, 74, 2], [4, 76, 2], [6, 79, 2], [8, 81, 4], [12, 79, 4]],
+  [[0, 84, 2], [2, 83, 2], [4, 81, 2], [6, 79, 2], [8, 76, 8]],
+  [[0, 77, 4], [4, 79, 4], [8, 74, 4], [12, 71, 4]],
+  [[0, 72, 12], [12, 79, 2], [14, 84, 2]],
+];
+const HOST_MOTIF = [
+  [[0, 67, 2], [2, 67, 2], [4, 72, 4], [8, 76, 2], [10, 75, 2], [12, 76, 4]],
+  [[0, 79, 6], [6, 77, 2], [8, 76, 4], [12, 72, 4]],
+  [[0, 67, 2], [2, 67, 2], [4, 72, 4], [8, 77, 2], [10, 76, 2], [12, 77, 4]],
+  [[0, 81, 6], [6, 79, 2], [8, 78, 4], [12, 79, 4]],
+  [[0, 67, 2], [2, 67, 2], [4, 72, 4], [8, 76, 2], [10, 75, 2], [12, 76, 4]],
+  [[0, 84, 4], [4, 83, 4], [8, 81, 4], [12, 79, 4]],
+  [[0, 77, 2], [2, 76, 2], [4, 74, 2], [6, 71, 2], [8, 72, 4], [12, 66, 4]],
+  [[0, 67, 4], [4, 72, 12]],
+];
 const QUEEN_MOTIF = [
   [[0, 69, 6], [6, 72, 2], [8, 76, 4], [12, 75, 4]],
   [[0, 72, 6], [6, 71, 2], [8, 69, 8]],
@@ -316,6 +337,35 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 7 ----------------
+  shorts: {
+    title: 'Box Office (Main Street)', bpm: 124,
+    chords: [chord(60, 'M'), chord(57), chord(53, 'M'), chord(55, 'M')],
+    melody: SHORTS_MOTIF, piano: true, arp: { rate: 2, oct: 12 }, bassRate: 4, hats: '..x...x...x...x.',
+    kick: 'x...x...x...x...', snare: '....x.......x...',
+    mix: (f) => ({ pad: 0.6, bass: 0.9, arp: 0.45, lead: 0.8, drums: 0.4 + f.intensity * 0.4, power: 0, choir: 0 }),
+  },
+  gavin1: {
+    title: 'Tonight\'s Host — I. Spin the Wheel', bpm: 136,
+    chords: [chord(60, 'M'), chord(65, 'M'), chord(67, 'M'), chord(60, 'M')],
+    melody: HOST_MOTIF, piano: true, arp: { rate: 2, oct: 12 }, bassRate: 2, toms: true,
+    kick: 'x...x...x...x...', snare: '....x.......x.x.', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 0.8, bass: 1, arp: 0.6, drums: 0.9, power: 0.4, lead: 0.9, choir: f.maxpower ? 0.5 : 0.2 }),
+  },
+  gavin2: {
+    title: 'Tonight\'s Host — II. The Shell Game', bpm: 148,
+    chords: [chord(57), chord(53, 'M'), chord(55, 'M'), chord(52, 'M')],
+    melody: shift(HOST_MOTIF, -3), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true,
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.85, drums: 1, power: 0.8, lead: 0.7, choir: 0.4 }),
+  },
+  gavin3: {
+    title: 'Tonight\'s Host — III. Everything Must Go', bpm: 158,
+    chords: [chord(62, 'M'), chord(67, 'M'), chord(69, 'M'), chord(62, 'M')],
+    melody: shift(HOST_MOTIF, 2), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 0.9 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -350,6 +400,10 @@ export const GALLERY = [
   { id: 'queen1', track: 'queen1', flags: {} },
   { id: 'queen2', track: 'queen2', flags: {} },
   { id: 'queen3', track: 'queen3', flags: {} },
+  { id: 'shorts', track: 'shorts', flags: { intensity: 0.3 } },
+  { id: 'gavin1', track: 'gavin1', flags: {} },
+  { id: 'gavin2', track: 'gavin2', flags: {} },
+  { id: 'gavin3', track: 'gavin3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

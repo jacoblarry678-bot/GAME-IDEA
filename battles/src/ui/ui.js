@@ -54,6 +54,7 @@ export class UI {
         <div class="bar sh thin hidden"><div class="fill"></div></div>
         <div class="bar cor hidden"><div class="fill"></div><span class="txt">CORRUPTION</span></div>
         <div class="bar spore hidden"><div class="fill"></div><span class="txt">SPORES</span></div>
+        <div class="bar trust hidden"><div class="fill"></div><span class="txt">GAVIN'S TRUST</span></div>
         <div class="bar en"><div class="fill"></div><span class="txt"></span></div>
         <div class="bar ch thin"><div class="fill"></div></div>
         <div class="xp"><div></div></div>
@@ -75,7 +76,7 @@ export class UI {
       mate: q('.mate'), mateFill: q('.mate .fill'), mateSt: q('.mate .st'), mateN: q('.mate .nm'), who: q('.meters .who .n'), meters: q('.meters'),
       shards: q('.shards'), shardsV: q('.shards .v'),
       lv: q('.meters .lv'), form: q('.meters .form'), hp: q('.bar.hp'), hpFill: q('.bar.hp .fill'), hpGhost: q('.bar.hp .ghost'), hpTxt: q('.bar.hp .txt'),
-      sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), spore: q('.bar.spore'), sporeFill: q('.bar.spore .fill'), sporeTxt: q('.bar.spore .txt'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
+      sh: q('.bar.sh'), shFill: q('.bar.sh .fill'), cor: q('.bar.cor'), corFill: q('.bar.cor .fill'), spore: q('.bar.spore'), sporeFill: q('.bar.spore .fill'), sporeTxt: q('.bar.spore .txt'), trust: q('.bar.trust'), trustFill: q('.bar.trust .fill'), trustTxt: q('.bar.trust .txt'), en: q('.bar.en'), enFill: q('.bar.en .fill'), enTxt: q('.bar.en .txt'), ch: q('.bar.ch'), chFill: q('.bar.ch .fill'), xp: q('.xp > div'),
       abil: q('.abilities'), assists: q('.assists'), sub: q('.subtitle'), hint: q('.hint'), prompt: q('.prompt'), dmgs: q('.dmgs'),
     };
     const AB = [
@@ -295,6 +296,14 @@ export class UI {
       const txt = og ? 'OVERGROWN' : 'SPORES';
       if (e.sporeTxt.textContent !== txt) e.sporeTxt.textContent = txt;
     }
+    const tr = g.trust7;
+    e.trust.classList.toggle('hidden', tr == null);
+    if (tr != null) {
+      e.trustFill.style.transform = `scaleX(${clamp((tr + 4) / 8, 0.04, 1)})`;
+      e.trust.classList.toggle('low', tr < 1);
+      const txt = `GAVIN'S TRUST ${tr > 0 ? '+' : ''}${tr}`;
+      if (e.trustTxt.textContent !== txt) e.trustTxt.textContent = txt;
+    }
     e.xp.style.width = `${clamp(pl.xp / pl.xpNeeded(), 0, 1) * 100}%`;
     e.lv.textContent = `LV ${pl.level}`;
     e.form.textContent = pl.F.name;
@@ -366,7 +375,7 @@ export class UI {
     }
     // prompt
     const it = g.secrets.prompt;
-    const promptText = it && !this.cine ? `<span class="kbd">G</span> ${escapeHtml(it.prompt || 'Examine')}` : '';
+    const promptText = it && !this.cine ? `<span class="kbd">G</span> ${escapeHtml((typeof it.prompt === 'function' ? it.prompt() : it.prompt) || 'Examine')}` : '';
     if (promptText !== this._prompt) { this._prompt = promptText; e.prompt.innerHTML = promptText; e.prompt.classList.toggle('hidden', !promptText); }
     // crosshair while aiming a portal
     e.cross.classList.toggle('on', !!pl.aiming);

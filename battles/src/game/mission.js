@@ -8,6 +8,7 @@ import { CH3_STEPS, CH3_RESUME } from './chapter3.js';
 import { CH4_STEPS, CH4_RESUME } from './chapter4.js';
 import { CH5_STEPS, CH5_RESUME } from './chapter5.js';
 import { CH6_STEPS, CH6_RESUME } from './chapter6.js';
+import { CH7_STEPS, CH7_RESUME } from './chapter7.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const L = LANDMARKS;
@@ -269,4 +270,5 @@ export const CHAPTERS = {
   4: { title: 'Chapter 4 — Forgotten Friends', steps: CH4_STEPS, resume: CH4_RESUME, first: 'c4_open', fallback: 'c4_gate' },
   5: { title: 'Chapter 5 — The Devil\'s Hand', steps: CH5_STEPS, resume: CH5_RESUME, first: 'c5_open', fallback: 'c5_gate' },
   6: { title: 'Chapter 6 — The Spored World', steps: CH6_STEPS, resume: CH6_RESUME, first: 'c6_open', fallback: 'c6_gate' },
+  7: { title: 'Chapter 7 — Betrayal', steps: CH7_STEPS, resume: CH7_RESUME, first: 'c7_open', fallback: 'c7_gate' },
 };

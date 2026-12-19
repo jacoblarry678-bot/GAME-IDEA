@@ -99,7 +99,7 @@ export class Projectiles {
 
   impact(p) {
     const g = this.game;
-    if (p.team === 'hero') g.spored?.onImpact(p); // energy burns fungus (Chapter 6)
+    if (p.team === 'hero') { g.spored?.onImpact(p); g.shorts?.onImpact(p); } // energy burns fungus (Chapter 6); buttons and buzzers (Chapter 7)
     else p.onEnd?.(p);
     g.fx.burst(p.pos, 18 + p.explode * 6, p.color, { speed: 6 + p.explode * 2, size: 0.45 });
     if (p.explode > 0) {

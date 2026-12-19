@@ -56,6 +56,7 @@ export function melee(game, attacker, spec, already = null) {
   const strike = origin.clone().addScaledVector(fwd, Math.min(spec.range, 2)).setY(origin.y + 1);
   game.props.damageSphere(strike, spec.propR ?? 1.6, spec.propPower ?? spec.dmg * 0.6, fwd);
   if (spec.destroy) game.city.damageSphere(strike, spec.destroyR ?? 2.5, spec.destroy, { dir: fwd });
+  game.shorts?.onStrike(strike, spec.propR ?? 1.6, attacker);
   return out;
 }
 
@@ -75,6 +76,7 @@ export function blast(game, attacker, team, center, radius, spec, already = null
     out.push({ target: t, res });
   }
   if (spec.propPower !== 0) game.props.damageSphere(center, radius, spec.propPower ?? spec.dmg, null);
+  game.shorts?.onStrike(center, radius, attacker || { team });
   if (spec.destroy) game.city.damageSphere(center, spec.destroyR ?? radius, spec.destroy, {});
   return out;
 }

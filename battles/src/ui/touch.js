@@ -397,7 +397,7 @@ export class TouchControls {
     });
     // contextual USE button for the interact prompt
     const it = g.secrets?.prompt;
-    const txt = it && !cine ? (it.prompt || 'Examine') : '';
+    const txt = it && !cine ? ((typeof it.prompt === 'function' ? it.prompt() : it.prompt) || 'Examine') : '';
     if (txt !== this._use) { this._use = txt; this.useTxt.textContent = txt; this.useBtn.classList.toggle('hidden', !txt); }
   }
 }

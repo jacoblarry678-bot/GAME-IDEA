@@ -85,12 +85,19 @@ export class App {
     this.input.requestLock();
   }
   /** `choices` carries earlier chapters' decisions (Chapter 3 reacts to the Chapter 2 choice). */
+  /** Earlier chapters' decisions for a chapter started from the New Game screen: this profile's, or the defaults. */
+  defaultChoices(chapter) {
+    const saved = this.profile.data.choices || {}, c = {};
+    if (chapter >= 3) c.raylee = saved.raylee || 'restore';
+    if (chapter >= 4) c.fragment = saved.fragment || 'give';
+    if (chapter >= 5) c.king = saved.king || 'seal';
+    if (chapter >= 6) c.hand = saved.hand || 'destroy';
+    if (chapter >= 7) c.queen = saved.queen || 'burn';
+    return c;
+  }
   newGame(chapter = 1, choices = null) {
-    const saved = this.profile.data.choices || {};
-    if (chapter >= 3 && !choices?.raylee) choices = { ...(choices || {}), raylee: saved.raylee || 'restore' };
-    if (chapter >= 4 && !choices?.fragment) choices = { ...(choices || {}), fragment: saved.fragment || 'give' };
-    if (chapter >= 5 && !choices?.king) choices = { ...(choices || {}), king: saved.king || 'seal' };
-    if (chapter >= 6 && !choices?.hand) choices = { ...(choices || {}), hand: saved.hand || 'destroy' };
+    const def = this.defaultChoices(chapter);
+    for (const k of Object.keys(def)) if (!choices?.[k]) choices = { ...(choices || {}), [k]: def[k] };
     if (this.menus.modalOpen) { this.menus.modalEl.classList.add('hidden'); this.menus.modalOpen = false; this.menus.modalLocked = false; this.onModal(false); }
     if (this.state !== 'menu') this.game.stop();
     this.beginPlay(); this.game.start('story', { chapter, choices: choices || {} });
@@ -194,6 +201,15 @@ export class App {
         ['Gavin', q === 'burn' ? 'Trusts you' : q === 'cure' ? 'Has doubts' : '—'],
         ['Lumen Seeds', `${g.spored.seedsFound} / 6`],
         ['Spore clouds burned (all time)', p.stats.cloudsBurned || 0], ['Mystery Box results seen', `${(p.boxResults || []).length} / 5`]);
+    }
+    if (ch === 7) {
+      const q = g.choices?.queen, c7 = g.choices?.ch7, loyal = g.choices?.gavin !== 'betrayed';
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 6 choice', q === 'burn' ? 'Burned the Spore Heart' : q === 'cure' ? 'Cured the Fungus Queen' : '—'],
+        ['Gavin', loyal ? 'Stayed on your side' : 'Took the offer'],
+        ['Chapter 7 choice', { rig: 'Re-tooled the Box Press', smash: 'Smashed the Box Press', forgive: 'Forgave Gavin', exile: 'Sent Gavin home' }[c7] || '—'],
+        ['Overdue Notices', `${g.shorts.noticesFound} / 6`],
+        ['Wheel buzzes that paid off (all time)', p.stats.wheelWins || 0], ['Couch hits (all time)', p.stats.couchHits || 0]);
     }
     this.menus.endCard(stats, ch);
   }
