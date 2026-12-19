@@ -1,4 +1,4 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–8
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–9
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
@@ -101,6 +101,32 @@ Ancient Temple.
   memories (two Extra Lives per transformation) or release them (the form
   drains 25% slower, +200 shards). How Chapter 7 ended decides whether Gavin
   is there.
+- **Chapter 9 — War of Realities.** A convergence gate on the east road leads
+  into **the Convergence**, where six worlds that were already gone (the
+  Fractured Multiverse, the Forgotten Dimension, the Ancient Temple, the
+  Spored Universe, the Animated Shorts and the Gaming Afterlife) are pressed
+  together as wedges around the Collision Point and go to war. On every front
+  the world's own enemies and **War Variants** (alternate Coltons fighting for
+  control of reality) fight each other as well as you. Capture an anchor by
+  standing in its ring with nobody hostile inside it (the Variants
+  counter-attack halfway). Every captured front can add a **champion** to
+  your alliance if an earlier choice made them a friend: Raylee restored, the
+  Sand King as an ally, Brady freed, the Fungus Queen cured, Gavin kept, or
+  Alternate Omnipotent Colton if you remembered. The first capture wakes
+  **Omnipotent God**: hold T in the Gaming Afterlife form. It starts at Level
+  1 and climbs to **Level Twelve** (twelve glowing white triangles,
+  dimensional distortion) as you land hits. Each level drains more energy,
+  heavy hits break a triangle, and at Twelve the Ultimate is a **Reality
+  Rewrite**. Three fronts bring the barrier down. At the centre waits
+  **Variant Prime**: three war banners make him harder to hurt, his Reality
+  Engine splices whole worlds into the arena and then overheats (hit it from
+  behind for double damage), and in the last phase his army fights your
+  alliance while he channels **Total Convergence**. Each ally you brought
+  means one engine node fewer to break. An eighth saved choice: spare him
+  and keep the engine running (his army stands down and recruited Variants
+  fight beside you in free roam), or break it (+300 shards, no more
+  Splicers). Former enemies, variants of the dead and the alternate Coltons
+  are all original alternate-timeline versions.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -111,8 +137,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2–8. Other worlds, the
-rest of the playable roster, higher transformations, Chapters 9–12 and
+vertical-slice list works, and so do Chapters 2–9. Other worlds, the
+rest of the playable roster, the Forgotten God transformation, Chapters 10–12 and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -284,6 +310,7 @@ node tools/e2e5.mjs     # Chapter 5: temple gate, lantern glyphs, hidden chamber
 node tools/e2e6.mjs     # Chapter 6: spore gate, SPORES + springs, burning, Sporelings, cocoon + Gavin, bounce caps, root locks, Cap Knights, Fungus Queen, choice, Mystery Box
 node tools/e2e7.mjs     # Chapter 7: painted door, trust moments, Wind-up Bots, mimics + keycard, belt rescue, BOX OFFICE (wheel, buzzer, shell game, anvils), both branches, choices
 node tools/e2e8.mjs     # Chapter 8: triangle gate, void falls, Respawners + triangles, Wisps, memory replays, Memory Core, Afterlife form (Extra Life, marks), Omnipotent Colton (crown, mortal, Level Twelve, Rewrite), both choices
+node tools/e2e9.mjs     # Chapter 9: convergence gate, faction war, anchor capture + counter-attack, champions, Omnipotent God 1–12 (drain, broken triangle, Rewrite, collapse), Variant Prime (banners, splice, engine, war, Total Convergence), both choices
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

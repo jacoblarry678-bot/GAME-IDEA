@@ -4,7 +4,7 @@ import { Rig, P, ANIMS, sampleAnim, CHARACTER_LOOKS } from './rig.js';
 import { melee, blast, sweep, hostiles } from '../combat/combat.js';
 import { FORMS } from '../data/forms.js';
 
-const FORM_HAIR = { maxpower: [0x7fd0ff, 1.6, 1.45], atomic: [0x6ffff0, 2.6, 1.7], corrupted: [0xc070ff, 2.4, 1.6], afterlife: [0x8fd8ff, 2.4, 1.6] };
+const FORM_HAIR = { maxpower: [0x7fd0ff, 1.6, 1.45], atomic: [0x6ffff0, 2.6, 1.7], corrupted: [0xc070ff, 2.4, 1.6], afterlife: [0x8fd8ff, 2.4, 1.6], omnigod: [0xffffff, 3.2, 1.8] };
 import { clamp, wrapAngle, damp, rand } from '../core/util.js';
 import { makeHandMesh } from './temple-enemies.js';
 
@@ -48,6 +48,7 @@ export class Player extends Actor {
     this.maxEnergy = 100; this.energy = 100; this.energyDelay = 0;
     this.charge = 0; this.ult = 0; this.team2 = 0;
     this.form = 'base'; this.exhausted = 0;
+    this.omniLevel = 0; this.omniXp = 0; this.omniCrown = null;
     this.action = null;
     this.buffer = {};
     this.jumps = 0; this.airDodge = false;
@@ -177,7 +178,7 @@ export class Player extends Actor {
       if (!this.locked && !g.infiniteEnergy) this.hp -= this.maxHp * (this.F.hpDrain / 100) * dt * (g.choices?.raylee === 'absorb' ? 0.9 : 1);
       if (this.hp < this.maxHp * 0.15) { this.hp = Math.max(1, this.hp); this.revert(true); }
     } else if (!this.locked) {
-      this.energy -= this.F.drain * dt * (g.infiniteEnergy ? 0 : 1) * (g.choices?.raylee === 'absorb' ? 0.9 : 1) * (1 - 0.1 * (g.upgrades?.tier('anchor') || 0)) * (this.form === 'afterlife' && g.afterlifeChoice === 'release' ? 0.75 : 1);
+      this.energy -= (this.form === 'omnigod' ? this.F.drain + 1.1 * this.omniLevel : this.F.drain) * dt * (g.infiniteEnergy ? 0 : 1) * (g.choices?.raylee === 'absorb' ? 0.9 : 1) * (1 - 0.1 * (g.upgrades?.tier('anchor') || 0)) * (this.form === 'afterlife' && g.afterlifeChoice === 'release' ? 0.75 : 1);
       if (this.energy <= 0) { this.energy = 0; this.revert(true); }
     }
     if (g.infiniteEnergy) this.energy = this.maxEnergy;
@@ -479,6 +480,20 @@ export class Player extends Actor {
         if (dr) dir = dr.point.clone().sub(from).normalize();
       }
       const atomic = this.atomicLike, after = this.form === 'afterlife';
+      if (this.form === 'omnigod') {
+        // Omnipotent God: white triangles; from Level 6 a full volley
+        const n = this.omniLevel >= 6 ? 3 + Math.floor((this.omniLevel - 6) / 2) : 2;
+        for (let i = 0; i < n; i++) {
+          const off = (i - (n - 1) / 2) * (n > 2 ? 0.14 : 0.1);
+          const d2 = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), off);
+          g.projectiles.spawn({ pos: from.clone(), vel: d2.multiplyScalar(50), team: 'hero', owner: this, dmg: 36, radius: 0.8, size: 0.85, life: 1.8, color: 0xffffff, explode: 2.8, destroy: 55, knock: 8, pierce: true, tri: true, homing: a.target ? 2 : 0, target: a.target });
+        }
+        g.audio.play('energy', { at: this.pos, pitch: 1.3 });
+        g.fx.flash(from, 0xffffff, 0.25, 1.1, 0.2);
+        this.vel.addScaledVector(this.forward, -3);
+        a.t += dt; if (a.t >= a.dur) this.action = null;
+        return;
+      }
       const shots = atomic ? [-0.22, 0, 0.22] : after ? [-0.09, 0.09] : [0];
       const bcol = this.form === 'corrupted' ? 0xc070ff : atomic ? 0x8ffff2 : after ? 0x38b6ff : mp ? 0xd8f0ff : 0x4a9bff;
       for (const off of shots) {
@@ -575,7 +590,8 @@ export class Player extends Actor {
   tryTransform() {
     const g = this.game;
     const atomicOk = !!g.unlocks.atomic;
-    if (this.form === 'corrupted' || this.form === 'afterlife') { this.revert(false); return; }
+    if (this.form === 'afterlife' && g.unlocks.omnigod) { this.action = { kind: 'gather', t: 0, from: 'afterlife' }; return; }
+    if (this.form === 'corrupted' || this.form === 'afterlife' || this.form === 'omnigod') { this.revert(false); return; }
     if (this.form === 'atomic') {
       if (g.unlocks.corrupted) { this.action = { kind: 'gather', t: 0, from: 'atomic' }; return; }
       this.revert(false); return;
@@ -600,6 +616,18 @@ export class Player extends Actor {
     this.rig.pose(P.charge(g.time), 16);
     if (a.t > 0.12) g.fx.aura(this.pos, 0.6, Math.random() < 0.5 ? 0x6ffff0 : 0xbfe6ff, 2, { h: 1.9, rise: 1 });
     const held = this.down('transform');
+    if (a.from === 'afterlife') {
+      // Gaming Afterlife: tap = revert, hold = ascend to Omnipotent God (Chapter 9)
+      if (a.t > 0.2) g.fx.aura(this.pos, 0.8, 0xffffff, 2, { h: 2.2, rise: 1.4 });
+      if (held && a.t >= 0.25 && !a.cue) { a.cue = true; g.popup('Keep holding to ascend…', 'info'); }
+      if (held && a.t >= 0.7) {
+        if (!g.infiniteEnergy && this.energy < 40) { this.action = null; g.popup('Need 40 energy to ascend to Omnipotent God', 'warn'); g.audio.play('ui_deny'); return; }
+        this.energy -= g.infiniteEnergy ? 0 : 40;
+        return this.beginTransform('omnigod');
+      }
+      if (!held) { this.action = null; this.revert(false); }
+      return;
+    }
     const afterOk = !!g.unlocks.afterlifeForm && a.from !== 'atomic';
     if (a.t > 0.5 && afterOk) g.fx.aura(this.pos, 0.7, 0x38b6ff, 2, { h: 2, rise: 1.2 });
     if (afterOk && held && a.t >= 0.45 && !a.cue) { a.cue = true; g.popup('Keep holding for the Gaming Afterlife…', 'info'); }
@@ -635,7 +663,7 @@ export class Player extends Actor {
     this.action = { kind: 'transform', t: 0, dur: fromBase ? 1.75 : 1.3, form, fromBase };
     this.invuln = true;
     this.vel.set(0, 0, 0);
-    g.audio.play('transform', { pitch: form === 'atomic' ? 0.8 : form === 'corrupted' ? 0.6 : form === 'afterlife' ? 1.25 : 1 });
+    g.audio.play('transform', { pitch: form === 'atomic' ? 0.8 : form === 'corrupted' ? 0.6 : form === 'afterlife' ? 1.25 : form === 'omnigod' ? 1.5 : 1 });
     if (form === 'afterlife') this.extraLives = g.afterlifeChoice === 'remember' ? 2 : 1;
     g.events.emit('transformStart', { form });
   }
@@ -647,10 +675,10 @@ export class Player extends Actor {
     a.t += dt;
     this.rig.pose(P.power(g.time), 10);
     const k = a.t / a.dur;
-    const atomic = form === 'atomic' || form === 'corrupted' || form === 'afterlife';
+    const atomic = form === 'atomic' || form === 'corrupted' || form === 'afterlife' || form === 'omnigod';
     const cor = form === 'corrupted';
     g.fx.aura(this.pos, 0.8 + k, k < 0.7 ? (cor ? 0x7a2aff : form === 'afterlife' ? 0x38b6ff : atomic ? 0x2fd8c8 : 0x6aa8ff) : 0xffffff, 4 + Math.floor(k * 8), { h: 2.4, rise: 1 + k * 2 });
-    if (form === 'afterlife' && Math.random() < 0.5) g.fx.burst(this.center, 2, 0x38b6ff, { speed: 4, size: 0.4, tri: true });
+    if ((form === 'afterlife' || form === 'omnigod') && Math.random() < 0.5) g.fx.burst(this.center, 2, form === 'omnigod' ? 0xffffff : 0x38b6ff, { speed: 4, size: 0.4, tri: true });
     this.rig.setGlow(0.8 + k * (atomic ? 4 : 3), F2.color);
     this.aura.intensity = k * 6;
     if (a.t > 0.2 && a.t < a.dur - 0.5 && Math.random() < 0.35) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.1), cor ? 0xc070ff : atomic ? 0x6ffff0 : 0x7fc8ff, 0.5, 2 + k * 4, 0.4);
@@ -670,6 +698,7 @@ export class Player extends Actor {
       g.shake(atomic ? 1 : 0.9, c);
       g.flash(cor ? 0xd8a0ff : atomic ? 0xc8fff8 : 0xffffff, 0.6);
       if (atomic) g.glitch(0.6);
+      if (form === 'omnigod') { for (let i = 0; i < 4; i++) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.5 + i), 0xffffff, 0.6, 7 + i * 3, 0.8); g.fx.burst(c, 80, 0xffffff, { speed: 16, size: 0.6, tri: true }); g.glitch(1); }
       if (form === 'afterlife') { for (let i = 0; i < 3; i++) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.5 + i), 0x38b6ff, 0.6, 6 + i * 3, 0.7); g.fx.burst(c, 60, 0x38b6ff, { speed: 14, size: 0.6, tri: true }); }
       g.profile.stat('transformations');
       g.profile.unlockForm?.(form);
@@ -685,8 +714,10 @@ export class Player extends Actor {
     const hair = FORM_HAIR[id];
     if (!hair) { this.rig.setHairGlow(0x000000, 0, 1); this.aura.intensity = 0; }
     else { this.rig.setHairGlow(hair[0], hair[1], hair[2]); this.aura.intensity = 3; }
-    this.aura.color.set(id === 'atomic' ? 0x6ffff0 : id === 'corrupted' ? 0xb04cff : id === 'afterlife' ? 0x38b6ff : 0x7fc8ff);
+    this.aura.color.set(id === 'atomic' ? 0x6ffff0 : id === 'corrupted' ? 0xb04cff : id === 'afterlife' ? 0x38b6ff : id === 'omnigod' ? 0xffffff : 0x7fc8ff);
     this.rig.eyeMat.emissive.set(id === 'base' ? 0x8fd0ff : id === 'atomic' ? 0xc8fff8 : id === 'corrupted' ? 0xff4fd8 : id === 'afterlife' ? 0x6ad0ff : 0xffffff);
+    if (id === 'omnigod') { if (!this.omniLevel) { this.omniLevel = 1; this.omniXp = 0; } } else { this.omniLevel = 0; this.omniXp = 0; }
+    this.syncCrown();
     this.rig.eyeMat.emissiveIntensity = id === 'base' ? 0.5 : 4;
     this.armor = F.armor;
     if (!quiet) this.game.music.setFlags({ maxpower: id !== 'base' });
@@ -698,7 +729,7 @@ export class Player extends Actor {
     const was = this.form;
     this.setForm('base');
     g.audio.play('revert', { at: this.pos });
-    g.fx.burst(this.pos.clone().setY(this.pos.y + 1), 40, was === 'atomic' ? 0x6ffff0 : was === 'corrupted' ? 0xb04cff : was === 'afterlife' ? 0x38b6ff : 0x7fc8ff, { speed: 8, size: 0.4, tri: was === 'afterlife' });
+    g.fx.burst(this.pos.clone().setY(this.pos.y + 1), 40, was === 'atomic' ? 0x6ffff0 : was === 'corrupted' ? 0xb04cff : was === 'afterlife' ? 0x38b6ff : was === 'omnigod' ? 0xffffff : 0x7fc8ff, { speed: 8, size: 0.4, tri: was === 'afterlife' || was === 'omnigod' });
     if (exhaust && was === 'corrupted') {
       this.exhausted = 8;
       g.fx.burst(this.center, 50, 0xb04cff, { speed: 10, size: 0.4, tri: true });
@@ -715,6 +746,11 @@ export class Player extends Actor {
       g.glitch(1); g.shake(0.6, c);
       g.popup('ATOMIC MELTDOWN — EXHAUSTED', 'warn');
       g.events.emit('meltdown');
+    } else if (exhaust && was === 'omnigod') {
+      this.exhausted = 10;
+      g.glitch(1);
+      g.fx.burst(this.center, 60, 0xffffff, { speed: 10, size: 0.45, tri: true });
+      g.popup('OMNIPOTENCE COLLAPSED — EXHAUSTED', 'warn');
     } else if (exhaust && was === 'afterlife') {
       this.exhausted = 8;
       g.glitch(0.6);
@@ -726,13 +762,102 @@ export class Player extends Actor {
     g.events.emit('reverted', { exhaust, from: was });
   }
 
+  // ------------------------------------------------------------------ Omnipotent God (Chapter 9)
+  get formLabel() { return this.form === 'omnigod' ? `OMNIPOTENT GOD — LEVEL ${this.omniLevel}` : this.F.name; }
+  /** Landed hits raise the level: each level needs a few more than the last. */
+  omniGain(n) {
+    const g = this.game;
+    this.energy = Math.min(this.maxEnergy, this.energy + 0.8 * n);
+    if (this.omniLevel >= 12) return;
+    this.omniXp += n;
+    const need = 2 + Math.floor(this.omniLevel / 2);
+    if (this.omniXp < need) return;
+    this.omniXp = 0;
+    this.omniLevel++;
+    this.syncCrown();
+    g.audio.play('triangle', { at: this.pos, pitch: 0.8 + this.omniLevel * 0.06, vol: 0.6 });
+    g.fx.burst(this.center.add(new THREE.Vector3(0, 1, 0)), 16 + this.omniLevel * 2, 0xffffff, { speed: 6, size: 0.35, tri: true });
+    g.popup(`OMNIPOTENT GOD — LEVEL ${this.omniLevel}${this.omniLevel === 6 ? ' · Triangle Volley' : this.omniLevel === 12 ? ' · TWELVE: Reality Rewrite ready' : ''}`, 'perfect');
+    if (this.omniLevel === 12) { g.flash(0xffffff, 0.5); g.glitch(1); }
+    g.events.emit('omniLevel', this.omniLevel);
+  }
+  omniLevelDown() {
+    const g = this.game;
+    this.omniLevel = Math.max(1, this.omniLevel - 1);
+    this.omniXp = 0;
+    this.syncCrown();
+    g.fx.burst(this.center.add(new THREE.Vector3(0, 1, 0)), 14, 0xffffff, { speed: 7, size: 0.3, tri: true });
+    g.popup(`A triangle broke — LEVEL ${this.omniLevel}`, 'warn');
+    g.events.emit('omniLevelDown', this.omniLevel);
+  }
+  /** The crown: one white triangle above his head per level. */
+  syncCrown() {
+    if (this.form !== 'omnigod') { if (this.omniCrown) this.omniCrown.visible = false; return; }
+    if (!this.omniCrown) {
+      const grp = new THREE.Group();
+      const geo = new THREE.CircleGeometry(0.16, 3);
+      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(geo, mat); m.rotation.z = Math.PI / 2; grp.add(m); }
+      this.rig.root.add(grp);
+      this.omniCrown = grp;
+    }
+    this.omniCrown.visible = true;
+    this.omniCrown.children.forEach((m, i) => { m.visible = i < this.omniLevel; });
+  }
+  tickCrown(dt) {
+    const g = this.game, C = this.omniCrown;
+    if (!C.visible) return;
+    const n = this.omniLevel, t = g.time;
+    C.position.set(0, 2.25 / (this.rig.scale || 1), 0);
+    C.children.forEach((m, i) => {
+      if (i >= n) return;
+      const a = t * 1.4 + (i / n) * Math.PI * 2;
+      const r = 0.45 + (n > 6 ? 0.15 : 0);
+      m.position.set(Math.cos(a) * r, (i % 2 && n > 6 ? 0.14 : 0) + Math.sin(t * 3 + i) * 0.03, Math.sin(a) * r);
+      m.lookAt(m.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(Math.cos(a), 0, Math.sin(a))));
+    });
+    // Level Twelve: dimensional distortion around him
+    if (n >= 12 && this.alive) {
+      if (Math.random() < dt * 1.2) g.glitch(0.15);
+      if (Math.random() < dt * 2) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.1), 0xffffff, 0.5, 4, 0.5);
+      if (Math.random() < 0.4) g.fx.burst(this.center, 1, 0xffffff, { speed: 3, size: 0.3, tri: true });
+    }
+  }
+  tickRewrite(dt) {
+    const a = this.action, g = this.game;
+    a.t += dt;
+    this.physicsDamp(dt, 10);
+    this.vel.y = Math.max(this.vel.y, 0);
+    this.rig.pose(a.t < 1 ? P.power(g.time) : P.victory(g.time), 14);
+    if (a.t < 1) { g.fx.aura(this.pos, 1.4, 0xffffff, 6, { h: 3, rise: 3 }); if (Math.random() < 0.3) g.glitch(0.3); }
+    if (!a.fired && a.t >= 1) {
+      a.fired = true;
+      const c = this.pos.clone().setY(this.pos.y + 1);
+      blast(g, this, 'hero', c, 16, { dmg: 150, knock: 16, launch: 9, poise: 300, destroy: 80, type: 'heavy' });
+      for (let i = 0; i < 4; i++) g.fx.ring(this.pos.clone().setY(this.pos.y + 0.2 + i * 0.8), 0xffffff, 1, 18 + i * 6, 0.9);
+      g.fx.burst(c, 160, 0xffffff, { speed: 24, size: 0.6, tri: true });
+      g.flash(0xffffff, 0.9); g.glitch(1.6); g.shake(1.2, c);
+      g.audio.play('explosion', { at: c, size: 1.6 });
+      this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.3);
+      this.omniLevel = 8; this.omniXp = 0; this.syncCrown();
+      g.profile.stat('rewrites');
+      g.events.emit('realityRewrite');
+    }
+    if (a.t >= a.dur) { this.action = null; this.invuln = false; g.events.emit('ultimateEnd'); }
+  }
+
   // ------------------------------------------------------------------ ultimate
   tryUltimate() {
     const g = this.game;
     if (this.ult < 100 && !g.infiniteEnergy) { g.popup('Ultimate not charged', 'warn'); g.audio.play('ui_deny'); return; }
     this.ult = 0;
     this.invuln = true;
-    if (this.transformed) {
+    if (this.form === 'omnigod' && this.omniLevel >= 12) {
+      this.action = { kind: 'rewrite', t: 0, dur: 2.4, fired: false };
+      g.events.emit('ultimate', { kind: 'rewrite' });
+      g.audio.play('transform', { pitch: 0.5 });
+      g.popup('REALITY REWRITE', 'perfect');
+    } else if (this.transformed) {
       this.action = { kind: 'overdrive', t: 0, dur: 3.2, hitSet: new Set() };
       g.events.emit('ultimate', { kind: 'overdrive' });
       g.audio.play('transform');
@@ -963,6 +1088,7 @@ export class Player extends Actor {
       case 'barrage': return this.tickBarrage(dt);
       case 'grasp': return this.tickGrasp(dt);
       case 'overdrive': return this.tickOverdrive(dt);
+      case 'rewrite': return this.tickRewrite(dt);
       case 'team': return this.tickTeam(dt);
       case 'cast':
         a.t += dt; this.rig.pose(P.cast(), 20); this.physicsDamp(dt, 10);
@@ -1045,9 +1171,10 @@ export class Player extends Actor {
       if (dmg <= 0) return 'blocked';
     }
     hit.dmg = dmg;
-    if (this.action && ['transform', 'barrage', 'overdrive', 'team', 'nova', 'grasp'].includes(this.action.kind)) return 'immune';
+    if (this.action && ['transform', 'barrage', 'overdrive', 'team', 'nova', 'grasp', 'rewrite'].includes(this.action.kind)) return 'immune';
     if (this.form === 'afterlife' && this.extraLives > 0 && this.hp - hit.dmg * this.dmgTakenMul * (this.wardMul || 1) <= 0) return this.spendExtraLife();
     const r = super.receive(hit);
+    if (r === 'hit' && this.form === 'omnigod' && this.omniLevel > 1 && (hit.type === 'heavy' || (hit.knock || 0) >= 9 || hit.launch > 0)) this.omniLevelDown();
     this.charge = Math.min(100, this.charge + hit.dmg * 0.35);
     this.ult = Math.min(100, this.ult + hit.dmg * 0.12);
     if (r === 'hit' && this.state !== 'idle') { this.action = null; this.dodging = false; }
@@ -1092,6 +1219,7 @@ export class Player extends Actor {
     if (spec?.type !== 'energy') this.hitstop = heavy ? 0.085 : 0.045;
     // Atomic Zero: Zero Pulse — landed hits set off a small atomic shock
     if (this.form === 'corrupted') this.hp = Math.min(this.maxHp, this.hp + hit.dmg * 0.18);
+    if (this.form === 'omnigod') this.omniGain(spec?.type === 'energy' ? 2 : 1);
     if (this.form === 'afterlife') { this.energy = Math.min(this.maxEnergy, this.energy + 0.6); if (spec?.mark && target) target.markUntil = this.game.time + 6; }
     if (this.atomicLike && !spec?.zeroPulse && this.pulseCd <= 0 && target?.alive !== undefined) {
       this.pulseCd = 0.18;
@@ -1154,6 +1282,7 @@ export class Player extends Actor {
     }
     if (this.shield > 0 && Math.random() < 0.6) g.fx.aura(this.pos, 1.1, 0xffa23a, 1, { h: 2, rise: 0.3 });
     if (this.atomicLike && this.alive && Math.random() < (this.form === 'corrupted' ? 0.5 : 0.25)) g.fx.burst(this.center, 1, this.form === 'corrupted' ? 0xff4fd8 : 0xa070ff, { speed: 3, size: 0.25, tri: true });
+    if (this.omniCrown) this.tickCrown(dt);
     if (this.form === 'afterlife' && this.alive && Math.random() < 0.35) g.fx.burst(this.center.add(new THREE.Vector3(0, 0.4, 0)), 1, 0x38b6ff, { speed: 2.5, size: 0.35, tri: true });
   }
 
@@ -1168,14 +1297,14 @@ export class Player extends Actor {
     const teamOk = c.enabled && c.alive && !c.downed;
     const bc = Math.round(12 * this.costMul), pc = Math.round(25 * this.costMul);
     // short labels: the HUD tile fits about two lines
-    const af = !!g.unlocks.afterlifeForm, after = this.form === 'afterlife';
-    let tLabel = tLocked ? 'Locked' : after ? 'Revert' : this.form === 'maxpower' ? (af ? 'Revert / hold Ascend' : g.unlocks.atomic ? 'Revert / hold Atomic' : 'Revert') : cor ? 'Revert' : atomic ? (g.unlocks.corrupted ? 'Revert / hold Corrupt' : 'Revert') : af ? 'Max / hold Ascend' : g.unlocks.atomic ? 'Max / hold Atomic' : 'Maximum Power';
+    const af = !!g.unlocks.afterlifeForm, after = this.form === 'afterlife', omni = this.form === 'omnigod';
+    let tLabel = tLocked ? 'Locked' : omni ? 'Revert' : after ? (g.unlocks.omnigod ? 'Revert / hold Ascend' : 'Revert') : this.form === 'maxpower' ? (af ? 'Revert / hold Ascend' : g.unlocks.atomic ? 'Revert / hold Atomic' : 'Revert') : cor ? 'Revert' : atomic ? (g.unlocks.corrupted ? 'Revert / hold Corrupt' : 'Revert') : af ? 'Max / hold Ascend' : g.unlocks.atomic ? 'Max / hold Atomic' : 'Maximum Power';
     return [
-      { id: 'energy', k: 'E', label: cor ? 'Void Blast' : atomic ? 'Atomic Blast' : after ? 'Triangle Blast' : this.transformed ? 'Maximum Blast' : 'Energy Blast', cost: String(blastCost), off: en < blastCost },
+      { id: 'energy', k: 'E', label: cor ? 'Void Blast' : atomic ? 'Atomic Blast' : omni ? (this.omniLevel >= 6 ? 'Triangle Volley' : 'White Triangles') : after ? 'Triangle Blast' : this.transformed ? 'Maximum Blast' : 'Energy Blast', cost: String(blastCost), off: en < blastCost },
       { id: 'blink', k: 'F', label: 'Blink / Portal', cost: `${bc}/${pc}`, off: en < bc || this.blinkCd > 0 },
       { id: 'dodge', k: '⇧', label: this.transformed ? 'Flash Step' : 'Dodge', off: this.dodgeCd > 0 },
       { id: 'transform', k: 'T', label: tLabel, locked: tLocked, ready: !tLocked && !this.transformed && (this.charge >= 100 || g.freeTransform) && !(this.exhausted > 0), meter: this.charge / 100 },
-      { id: 'ultimate', k: 'R', label: cor ? 'Corrupted Overdrive' : atomic ? 'Atomic Overdrive' : after ? 'Afterlife Overdrive' : this.transformed ? 'Overdrive Wave' : g.unlocks.grasp ? 'Devil\'s Grasp' : 'Rift Barrage', ready: this.ult >= 100 || g.infiniteEnergy, meter: this.ult / 100 },
+      { id: 'ultimate', k: 'R', label: cor ? 'Corrupted Overdrive' : atomic ? 'Atomic Overdrive' : omni ? (this.omniLevel >= 12 ? 'REALITY REWRITE' : 'Omni Overdrive') : after ? 'Afterlife Overdrive' : this.transformed ? 'Overdrive Wave' : g.unlocks.grasp ? 'Devil\'s Grasp' : 'Rift Barrage', ready: this.ult >= 100 || g.infiniteEnergy, meter: this.ult / 100 },
       { id: 'team', k: 'V', label: 'Supernova Breaker', ready: teamOk && (this.team2 >= 100 || g.infiniteEnergy), off: !teamOk, meter: this.team2 / 100 },
     ];
   }

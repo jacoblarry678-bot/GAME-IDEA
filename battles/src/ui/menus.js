@@ -10,7 +10,7 @@ const TOUCH_HELP = [
   ['Camera', 'Drag on the right side of the screen'], ['Aim while holding a button', 'Slide the finger off the button (PORTAL, ENERGY, HEAVY, ATTACK, BLOCK, ULT)'],
   ['Jump / double jump', 'JUMP (tap twice)'], ['Dodge', 'DODGE (tap)'], ['Light attack', 'ATTACK'], ['Heavy attack (hold to charge)', 'HEAVY'],
   ['Block · Parry (tap on impact)', 'BLOCK'], ['Energy', 'ENERGY'], ['Colton: blink (tap) · portal (hold, slide to aim, release) · Isaiah: Barrier Dome', 'PORTAL / DOME'],
-  ['Colton: tap = Maximum Power, hold = Atomic Zero (in Maximum Power, hold longer = Gaming Afterlife) · Isaiah: Overcharge', 'POWER'], ['Ultimate', 'ULT'], ['Team combo', 'TEAM'], ['Switch hero', 'SWAP'], ['Lock on', 'LOCK'],
+  ['Colton: tap = Maximum Power, hold = Atomic Zero (in Maximum Power, hold longer = Gaming Afterlife; in the Gaming Afterlife, hold = Omnipotent God) · Isaiah: Overcharge', 'POWER'], ['Ultimate', 'ULT'], ['Team combo', 'TEAM'], ['Switch hero', 'SWAP'], ['Lock on', 'LOCK'],
   ['Friend assists (Chapter 4)', 'The numbered round buttons'], ['Interact', 'The USE button that appears next to things you can use'], ['Pause', 'The pause button, top right'], ['Skip a cutscene', 'SKIP'],
 ];
 
@@ -54,7 +54,7 @@ export class Menus {
       <div class="left">
         <div class="logo"><div class="the">THE</div><div class="name">BATTLES</div><div class="sub">MULTIVERSAL COLLAPSE</div></div>
         <nav class="items"></nav>
-        <div class="menu-footer">Chapters 1–8 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline”, “Forgotten Friends”, “The Devil’s Hand”, “The Spored World”, “Betrayal” and “The Gaming Afterlife”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
+        <div class="menu-footer">Chapters 1–9 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline”, “Forgotten Friends”, “The Devil’s Hand”, “The Spored World”, “Betrayal”, “The Gaming Afterlife” and “War of Realities”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
       </div>
       <div id="screen" class="panel hidden"><div class="head"><h2></h2><button class="btn small" data-act="close">Back</button></div><div class="body"></div></div>`;
     document.body.appendChild(m);
@@ -76,7 +76,7 @@ export class Menus {
     const latest = saves.latest();
     const items = [
       ['continue', 'Continue', latest ? `${esc(latest.location || 'Battle City')} · ${new Date(latest.savedAt).toLocaleString()}` : 'No save yet', !latest],
-      ['new', 'New Game', 'Chapters 1–8'],
+      ['new', 'New Game', 'Chapters 1–9'],
       ['multiverse', 'Multiverse', 'Battle City free roam'],
       ['multiplayer', 'Multiplayer', 'Not in this build'],
       ['sandbox', 'Sandbox', 'Custom battles'],
@@ -136,6 +136,7 @@ export class Menus {
       [6, 'Chapter 6 — The Spored World', 'Gavin went after the thing with no face and vanished into a corrupted fungal universe. Starts at level 17 with your friends. Burn through mycelium, keep the spores off, cut Gavin out of a cocoon, ride bounce caps up the Canopy and face the Fungus Queen.', P.chapter6Complete],
       [7, 'Chapter 7 — Betrayal', 'A door painted on a wall leads into a cartoon, where someone is selling Gavin\'s boxes — and a Gavin of their own. Starts at level 20 with every friend. Gavin\'s trust (your earlier choices plus three moments here) decides who hosts the final show: a counterfeit, or Gavin himself.', P.chapter7Complete],
       [8, 'Chapter 8 — The Gaming Afterlife', 'Colton wakes up somewhere he has never been and remembers being there. Starts at level 23 with your friends. Cross floating platforms over nothing, erase Respawners before they come back, collect the erased memories, unlock the Gaming Afterlife form and face Alternate Omnipotent Colton on the Throne of Triangles.', P.chapter8Complete],
+      [9, 'Chapter 9 — War of Realities', 'Every world Colton has visited is pulled into one place, and they go to war. Starts at level 26 with the Gaming Afterlife form. Capture fronts while natives and an army of alternate Coltons fight each other, recruit champions your earlier choices made friends, unlock Omnipotent God (Levels 1–12) and face Variant Prime at the Collision Point.', P.chapter9Complete],
     ];
     // Chapter 3 reacts to the Chapter 2 choice: use the saved one, or pick one here
     const savedPick = P.choices?.raylee;
@@ -145,6 +146,7 @@ export class Menus {
     this.newHand = this.newHand || P.choices?.hand || 'destroy';
     this.newQueen = this.newQueen || P.choices?.queen || 'burn';
     this.newCh7 = this.newCh7 || P.choices?.ch7 || 'rig';
+    this.newCh8 = this.newCh8 || P.choices?.ch8 || 'remember';
     const pickRow = ch === 3 ? `<div class="section-title">YOUR CHAPTER 2 CHOICE</div>
       <p class="muted">${savedPick ? `Your saved choice from Chapter 2 is selected. ` : 'No Chapter 2 choice is saved on this profile — pick one. '}It changes the Chapter 3 boss fight.</p>
       <div class="grid">${[['restore', 'Restored Raylee', 'She returns the favour: Raylee helps at the Zero Point and cleanses your corruption.'], ['absorb', 'Took her power', 'Corruption builds slower, and when it bursts it hurts Zero Colton instead of you.']].map(([id, n, d]) => `<div class="card click ${this.newRaylee === id ? 'sel' : ''}" data-rl="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>`
@@ -161,7 +163,9 @@ export class Menus {
       <p class="muted">${P.choices?.queen ? 'Your saved choice from Chapter 6 is selected. ' : 'No Chapter 6 choice is saved on this profile — pick one. '}It changes how the chapter opens and counts toward Gavin's trust, with the earlier choices from this profile${P.choices?.hand ? '' : ' (or the defaults)'}: ${trustOf({ ...this.app.defaultChoices(7), queen: this.newQueen }) >= 0 ? '+' : ''}${trustOf({ ...this.app.defaultChoices(7), queen: this.newQueen })} before Chapter 7 starts.</p>
       <div class="grid">${[['burn', 'Burned the Spore Heart', 'Gavin\'s plan. He trusts you more (+1).'], ['cure', 'Cured the Queen', 'Spore immunity carries over. Gavin has doubts (−1).']].map(([id, n, d]) => `<div class="card click ${this.newQueen === id ? 'sel' : ''}" data-qn="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : ch === 8 ? `<div class="section-title">HOW CHAPTER 7 ENDED</div>
       <p class="muted">${P.choices?.ch7 ? 'Your saved Chapter 7 ending is selected. ' : 'No Chapter 7 ending is saved on this profile — pick one. '}It decides whether Gavin is with you and how many shards you start with. Earlier choices come from this profile${P.choices?.queen ? '' : ' (or the defaults)'}.</p>
-      <div class="grid">${[['rig', 'Gavin re-tooled the Box Press', 'Gavin stayed. His Mystery Box never rolls a rubber chicken and recharges faster.'], ['smash', 'Smashed the Box Press', 'Gavin stayed. +200 shards carried over.'], ['forgive', 'Gavin took the offer — forgiven', 'He lost the show, came back and is still on the team.'], ['exile', 'Gavin took the offer — sent home', 'Gavin is not with you. +250 shards carried over.']].map(([id, n, d]) => `<div class="card click ${this.newCh7 === id ? 'sel' : ''}" data-c7="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
+      <div class="grid">${[['rig', 'Gavin re-tooled the Box Press', 'Gavin stayed. His Mystery Box never rolls a rubber chicken and recharges faster.'], ['smash', 'Smashed the Box Press', 'Gavin stayed. +200 shards carried over.'], ['forgive', 'Gavin took the offer — forgiven', 'He lost the show, came back and is still on the team.'], ['exile', 'Gavin took the offer — sent home', 'Gavin is not with you. +250 shards carried over.']].map(([id, n, d]) => `<div class="card click ${this.newCh7 === id ? 'sel' : ''}" data-c7="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : ch === 9 ? `<div class="section-title">HOW CHAPTER 8 ENDED</div>
+      <p class="muted">${P.choices?.ch8 ? 'Your saved Chapter 8 ending is selected. ' : 'No Chapter 8 ending is saved on this profile — pick one. '}It decides whether Alternate Omnipotent Colton can join the alliance and how many shards you start with. Earlier choices come from this profile${P.choices?.ch7 ? '' : ' (or the defaults)'} and decide which other champions can join: ${this.allianceNote({ ...this.app.defaultChoices(9), ch8: this.newCh8 })}.</p>
+      <div class="grid">${[['remember', 'Took the memories back', 'Alternate Omnipotent Colton can join you on the Afterlife front. Two Extra Lives per Gaming Afterlife transformation.'], ['release', 'Left them in the Afterlife', 'He stays behind. The Gaming Afterlife form drains 25% less energy, and +200 shards carried over.']].map(([id, n, d]) => `<div class="card click ${this.newCh8 === id ? 'sel' : ''}" data-c8="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
     b.innerHTML = `<p class="muted">Pick a chapter. Every chapter can be started directly. Cutscenes can be skipped with ${this.app.touch?.active ? 'the SKIP button' : 'Enter'}. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
       <div class="section-title">CHAPTER</div>
       <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>${pickRow}
@@ -176,14 +180,21 @@ export class Menus {
     b.querySelectorAll('[data-hd]').forEach((c) => { c.onclick = () => { this.click(); this.newHand = c.dataset.hd; this.newGameScreen(); }; });
     b.querySelectorAll('[data-qn]').forEach((c) => { c.onclick = () => { this.click(); this.newQueen = c.dataset.qn; this.newGameScreen(); }; });
     b.querySelectorAll('[data-c7]').forEach((c) => { c.onclick = () => { this.click(); this.newCh7 = c.dataset.c7; this.newGameScreen(); }; });
-    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : ch === 4 ? { fragment: this.newFragment } : ch === 5 ? { king: this.newKing } : ch === 6 ? { hand: this.newHand } : ch === 7 ? { queen: this.newQueen } : ch === 8 ? { ch7: this.newCh7, gavin: this.newCh7 === 'forgive' || this.newCh7 === 'exile' ? 'betrayed' : 'loyal' } : null); };
+    b.querySelectorAll('[data-c8]').forEach((c) => { c.onclick = () => { this.click(); this.newCh8 = c.dataset.c8; this.newGameScreen(); }; });
+    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : ch === 4 ? { fragment: this.newFragment } : ch === 5 ? { king: this.newKing } : ch === 6 ? { hand: this.newHand } : ch === 7 ? { queen: this.newQueen } : ch === 8 ? { ch7: this.newCh7, gavin: this.newCh7 === 'forgive' || this.newCh7 === 'exile' ? 'betrayed' : 'loyal' } : ch === 9 ? { ch8: this.newCh8 } : null); };
+  }
+
+  /** Which champions the earlier choices would let into the Chapter 9 alliance. */
+  allianceNote(c) {
+    const n = [c.raylee !== 'absorb' ? 'Raylee' : null, c.king === 'ally' ? 'the Storm Sand King' : null, c.hand !== 'bind' ? 'Brady' : null, c.queen === 'cure' ? 'the Fungus Queen' : null, c.ch7 !== 'exile' ? 'Gavin' : null, c.ch8 === 'remember' ? 'Alternate Omnipotent Colton' : null].filter(Boolean);
+    return n.length ? n.join(', ') : 'nobody';
   }
 
   multiverseScreen() {
     const b = this.screenBody;
     const tod = [['Night', 0.93], ['Dawn', 0.27], ['Day', 0.45], ['Dusk', 0.74]];
     const P = this.profile.data;
-    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City, the first stretch of the Fractured Multiverse, the Forgotten Dimension, the Ancient Temple, the Spored Universe, the Animated Shorts Universe and the Gaming Afterlife exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
+    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City, the first stretch of the Fractured Multiverse, the Forgotten Dimension, the Ancient Temple, the Spored Universe, the Animated Shorts Universe, the Gaming Afterlife and the Convergence exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
       <div class="list">${WORLDS.map((w) => `<div class="card ${w.available ? '' : 'locked'}"><h3>${esc(w.name)} <span class="tag ${w.available ? 'ok' : 'no'}">${w.available ? 'Available' : 'Not in this build'}</span></h3><p>${esc(w.desc)}</p>
         ${w.id === 'fractured' ? (P.chapter3Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="fractured">Free roam — start in the Fractured Multiverse</button></div>
         <p>Rewind Wraiths ambush you on the bigger islands. Six Memory Shards and three lore pages are hidden here, plus one quiet place. The rift gate on the first island goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 3 to roam here; after that the rift gate in the Battle City plaza leads in.</p>')
@@ -197,6 +208,8 @@ export class Menus {
         <p>Wind-up Bots march out of the factory and some boxes breathe. Six Overdue Notices, two lore pages and a blooper reel are here; the lot restocks its boxes every visit, the prize wheel still spins if you hit the buzzer, and the couch is fine. ${P.choices?.ch7 === 'exile' ? 'Gavin is not here.' : 'Gavin sits by the fire at the title card.'} The painted door by the title card goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 7 to roam here; after that the painted door at the south-east intersection leads in.</p>')
         : w.id === 'afterlife' ? (P.chapter8Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="afterlife">Free roam — start in the Gaming Afterlife</button></div>
         <p>Respawners and Pixel Wisps drift between the platforms; fall and you lose a little health and come back where you last stood. Five memory fragments (step on one to replay it), six 1UPs, two lore pages and one screen nobody should have to see are here. The Memory Core stays open and the triangle campfire burns on the Throne. The gate on the spawn platform goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 8 to roam here; after that the triangle gate at the far west road leads in.</p>')
+        : w.id === 'convergence' ? (P.chapter9Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="convergence">Free roam — start in the Convergence</button></div>
+        <p>All six fronts are held, but skirmishes still break out: a front's natives and a Variant squad fight each other and you. ${P.choices?.ch9 === 'recruit' ? 'Variant Prime was spared: two War Variants fight beside you in every skirmish.' : P.choices?.ch9 === 'break' ? 'The Reality Engine is broken: no Reality Splicers.' : ''} Six Reality Shards (one per front), two lore pages and one quiet seam are here. The gate at the landing goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 9 to roam here; after that the convergence gate on the east road leads in.</p>')
         : w.available ? `<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tod.map(([n, t]) => `<button class="btn small" data-t="${t}">Free roam — ${n}</button>`).join('')}</div>
         <p>Glitch Rifts open around you as you explore; secrets, lore pages and the restoration terminal are all here. Press C to switch between Colton and Isaiah. ${this.formsNote()}</p>` : ''}</div>`).join('')}</div>`;
     b.querySelectorAll('[data-t]').forEach((x) => { x.onclick = () => { this.click(); this.app.startFreeRoam({ time: parseFloat(x.dataset.t) }); }; });
@@ -215,17 +228,19 @@ export class Menus {
       P.chapter6Complete ? 'The spore gate at the north-east intersection leads to the Spored Universe.' : '',
       P.chapter7Complete ? 'The painted door at the south-east intersection leads to the Animated Shorts Universe.' : '',
       P.chapter8Complete ? 'The triangle gate on the far west road leads to the Gaming Afterlife.' : '',
+      P.chapter9Complete ? 'The convergence gate on the east road leads to the Convergence.' : '',
       P.devilsGrasp ? 'Devil\'s Grasp replaces Rift Barrage as Colton\'s base-form ultimate.' : '',
       (P.assists || []).length ? `Friend assists: ${(P.assists || []).length} (${this.assistKeys}).` : '',
       P.corruptedForm ? 'Corrupted Colton is unlocked (hold T in Atomic Zero).' : '',
       P.afterlifeForm ? `Gaming Afterlife is unlocked (keep holding ${this.app.touch?.active ? 'POWER' : 'T'} for about a second, past the Atomic Zero cue).` : '',
+      P.omniGodForm || P.chapter9Complete ? `Omnipotent God is unlocked (in the Gaming Afterlife form, hold ${this.app.touch?.active ? 'POWER' : 'T'}).` : '',
     ].filter(Boolean).join(' ');
   }
 
   multiplayerScreen() {
     this.screenBody.innerHTML = `<p class="muted"><b>Multiplayer is not in this build.</b> This vertical slice is single-player only. The modes below are part of the design and are listed so you know what is planned — none of them can be started yet. The code is split into modules (actors, combat, world, UI) so networked players can be added later.</p>
       <div class="grid">${MP_MODES.map(([n, d]) => `<div class="card locked"><h3>${esc(n)}</h3><p>${esc(d)}</p><p><span class="tag no">Not in this build</span></p></div>`).join('')}</div>
-      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, corrupted Coltons, Nulls, Sand Soldiers, Ezra, Darth Raylee, Corrupted Zero Colton, the Storm Sand King, stone guardians, Corrupted Brady, the Fungus Queen, either Gavin or Alternate Omnipotent Colton.</p>
+      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, corrupted Coltons, Nulls, Sand Soldiers, Ezra, Darth Raylee, Corrupted Zero Colton, the Storm Sand King, stone guardians, Corrupted Brady, the Fungus Queen, either Gavin, Alternate Omnipotent Colton, War Variants or Variant Prime.</p>
       <button class="btn" data-act="sb">Open Sandbox</button>`;
     this.screenBody.querySelector('[data-act=sb]').onclick = () => { this.click(); this.open('sandbox'); };
   }
@@ -234,23 +249,25 @@ export class Menus {
     const prev = this.profile.data.sandbox || {};
     const corrOk = !!(this.profile.data.corruptedForm || this.profile.data.chapter3Complete);
     const afterOk = !!(this.profile.data.afterlifeForm || this.profile.data.chapter8Complete);
+    const omniOk = !!(this.profile.data.omniGodForm || this.profile.data.chapter9Complete);
     const nAssist = (this.profile.data.assists || []).length;
-    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, null: 0, sandsoldier: 0, guardian: 0, grasp: 0, sporeling: 0, capKnight: 0, spitter: 0, windupBot: 0, mimic: 0, respawner: 0, wisp: 0, assists: true, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
+    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, null: 0, sandsoldier: 0, guardian: 0, grasp: 0, sporeling: 0, capKnight: 0, spitter: 0, windupBot: 0, mimic: 0, respawner: 0, wisp: 0, warVariant: 0, splicer: 0, assists: true, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
     if (o.boss === true) o.boss = 'ezra'; if (o.boss === false) o.boss = 'none';
     if (o.startMax === true) o.startMax = 'maxpower'; if (o.startMax === false) o.startMax = 'none';
     if (o.startMax === 'corrupted' && !corrOk) o.startMax = 'atomic';
     if (o.startMax === 'afterlife' && !afterOk) o.startMax = 'maxpower';
+    if (o.startMax === 'omnigod' && !omniOk) o.startMax = afterOk ? 'afterlife' : 'maxpower';
     const b = this.screenBody;
     const num = (k, label, max) => `<div class="row"><label>${label}</label><span><input type="range" min="0" max="${max}" step="1" value="${o[k]}" data-k="${k}"><span class="val">${o[k]}</span></span></div>`;
     const chk = (k, label) => `<div class="row"><label>${label}</label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}></div>`;
     const sel = (k, label, opts) => `<div class="row"><label>${label}</label><select data-k="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
-    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–8 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point, the Storm Sand King to the Deleted Desert, Corrupted Brady to the Sanctum of the Hand, the Fungus Queen to her garden, either Gavin to the BOX OFFICE soundstage, and Alternate Omnipotent Colton to the Throne of Triangles in the Gaming Afterlife. Friend assists you have earned in the story can be called here (${nAssist ? `${nAssist} earned` : 'none earned yet — rescue friends in Chapter 4'}). Sandbox battles are not saved.</p>
-      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${num('null', 'Nulls (energy renders them)', 8)}${num('sandsoldier', 'Sand Soldiers', 6)}${num('guardian', 'Temple guardians (parry to crack)', 4)}${num('grasp', 'Grasping Hands (rise under you)', 6)}${num('sporeling', 'Sporelings (burst into spores)', 10)}${num('capKnight', 'Cap Knights (flank or burn the cap)', 4)}${num('spitter', 'Spore Spitters (rooted)', 4)}${num('windupBot', 'Wind-up Bots (hit them while they rewind)', 6)}${num('mimic', 'Box Mimics', 6)}${num('respawner', 'Respawners (break the triangle they leave)', 6)}${num('wisp', 'Pixel Wisps (flying, phase out)', 6)}${chk('waves', 'Endless waves (respawn when cleared)')}
+    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–9 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point, the Storm Sand King to the Deleted Desert, Corrupted Brady to the Sanctum of the Hand, the Fungus Queen to her garden, either Gavin to the BOX OFFICE soundstage, and Alternate Omnipotent Colton to the Throne of Triangles in the Gaming Afterlife. Friend assists you have earned in the story can be called here (${nAssist ? `${nAssist} earned` : 'none earned yet — rescue friends in Chapter 4'}). Sandbox battles are not saved.</p>
+      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${num('null', 'Nulls (energy renders them)', 8)}${num('sandsoldier', 'Sand Soldiers', 6)}${num('guardian', 'Temple guardians (parry to crack)', 4)}${num('grasp', 'Grasping Hands (rise under you)', 6)}${num('sporeling', 'Sporelings (burst into spores)', 10)}${num('capKnight', 'Cap Knights (flank or burn the cap)', 4)}${num('spitter', 'Spore Spitters (rooted)', 4)}${num('windupBot', 'Wind-up Bots (hit them while they rewind)', 6)}${num('mimic', 'Box Mimics', 6)}${num('respawner', 'Respawners (break the triangle they leave)', 6)}${num('wisp', 'Pixel Wisps (flying, phase out)', 6)}${num('warVariant', 'War Variants (rally in groups of 3)', 8)}${num('splicer', 'Reality Splicers (flying, splice the ground)', 4)}${chk('waves', 'Endless waves (respawn when cleared)')}
       ${sel('echo', 'Elite', [['none', 'None'], ['zander', 'Echo Zander'], ['gabe', 'Echo Gabe'], ['mason', 'Echo Mason'], ['burnout', 'Burnout Colton'], ['hollow', 'Hollow Colton'], ['rift', 'Rift Colton']])}
-      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)'], ['brady', 'Corrupted Brady (Sanctum of the Hand)'], ['queen', 'The Fungus Queen (Queen\'s Garden)'], ['gavin', 'Gavin™ — the Counterfeit (BOX OFFICE)'], ['gavinreal', 'Gavin, Unboxed (BOX OFFICE)'], ['omni', 'Alternate Omnipotent Colton (Throne of Triangles)']])}
+      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)'], ['brady', 'Corrupted Brady (Sanctum of the Hand)'], ['queen', 'The Fungus Queen (Queen\'s Garden)'], ['gavin', 'Gavin™ — the Counterfeit (BOX OFFICE)'], ['gavinreal', 'Gavin, Unboxed (BOX OFFICE)'], ['omni', 'Alternate Omnipotent Colton (Throne of Triangles)'], ['prime', 'Variant Prime (Collision Point)']])}
       ${sel('bossPhase', 'Starting phase', [[1, 'Phase I'], [2, 'Phase II'], [3, 'Phase III']])}
       <div class="section-title">PLAYER</div>${chk('companion', 'Bring the second hero (C switches)')}${sel('playAs', 'Start as', [['colton', 'Colton'], ['isaiah', 'Isaiah']])}
-      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : []), ...(afterOk ? [['afterlife', 'Gaming Afterlife']] : [])])}${chk('atomic', `Atomic Zero available (hold ${this.app.touch?.active ? 'POWER' : 'T'})`)}${chk('infiniteEnergy', 'Infinite energy and meters')}${nAssist ? chk('assists', `Friend assists (${this.assistKeys})`) : ''}
+      ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : []), ...(afterOk ? [['afterlife', 'Gaming Afterlife']] : []), ...(omniOk ? [['omnigod', 'Omnipotent God (Level 1)']] : [])])}${chk('atomic', `Atomic Zero available (hold ${this.app.touch?.active ? 'POWER' : 'T'})`)}${chk('infiniteEnergy', 'Infinite energy and meters')}${nAssist ? chk('assists', `Friend assists (${this.assistKeys})`) : ''}
       <div class="section-title">ENVIRONMENT</div>
       ${sel('time', 'Time of day', [[0.92, 'Night'], [0.27, 'Dawn'], [0.45, 'Day'], [0.74, 'Dusk']])}
       ${sel('weather', 'Weather', [['clear', 'Clear'], ['rain', 'Storm']])}
@@ -265,10 +282,10 @@ export class Menus {
     });
     b.querySelector('[data-act=go]').onclick = () => {
       this.click();
-      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith + o.null + o.sandsoldier + (o.guardian || 0) + (o.sporeling || 0) + (o.capKnight || 0) + (o.spitter || 0) + (o.windupBot || 0) + (o.mimic || 0) + (o.respawner || 0) + (o.wisp || 0) === 0) { o.glitchling = 1; }
+      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith + o.null + o.sandsoldier + (o.guardian || 0) + (o.sporeling || 0) + (o.capKnight || 0) + (o.spitter || 0) + (o.windupBot || 0) + (o.mimic || 0) + (o.respawner || 0) + (o.wisp || 0) + (o.warVariant || 0) + (o.splicer || 0) === 0) { o.glitchling = 1; }
       this.profile.data.sandbox = { ...o }; this.profile.save();
       const run = { ...o, boss: o.boss === 'none' ? false : o.boss, echo: o.echo === 'none' ? null : o.echo, startMax: o.startMax === 'none' ? false : o.startMax };
-      if (run.startMax === 'atomic' || run.startMax === 'corrupted' || run.startMax === 'afterlife') run.atomic = true;
+      if (run.startMax === 'atomic' || run.startMax === 'corrupted' || run.startMax === 'afterlife' || run.startMax === 'omnigod') run.atomic = true;
       this.app.startSandbox(run);
     };
   }
@@ -283,11 +300,12 @@ export class Menus {
     const seenQueen = !!(this.profile.data.chapter6Complete || this.profile.data.achievements?.queen);
     const seenFake = !!(this.profile.data.chapter7Complete || this.profile.data.achievements?.gavin_boss);
     const seenOmni = !!(this.profile.data.chapter8Complete || this.profile.data.achievements?.omni_boss);
+    const seenPrime = !!(this.profile.data.chapter9Complete || this.profile.data.achievements?.prime_boss);
     b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra, Darth Raylee and Corrupted Zero Colton are boss variants; Zander, Gabe and Mason appear as hostile Echo variants, and Burnout, Hollow and Rift Colton as corrupted Coltons from broken timelines; Bryar runs the workshop. Spencer, Paisley and Boadie are friend assists from deleted timelines, Jluws and Chaos keep the camp in the Forgotten Dimension, and the Storm Sand King rules its desert. Brady is the Chapter 5 boss, taken by the Devil's Hand. Gavin is rescued in Chapter 6 and joins as a friend assist; the Fungus Queen is its boss. In Chapter 7 a counterfeit Gavin™ hosts a game show — or Gavin does, if he stops trusting you. In Chapter 8 Colton meets the version of himself that kept going: Alternate Omnipotent Colton. Everyone else is planned for later builds. Click a 3D character to view them.</p>
       <div class="grid">${ROSTER.map((c) => {
         const secret = c.status === 'secret';
-        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero) || (c.id === 'sandking' && !seenKing) || (c.id === 'brady' && !seenBrady) || (c.id === 'fungusqueen' && !seenQueen) || (c.id === 'gavinfake' && !seenFake) || (c.id === 'omnicolton' && !seenOmni);
-        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : c.id === 'sandking' ? 'Reach the Deleted Desert in Chapter 4 to learn more.' : c.id === 'brady' ? 'Reach the Sanctum of the Hand in Chapter 5 to learn more.' : c.id === 'fungusqueen' ? 'Reach the Queen\'s Garden in Chapter 6 to learn more.' : c.id === 'gavinfake' ? 'Reach the BOX OFFICE soundstage in Chapter 7 to learn more.' : c.id === 'omnicolton' ? 'Reach the Throne of Triangles in Chapter 8 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
+        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero) || (c.id === 'sandking' && !seenKing) || (c.id === 'brady' && !seenBrady) || (c.id === 'fungusqueen' && !seenQueen) || (c.id === 'gavinfake' && !seenFake) || (c.id === 'omnicolton' && !seenOmni) || (c.id === 'variantprime' && !seenPrime);
+        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : c.id === 'sandking' ? 'Reach the Deleted Desert in Chapter 4 to learn more.' : c.id === 'brady' ? 'Reach the Sanctum of the Hand in Chapter 5 to learn more.' : c.id === 'fungusqueen' ? 'Reach the Queen\'s Garden in Chapter 6 to learn more.' : c.id === 'gavinfake' ? 'Reach the BOX OFFICE soundstage in Chapter 7 to learn more.' : c.id === 'omnicolton' ? 'Reach the Throne of Triangles in Chapter 8 to learn more.' : c.id === 'variantprime' ? 'Reach the Collision Point in Chapter 9 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
       }).join('')}</div>`;
     b.querySelectorAll('.card.click').forEach((c) => {
       c.onclick = () => {
@@ -304,15 +322,16 @@ export class Menus {
   formsScreen() {
     const b = this.screenBody;
     const unlocked = this.profile.data.forms;
-    b.innerHTML = `<p class="muted">Colton's transformations. Base Form, Maximum Power, Atomic Zero, Corrupted Colton and the Gaming Afterlife are fully playable in this build — each changes how he fights, not just how he looks. Higher forms are part of the planned campaign and are not implemented yet.</p>
-      ${['base', 'maxpower', 'atomic', 'corrupted', 'afterlife'].map((id) => {
+    b.innerHTML = `<p class="muted">Colton's transformations. Base Form, Maximum Power, Atomic Zero, Corrupted Colton, the Gaming Afterlife and Omnipotent God (Levels 1–12) are fully playable in this build — each changes how he fights, not just how he looks. Higher forms are part of the planned campaign and are not implemented yet.</p>
+      ${['base', 'maxpower', 'atomic', 'corrupted', 'afterlife', 'omnigod'].map((id) => {
         const f = FORMS[id];
-        const ok = !!unlocked[id] || (id === 'atomic' && this.profile.data.chapter2Complete) || (id === 'corrupted' && this.profile.data.corruptedForm) || (id === 'afterlife' && (this.profile.data.afterlifeForm || this.profile.data.chapter8Complete));
+        const ok = !!unlocked[id] || (id === 'atomic' && this.profile.data.chapter2Complete) || (id === 'corrupted' && this.profile.data.corruptedForm) || (id === 'afterlife' && (this.profile.data.afterlifeForm || this.profile.data.chapter8Complete)) || (id === 'omnigod' && (this.profile.data.omniGodForm || this.profile.data.chapter9Complete));
         const cost = id === 'maxpower' ? `<p>Energy cost: needs a full transformation charge (filled by fighting); drains ${f.drain}/s while active. Tap T.</p>`
           : id === 'atomic' ? `<p>Energy cost: hold T with a full charge, or hold T in Maximum Power for 25 energy. Drains ${f.drain}/s — running dry causes a meltdown: 10 s exhausted and 20% less max health until you next respawn.</p>`
           : id === 'corrupted' ? `<p>Cost: hold T in Atomic Zero with at least 35% health. Uses no energy — it drains ${f.hpDrain}% of your health per second instead, and attacks heal you a little. Below 15% health it throws you out and leaves you exhausted.</p>`
-          : id === 'afterlife' ? `<p>Energy cost: keep holding T past the Atomic Zero cue (about a second) — with a full transformation charge, or from Maximum Power for 30 energy. Drains ${f.drain}/s; running dry leaves you exhausted for 8 s. One Extra Life per transformation (two if Colton remembered in Chapter 8).</p>` : '';
-        const lockTxt = id === 'corrupted' ? 'Chapter 3 — keep the fragment' : id === 'afterlife' ? 'Unlocks in Chapter 8' : `Unlocks in Chapter ${f.chapter || 1}`;
+          : id === 'afterlife' ? `<p>Energy cost: keep holding T past the Atomic Zero cue (about a second) — with a full transformation charge, or from Maximum Power for 30 energy. Drains ${f.drain}/s; running dry leaves you exhausted for 8 s. One Extra Life per transformation (two if Colton remembered in Chapter 8).</p>`
+          : id === 'omnigod' ? `<p>Energy cost: from the Gaming Afterlife form, hold T for 40 energy. Drains ${f.drain} + 1.1 × level energy per second (6.1/s at Level 1, 18.2/s at Level 12), so every level you climb makes the form harder to keep. Landed hits give a little back. Running dry leaves you exhausted for 10 s.</p>` : '';
+        const lockTxt = id === 'corrupted' ? 'Chapter 3 — keep the fragment' : id === 'afterlife' ? 'Unlocks in Chapter 8' : id === 'omnigod' ? 'Unlocks in Chapter 9' : `Unlocks in Chapter ${f.chapter || 1}`;
         return `<div class="card click" data-f="${id}" style="margin-bottom:10px"><h3>${f.name} <span class="tag ${ok ? 'ok' : 'no'}">${ok ? 'Unlocked' : lockTxt}</span></h3><p>${esc(f.desc)}</p><p>${f.traits.map((t) => '▸ ' + esc(t)).join('<br>')}</p>${cost}</div>`;
       }).join('')}
       <div class="section-title">PLANNED FORMS</div>
@@ -390,7 +409,7 @@ export class Menus {
   }
 
   creditsHtml() {
-    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–8</h3>
+    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–9</h3>
       <p class="muted">A fan-made, alternate and non-canon game continuity inspired by The Battles Cinematic Universe by Benton Studios. Its story is original and does not alter, replace or interfere with the official films or any official Benton Studios project.</p>
       <p class="muted">Everything here — 3D models, the city, effects, the soundtrack and sound effects — is generated in code at runtime. Character designs are original stylised figures. Built with three.js.</p>
       <div class="section-title">WHAT THIS BUILD CONTAINS</div>
@@ -402,9 +421,10 @@ export class Menus {
       <p class="muted">Chapter 6: the Spored Universe — a corrupted fungal world with spore clouds that overgrow you, Lumen Springs that wash them off, a mycelium wall and Root Locks that only fire (energy) burns, bounce caps up to shelf fungi, Sporelings, Cap Knights and Spore Spitters, Gavin rescued from a cocoon as a sixth friend assist (Mystery Box), a three-phase Fungus Queen (Spore Hearts, then uprooted, then the Great Bloom), and a fifth saved choice that sets how much Gavin trusts you.</p>
       <p class="muted">Chapter 7: the Animated Shorts Universe — a comedic cartoon world with ink outlines and cartoon physics (big falls squash you instead of hurting) — Wind-up Bots that run down and rewind, Box Mimics hiding among mystery boxes, a keycard hunt in the Box Lot, a conveyor-belt rescue, Overdue Notices and a couch that is fine; Gavin's trust (your earlier choices plus three moments in the chapter) decides whether the counterfeit Gavin™ or Gavin himself hosts BOX OFFICE, a three-phase game-show boss with a prize wheel you buzz, a shell game and an anvil finale; and a sixth saved choice (re-tool or smash the Box Press, or forgive or exile Gavin).</p>
       <p class="muted">Chapter 8: the Gaming Afterlife — floating platforms over a blue void (falling costs a little health and puts you back where you last stood), phase tiles that blink on a beat, bounce pads up to hidden ledges, Respawners that come back unless you break the triangle they leave, Pixel Wisps that phase out, five erased memories replayed as ghost scenes, 1UPs and a CONTINUE? screen, the Memory Core, the Gaming Afterlife form (Extra Life, Triangle Blast marks), a three-phase Alternate Omnipotent Colton whose crown of triangles grows to Level Twelve (break the crown to make him mortal, and interrupt or shelter from his Reality Rewrite), and a seventh saved choice (remember or release the memories). The Chapter 7 ending decides whether Gavin is there.</p>
+      <p class="muted">Chapter 9: the Convergence — one round battlefield cut into six fronts, a slice of every world so far, each with its own ground and sky — a faction war where each world's natives and an army of alternate Coltons (War Variants, Variant Captains and Reality Splicers) fight each other as well as you, Reality Anchors to capture, champions who join the alliance if your earlier choices made them friends, the playable Omnipotent God form (Levels 1–12, earned hit by hit, with Reality Rewrite at Level Twelve), a three-phase Variant Prime with War Banners, world splicing and Total Convergence, and a choice about the Reality Engine.</p>
       <p class="muted">Also: autosave and three manual save slots, Sandbox mode, free roam, secrets, lore and achievements.</p>
       <div class="section-title">NOT YET BUILT</div>
-      <p class="muted">Other worlds, the rest of the playable roster (the friends from Chapters 4–7 are assists, not playable characters), further transformations, Chapters 9–12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 8 choice is saved, but the later chapters that would react to it are not built.</p>`;
+      <p class="muted">Other worlds, the rest of the playable roster (the friends from Chapters 4–7 are assists, not playable characters), further transformations, Chapters 10–12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 8 choice is saved, but the later chapters that would react to it are not built.</p>`;
   }
 
   // ---------------------------------------------------------------- settings (shared)
@@ -610,7 +630,15 @@ export class Menus {
       const c = this.app.game.choices, rem = c.ch8 === 'remember';
       this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 8 COMPLETE</h2><p>Alternate Omnipotent Colton is gone — not erased, just finished. ${rem ? 'Colton kept every memory, including the ones that hurt, and the face he could not see is a little clearer now.' : 'Colton let the memories go back into the Afterlife. He is lighter for it, and he does not know what he gave up.'} Somewhere past the edge of the platforms, PLAYER_UNKNOWN pressed CONTINUE.</p>
         ${st}
-        <p class="muted">Chapters 9–12 are not in this build. All seven of your choices are stored in this save. You can keep exploring: the triangle gate on the far west road leads back to the Gaming Afterlife, the memory fragments can be replayed there, and your friends can still be called (${this.assistKeys}).</p></div>`,
+        <p class="muted">Chapter 9 continues the story, and every choice so far decides who can fight beside you in it. You can start it now, or keep exploring first — the triangle gate on the far west road leads back to the Gaming Afterlife, the memory fragments can be replayed there, your friends can still be called (${this.assistKeys}), and Chapter 9 is also on the New Game screen.</p></div>`,
+      [['Continue to Chapter 9', () => this.app.newGame(9, { ...this.app.game.choices })], ['Keep exploring', null], ['Main menu', () => this.app.toMenu()]], { dismiss: 1 });
+      return;
+    }
+    if (ch === 9) {
+      const c = this.app.game.choices, rec = c.ch9 === 'recruit';
+      this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 9 COMPLETE</h2><p>Variant Prime lost his first war. ${rec ? 'He kept the Reality Engine running to hold the worlds steady, and his army stood down — on Colton\'s side, for now.' : 'The Reality Engine is broken; the worlds still touch, but nothing is pulling them any more, and the Variant army scattered.'} Then PLAYER_UNKNOWN stepped out of nowhere at the Collision Point and took every fused fragment of the Zero Point with them.</p>
+        ${st}
+        <p class="muted">Chapters 10–12 are not in this build. All eight of your choices are stored in this save. You can keep exploring: the convergence gate on the east road leads back to the Convergence, where the fronts still skirmish, and your friends can still be called (${this.assistKeys}).</p></div>`,
       [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
       return;
     }

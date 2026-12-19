@@ -23,6 +23,8 @@ const LORE_SPOTS = {
   lore22: [-486, 11.3, 474], lore23: [-390, 11.3, 346],
   // Chapter 8: the Gaming Afterlife (zone origin x -420 z -420, platform tops y 30)
   lore24: [-372, 31.3, -380], lore25: [-437, 31.3, -529],
+  // Chapter 9: the Convergence (near the landing; at the edge of the Collision Point)
+  lore26: [430, 9.3, -342], lore27: [406, 9.3, -432],
 };
 
 function canvasTex(w, h, draw) {

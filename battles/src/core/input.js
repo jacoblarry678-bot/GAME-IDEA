@@ -170,6 +170,6 @@ export const CONTROLS_HELP = [
   ['Move', 'W A S D'], ['Camera', 'Mouse'], ['Jump / double jump', 'Space'], ['Dodge (tap) · Sprint (hold)', 'Shift'],
   ['Light attack', 'Left click / J'], ['Heavy attack (hold to charge)', 'Right click / K'], ['Block · Parry (tap on impact)', 'Q'],
   ['Energy (Colton: blast · Isaiah: homing volley)', 'E'], ['Colton: portal (tap blink, hold pair) · Isaiah: Barrier Dome', 'F'],
-  ['Colton: tap = Maximum Power, hold = Atomic Zero (in Maximum Power, hold longer = Gaming Afterlife) · Isaiah: Overcharge', 'T'],
+  ['Colton: tap = Maximum Power, hold = Atomic Zero (in Maximum Power, hold longer = Gaming Afterlife; in Gaming Afterlife, hold = Omnipotent God) · Isaiah: Overcharge', 'T'],
   ['Ultimate', 'R'], ['Team combo', 'V'], ['Switch hero (Colton ⇄ Isaiah)', 'C'], ['Friend assists (from Chapter 4): call a friend', '1 2 3 4 5 6'], ['Call the selected friend · next friend', 'X · Z'], ['Lock on', 'Tab / Middle click'], ['Interact', 'G'], ['Pause', 'Esc / P'],
 ];

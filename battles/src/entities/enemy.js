@@ -120,15 +120,17 @@ export class Enemy extends Actor {
 
   pickTarget() {
     // Paisley's copies (Chapter 4 friend assist) draw attention first
-    const decoy = this.game.assists?.decoyFor(this.pos, this.aggro);
+    const decoy = this.team === 'enemy' ? this.game.assists?.decoyFor(this.pos, this.aggro) : null;
     if (decoy && Math.random() < 0.85) return decoy;
     // Boadie's ward line (Chapter 4 story): the King's soldiers are sent to break it
     const post = this.game.forgotten?.post;
-    if (post?.alive && post.pos.distanceTo(this.pos) < 40 && Math.random() < 0.6) return post;
-    const heroes = hostiles(this.game, 'enemy').filter((h) => h.pos.distanceTo(this.pos) < this.aggro);
+    if (post?.alive && this.team === 'enemy' && post.pos.distanceTo(this.pos) < 40 && Math.random() < 0.6) return post;
+    const heroes = hostiles(this.game, this.team, this.faction).filter((h) => h.pos.distanceTo(this.pos) < this.aggro && !h.isTri && !h.isBossPart);
     if (!heroes.length) return null;
     const pl = this.game.player;
-    if (pl.alive && heroes.includes(pl) && (Math.random() < 0.72 || heroes.length === 1)) return pl;
+    // in the faction war (Chapter 9) they go for the nearest enemy more often
+    const bias = this.team === 'hero' ? 0 : this.faction ? 0.4 : 0.72;
+    if (pl.alive && heroes.includes(pl) && (Math.random() < bias || heroes.length === 1)) return pl;
     return heroes.reduce((a, b) => (a.pos.distanceTo(this.pos) < b.pos.distanceTo(this.pos) ? a : b));
   }
 
@@ -225,7 +227,7 @@ export class Enemy extends Actor {
         g.audio.play('swing', { at: this.pos, pitch: this.type === 'brute' ? 0.6 : 1.2 });
         if (A.aoe) {
           const c = this.pos.clone().addScaledVector(f, 1.5);
-          blast(g, this, 'enemy', c.clone().setY(c.y + 0.8), A.aoe, { dmg: A.dmg, knock: 11, poise: 60, unblockable: true, parryable: false, type: 'heavy', destroy: 30 });
+          blast(g, this, this.team, c.clone().setY(c.y + 0.8), A.aoe, { dmg: A.dmg, knock: 11, poise: 60, unblockable: true, parryable: false, type: 'heavy', destroy: 30 });
           g.fx.ring(c.clone().setY(this.pos.y + 0.12), 0xff3a6a, 0.5, A.aoe * 1.4, 0.45);
           g.fx.dust(c, 1.4);
           g.audio.play('heavyHit', { at: c, pitch: 0.6 });
@@ -240,7 +242,7 @@ export class Enemy extends Actor {
         const from = this.center;
         const to = this.target.center.add(this.target.vel.clone().multiplyScalar(0.25));
         const dir = to.sub(from).normalize();
-        g.projectiles.spawn({ pos: from.addScaledVector(dir, 0.8), vel: dir.multiplyScalar(A.boltSpeed || 24), team: 'enemy', owner: this, dmg: A.dmg, radius: 0.35, size: 0.4, life: 3, color: A.color || 0xff4fd8, knock: 4, tri: !!A.tri });
+        g.projectiles.spawn({ pos: from.addScaledVector(dir, 0.8), vel: dir.multiplyScalar(A.boltSpeed || 24), team: this.team, owner: this, dmg: A.dmg, radius: 0.35, size: 0.4, life: 3, color: A.color || 0xff4fd8, knock: 4, tri: !!A.tri });
         g.audio.play('bolt', { at: this.pos });
       }
     } else if (a.kind === 'charge') {
@@ -300,7 +302,7 @@ export class Enemy extends Actor {
 
   separate() {
     for (const o of this.game.actors) {
-      if (o === this || !o.alive || o.team !== 'enemy') continue;
+      if (o === this || !o.alive || o.team !== this.team) continue;
       const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z;
       const d = Math.hypot(dx, dz), min = this.radius + o.radius + 0.3;
       if (d < min && d > 0.001) { const push = (min - d) * 0.5; this.pos.x += (dx / d) * push; this.pos.z += (dz / d) * push; }

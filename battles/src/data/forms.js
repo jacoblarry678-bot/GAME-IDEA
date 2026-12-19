@@ -1,6 +1,6 @@
 /**
  * Colton's transformations. Only forms with `playable: true` exist in this
- * build (Base, Maximum Power, Atomic Zero, Corrupted Colton, Gaming Afterlife); the rest are listed in the
+ * build (Base, Maximum Power, Atomic Zero, Corrupted Colton, Gaming Afterlife, Omnipotent God); the rest are listed in the
  * Transformation Archive as not yet built.
  */
 export const FORMS = {
@@ -34,6 +34,12 @@ export const FORMS = {
     desc: 'The form the Gaming Afterlife gave back to Colton: glowing blue triangles, and the rules of a game nobody plays any more. It is not the strongest form, but it is the hardest to finish off — once per transformation, a hit that would knock him out spends an Extra Life instead. It burns energy faster than Maximum Power, and its blasts leave enemies marked so they take more damage.',
     traits: ['+80% damage, +32% speed, the highest jumps', 'Heavy super armour', 'EXTRA LIFE: once per transformation, a hit that would knock you out leaves you at 35% health instead', 'Triangle Blast: two piercing blue triangles that MARK what they hit (+25% damage taken for 6 s)', 'Respawners you defeat in this form stay down', 'Ultimate: Afterlife Overdrive', 'Drains 7.5 energy/s; at zero energy it collapses and leaves you exhausted', 'Enter: keep holding T past Atomic Zero (about one second) from Base Form or Maximum Power. Unlocked in Chapter 8'],
   },
+  omnigod: {
+    id: 'omnigod', name: 'Omnipotent God', playable: true, chapter: 9,
+    speed: 1.4, dmg: 1.6, jump: 1.55, armor: 60, drain: 5, color: 0xffffff, glow: 5, hair: 0xffffff,
+    desc: 'Every Omnipotent God Level, from One to Twelve, in a single form that has to be earned in the fight. Colton ascends at Level One; every few hits he lands raise his level, a white triangle in his crown and a little more damage — and burn energy faster. Heavy hits knock a triangle out of the crown. At Level Twelve, with twelve glowing white triangles, reality bends around him and the ultimate becomes a Reality Rewrite.',
+    traits: ['Levels 1–12: each level adds +5% damage on top of +60%, and drains 1.1 more energy per second (6.1/s at Level 1, 18.2/s at Level 12)', 'Level up by landing hits (energy hits count double); landed hits also give back a little energy', 'Heavy hits, launches and big knockbacks drop you one level', 'White Triangles: two homing piercing triangles; from Level 6 a Triangle Volley of three to six', 'Level 12: dimensional distortion and REALITY REWRITE (R): a huge blast that heals you 30% and drops you to Level 8', 'Heavy super armour, very high jumps', 'At zero energy omnipotence collapses: exhausted for 10 s', 'Enter: in the Gaming Afterlife form, hold T (40 energy). Unlocked in Chapter 9'],
+  },
 };
 
 /** Isaiah's states, shaped like forms so shared player code can read them. */
@@ -47,7 +53,7 @@ export const ARCHIVE = [
   { id: 'maxpower', name: 'Maximum Power' },
   { id: 'atomic', name: 'Atomic Zero' },
   { id: 'afterlife', name: 'Gaming Afterlife' },
-  ...Array.from({ length: 12 }, (_, i) => ({ id: `og${i + 1}`, name: `Omnipotent God Level ${i + 1}`, note: i === 11 ? 'Twelve glowing white triangles, dimensional distortion and reality manipulation.' : '' })),
+  { id: 'omnigod', name: 'Omnipotent God (Levels 1–12)' },
   { id: 'corrupted', name: 'Corrupted Colton' },
   { id: 'forgotten', name: 'Forgotten God', note: 'Exclusive non-canon transformation.' },
 ];

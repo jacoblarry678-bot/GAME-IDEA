@@ -8,9 +8,16 @@ import { TAU } from '../core/util.js';
  */
 const _v = new THREE.Vector3();
 
-export function hostiles(game, team) {
-  return game.actors.filter((a) => a.alive && a.team !== team && !a.untargetable);
+/**
+ * Everything that can be hurt by `team`. Chapter 9 adds factions inside the
+ * enemy team (the Variant army and each world's natives fight each other too):
+ * two actors on the same team are still hostile if both have a faction and the
+ * factions differ.
+ */
+export function hostiles(game, team, faction = null) {
+  return game.actors.filter((a) => a.alive && !a.untargetable && (a.team !== team || (faction && a.faction && a.faction !== faction)));
 }
+export function isHostile(a, b) { return a.team !== b.team || (!!a.faction && !!b.faction && a.faction !== b.faction); }
 
 function scaleDamage(game, attacker, target, dmg, type) {
   const d = game.settings.diff;
@@ -19,6 +26,10 @@ function scaleDamage(game, attacker, target, dmg, type) {
   if (target.team === 'hero') dmg *= d.dmgTaken;
   // Gaming Afterlife: a Triangle Blast marks its target (+25% damage taken)
   if (attacker?.team === 'hero' && target.markUntil > game.time) dmg *= 1.25;
+  // the war between factions (Chapter 9) is slower than the war on you
+  if (attacker?.team === 'enemy' && target.team === 'enemy') dmg *= 0.55;
+  // Omnipotent God (Chapter 9): every level hits a little harder
+  if (attacker?.omniLevel) dmg *= 1 + attacker.omniLevel * 0.05;
   return Math.round(dmg);
 }
 
@@ -38,7 +49,7 @@ export function melee(game, attacker, spec, already = null) {
   const fwd = attacker.forward;
   const origin = attacker.pos;
   const out = [];
-  for (const t of hostiles(game, attacker.team)) {
+  for (const t of hostiles(game, attacker.team, attacker.faction)) {
     if (already && already.has(t.id)) continue;
     _v.set(t.pos.x - origin.x, 0, t.pos.z - origin.z);
     const d = _v.length() - t.radius;
@@ -65,7 +76,7 @@ export function melee(game, attacker, spec, already = null) {
 /** Radial blast. */
 export function blast(game, attacker, team, center, radius, spec, already = null) {
   const out = [];
-  for (const t of hostiles(game, team)) {
+  for (const t of hostiles(game, team, attacker?.faction)) {
     if (already && already.has(t.id)) continue;
     const c = t.center;
     const d = c.distanceTo(center) - t.radius;
@@ -88,7 +99,7 @@ export function sweep(game, attacker, team, a, b, width, spec, already = null) {
   const ab = new THREE.Vector3().subVectors(b, a);
   const len2 = ab.lengthSq() || 1;
   const out = [];
-  for (const t of hostiles(game, team)) {
+  for (const t of hostiles(game, team, attacker?.faction)) {
     if (already && already.has(t.id)) continue;
     const c = t.center;
     const k = Math.max(0, Math.min(1, new THREE.Vector3().subVectors(c, a).dot(ab) / len2));

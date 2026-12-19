@@ -306,7 +306,8 @@ export class UI {
     }
     e.xp.style.width = `${clamp(pl.xp / pl.xpNeeded(), 0, 1) * 100}%`;
     e.lv.textContent = `LV ${pl.level}`;
-    e.form.textContent = pl.F.name;
+    const fl = pl.formLabel ?? pl.F.name;
+    if (e.form.textContent !== fl) e.form.textContent = fl;
     e.form.style.color = pl.transformed ? '#ffffff' : '';
     // abilities
     const A = this.ab;
@@ -370,7 +371,7 @@ export class UI {
       e.bossBar.classList.toggle('shield', !!b.shielded);
       const vul = b.state === 'stunned' || b.state === 'fallen' ? ' — VULNERABLE' : '';
       if (b.isElite) e.bossPh.textContent = b.alive ? (b.hudText ?? `ECHO${b.guardBroken > 0 ? ' — GUARD BROKEN' : ''}${vul}`) : 'DESTABILISED';
-      else if (b.kind === 'raylee' || b.kind === 'zero' || b.kind === 'sandking' || b.kind === 'omni') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
+      else if (b.kind === 'raylee' || b.kind === 'zero' || b.kind === 'sandking' || b.kind === 'omni' || b.kind === 'prime') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
       else e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''}${b.shielded ? ' — SHIELDED' : ''}${vul}` : 'DEFEATED';
     }
     // prompt

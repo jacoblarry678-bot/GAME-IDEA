@@ -147,6 +147,27 @@ const OMNI_MOTIF = [
   [[0, 74, 4], [4, 76, 4], [8, 77, 4], [12, 73, 4]],
   [[0, 74, 16]],
 ];
+// Chapter 9: a marching theme that keeps changing key (six worlds, one song), and a war anthem for Variant Prime
+const CONV_MOTIF = [
+  [[0, 67, 2], [2, 67, 2], [4, 70, 4], [8, 72, 4], [12, 74, 4]],
+  [[0, 75, 6], [6, 74, 2], [8, 72, 8]],
+  [[0, 69, 2], [2, 69, 2], [4, 72, 4], [8, 74, 4], [12, 76, 4]],
+  [[0, 77, 6], [6, 76, 2], [8, 74, 8]],
+  [[0, 71, 2], [2, 71, 2], [4, 74, 4], [8, 76, 4], [12, 78, 4]],
+  [[0, 79, 6], [6, 78, 2], [8, 76, 4], [12, 74, 4]],
+  [[0, 72, 4], [4, 74, 4], [8, 70, 4], [12, 69, 4]],
+  [[0, 67, 16]],
+];
+const PRIME_MOTIF = [
+  [[0, 62, 3], [3, 62, 1], [4, 65, 4], [8, 69, 4], [12, 67, 4]],
+  [[0, 65, 4], [4, 64, 4], [8, 62, 8]],
+  [[0, 62, 3], [3, 62, 1], [4, 65, 4], [8, 70, 4], [12, 69, 4]],
+  [[0, 67, 8], [8, 65, 8]],
+  [[0, 74, 4], [4, 72, 4], [8, 70, 4], [12, 69, 4]],
+  [[0, 70, 4], [4, 69, 4], [8, 67, 4], [12, 65, 4]],
+  [[0, 64, 4], [4, 65, 4], [8, 67, 4], [12, 61, 4]],
+  [[0, 62, 16]],
+];
 const QUEEN_MOTIF = [
   [[0, 69, 6], [6, 72, 2], [8, 76, 4], [12, 75, 4]],
   [[0, 72, 6], [6, 71, 2], [8, 69, 8]],
@@ -415,6 +436,35 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 9 ----------------
+  convergence: {
+    title: 'Six Skies (The Convergence)', bpm: 104,
+    chords: [chord(43), chord(46, 'M'), chord(45), chord(47, 'M')],
+    melody: CONV_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 4, toms: true,
+    kick: 'x.......x.......', snare: '....x.......x...', hats: '..x...x...x...x.',
+    mix: (f) => ({ pad: 1, bass: 0.8, arp: 0.6, lead: 0.7, drums: 0.35 + f.intensity * 0.4, power: 0.2, choir: 0.4 }),
+  },
+  prime1: {
+    title: 'Variant Prime — I. Command', bpm: 128,
+    chords: [chord(50), chord(46, 'M'), chord(48, 'M'), chord(45, 'M')],
+    melody: PRIME_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true, toms: true,
+    kick: 'x...x...x...x...', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 1, bass: 1, arp: 0.6, drums: 1, power: 0.6, lead: 0.85, choir: f.maxpower ? 0.6 : 0.4 }),
+  },
+  prime2: {
+    title: 'Variant Prime — II. Splice', bpm: 140,
+    chords: [chord(50), chord(53, 'M'), chord(49, 'M'), chord(46, 'M')],
+    melody: shift(PRIME_MOTIF, 12), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true, glitch: true,
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.85, drums: 1, power: 0.85, lead: 0.7, choir: 0.6 }),
+  },
+  prime3: {
+    title: 'Variant Prime — III. War of Realities', bpm: 152,
+    chords: [chord(50), chord(46, 'M'), chord(53, 'M'), chord(48, 'M')],
+    melody: shift(PRIME_MOTIF, 7), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, taiko: true, choirBars: [0, 2, 4, 6],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -457,6 +507,10 @@ export const GALLERY = [
   { id: 'omni1', track: 'omni1', flags: {} },
   { id: 'omni2', track: 'omni2', flags: {} },
   { id: 'omni3', track: 'omni3', flags: {} },
+  { id: 'convergence', track: 'convergence', flags: { intensity: 0.4 } },
+  { id: 'prime1', track: 'prime1', flags: {} },
+  { id: 'prime2', track: 'prime2', flags: {} },
+  { id: 'prime3', track: 'prime3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

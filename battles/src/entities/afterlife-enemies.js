@@ -32,7 +32,7 @@ export class Respawner extends Enemy {
   die(hit) {
     const g = this.game;
     const pl = g.player;
-    const erased = this.revived || this.voided || hit?.type === 'energy' || hit?.type === 'void' || (hit?.attacker === pl && pl.form === 'afterlife');
+    const erased = this.revived || this.voided || hit?.type === 'energy' || hit?.type === 'void' || (hit?.attacker === pl && (pl.form === 'afterlife' || pl.form === 'omnigod'));
     super.die(hit);
     g.fx.burst(this.center, 24, BLUE, { speed: 6, size: 0.35, tri: true });
     if (erased) {

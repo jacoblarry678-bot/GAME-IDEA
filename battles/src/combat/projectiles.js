@@ -17,7 +17,7 @@ export class Projectiles {
 
   spawn(o) {
     const p = {
-      pos: o.pos.clone(), vel: o.vel.clone(), yaw: 0, team: o.team, owner: o.owner, dmg: o.dmg, radius: o.radius ?? 0.35,
+      pos: o.pos.clone(), vel: o.vel.clone(), yaw: 0, team: o.team, faction: o.faction ?? o.owner?.faction ?? null, owner: o.owner, dmg: o.dmg, radius: o.radius ?? 0.35,
       life: o.life ?? 3, color: o.color ?? 0x5aa8ff, explode: o.explode ?? 0, destroy: o.destroy ?? 0, pierce: !!o.pierce,
       knock: o.knock ?? 4, launch: o.launch ?? 0, homing: o.homing ?? 0, target: o.target || null, portalCd: 0, hit: new Set(),
       parryable: o.parryable !== false, kind: o.kind || 'orb', size: o.size ?? 0.35, gravity: o.gravity ?? 0, spin: 0, shooter: o.owner, onEnd: o.onEnd || null, mark: !!o.mark,
@@ -64,7 +64,7 @@ export class Projectiles {
       }
       // actors
       if (!dead) {
-        for (const t of hostiles(g, p.team)) {
+        for (const t of hostiles(g, p.team, p.faction)) {
           if (p.hit.has(t.id)) continue;
           const c = t.center;
           const dx = c.x - p.pos.x, dz = c.z - p.pos.z;
@@ -73,7 +73,7 @@ export class Projectiles {
           // parry reflect
           if (t.parryWindow > 0 && p.parryable) {
             const shooter = p.shooter;
-            p.team = t.team; p.owner = t; p.vel.multiplyScalar(-1.4); p.dmg *= 2; p.hit.clear(); p.life = 3;
+            p.team = t.team; p.faction = t.faction || null; p.owner = t; p.vel.multiplyScalar(-1.4); p.dmg *= 2; p.hit.clear(); p.life = 3;
             p.target = shooter?.alive ? shooter : null;
             p.homing = p.target ? 4 : 0;
             g.onParry?.(t, p);

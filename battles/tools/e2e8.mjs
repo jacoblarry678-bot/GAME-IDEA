@@ -91,7 +91,7 @@ await until(() => window.__battles, null, 120000);
 await p.mouse.click(640, 400);
 await wait(600);
 check('main menu', await ev(() => window.__battles.state === 'menu'));
-check('menu footer lists Chapters 1–8', await ev(() => /Chapters 1–8/.test(document.querySelector('.menu-footer')?.textContent || '')));
+check('menu footer lists Chapters 1–9', await ev(() => /Chapters 1–9/.test(document.querySelector('.menu-footer')?.textContent || '')));
 
 // ---- chapter select with how Chapter 7 ended
 await p.click('[data-id=new]'); await wait(300);
@@ -222,7 +222,7 @@ await until(() => window.__battles.game.director.active || window.__battles.game
 if (await ev(() => window.__battles.game.director.active)) await skipCine();
 await wait(800);
 B = await boss();
-check('Phase II: Level Six (the crown regrows up to six)', B.phase === 2 && B.cap === 6 && B.level >= 3, JSON.stringify(B) + ' ' + r);
+check('Phase II: Level Six (the crown regrows up to six; Isaiah may already have broken some)', B.phase === 2 && B.cap === 6 && B.level >= 1, JSON.stringify(B) + ' ' + r);
 await wait(1500);
 check('boss music phase II', (await music()) === 'omni2', await music());
 // Phase III
@@ -232,7 +232,7 @@ await until(() => window.__battles.game.director.active || window.__battles.game
 if (await ev(() => window.__battles.game.director.active)) await skipCine();
 await wait(800);
 B = await boss();
-check('Phase III: LEVEL TWELVE — twelve triangles', B.phase === 3 && B.level === 12, JSON.stringify(B) + ' ' + r);
+check('Phase III: LEVEL TWELVE — twelve triangles (Isaiah may already have broken a few)', B.phase === 3 && B.cap === 12 && B.level >= 8, JSON.stringify(B) + ' ' + r);
 check('achievement: Level Twelve', await ach('level12'));
 await S('c8-boss3');
 // a Reality Rewrite, interrupted by breaking four triangles
@@ -267,10 +267,11 @@ await wait(500);
 check('choice recorded (remember)', await ev(() => { const a = window.__battles, g = a.game; return g.choices.ch8 === 'remember' && a.profile.data.choices.ch8 === 'remember' && g.afterlifeChoice === 'remember'; }));
 await skipCine(25000);
 await until(() => window.__battles.state === 'modal' && /CHAPTER 8 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box')?.textContent || ''), null, 25000).catch(() => {});
-check('chapter 8 end card', await ev(() => window.__battles.profile.data.chapter8Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 8 COMPLETE/.test(await modalText()) && /Remembered everything/.test(await modalText()) && /Chapters 9–12 are not in this build/.test(await modalText()));
+check('chapter 8 end card', await ev(() => window.__battles.profile.data.chapter8Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 8 COMPLETE/.test(await modalText()) && /Remembered everything/.test(await modalText()) && /Chapter 9 continues the story/.test(await modalText()));
 check('achievements: chapter8, remember', (await ach('chapter8')) && (await ach('remember')));
 await S('c8-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+check('the end card offers Chapter 9', await ev(() => /Continue to Chapter 9/.test(document.querySelector('.modal:not(#pause) [data-i="0"]')?.textContent || '')));
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: the camp is lit, the way home open', await ev(() => { const g = window.__battles.game, A = g.afterlife; return window.__battles.state === 'playing' && A.inside && !A.locked && !g.boss && A.campOn && g.secrets.items.find((i) => i.id === 'afterGateHome').active(); }));
 

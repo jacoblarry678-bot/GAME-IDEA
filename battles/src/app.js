@@ -94,6 +94,7 @@ export class App {
     if (chapter >= 6) c.hand = saved.hand || 'destroy';
     if (chapter >= 7) c.queen = saved.queen || 'burn';
     if (chapter >= 8) { c.ch7 = saved.ch7 || 'rig'; c.gavin = saved.gavin || (c.ch7 === 'forgive' || c.ch7 === 'exile' ? 'betrayed' : 'loyal'); }
+    if (chapter >= 9) c.ch8 = saved.ch8 || 'remember';
     return c;
   }
   newGame(chapter = 1, choices = null) {
@@ -219,6 +220,16 @@ export class App {
         ['Chapter 8 choice', c8 === 'remember' ? 'Remembered everything' : c8 === 'release' ? 'Let the memories go' : '—'],
         ['Memory fragments', `${g.afterlife.memsFound} / 5`], ['1UPs', `${g.afterlife.livesFound} / 6`],
         ['Respawners erased (all time)', p.stats.respawnersErased || 0], ['Extra Lives spent (all time)', p.stats.extraLives || 0]);
+    }
+    if (ch === 9) {
+      const c8 = g.choices?.ch8, c9 = g.choices?.ch9, cv = g.convergence;
+      const champs = cv ? cv.fronts.filter((f) => f.state === 'held').map((f) => cv.championOf(f.i, g.choices)).filter(Boolean).length : 0;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 8 ending', c8 === 'remember' ? 'Remembered everything' : c8 === 'release' ? 'Let the memories go' : '—'],
+        ['Chapter 9 choice', c9 === 'recruit' ? 'Recruited the variants' : c9 === 'break' ? 'Broke the Reality Engine' : '—'],
+        ['Fronts held', `${cv ? cv.captured : 0} / 6`], ['Champions who answered', champs],
+        ['Reality Shards', `${cv ? cv.shardsFound : 0} / 6`],
+        ['Variants defeated (all time)', p.stats.variantsDown || 0], ['Highest Omnipotent level (all time)', p.stats.omniBest || 0], ['Reality Rewrites (all time)', p.stats.rewrites || 0]);
     }
     this.menus.endCard(stats, ch);
   }

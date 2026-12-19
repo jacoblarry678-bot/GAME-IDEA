@@ -28,6 +28,8 @@ export const LORE = [
   { id: 'lore23', title: 'Page 23 — Version Two', text: 'The counterfeit was built from footage: every clip of Gavin the faceless thing could find, cut together into a person. It got the jacket right and the boxes right. It could not work out why anyone kept a friend who opened the wrong box half the time. That was the part it left out. That was the part that mattered.' },
   { id: 'lore24', title: 'Page 24 — Continue?', text: 'Every game that ever ended asked the same question, and most of the time nobody answered. The countdown reached zero and the world was put away. The Gaming Afterlife is where the unanswered ones go: half-finished runs, abandoned saves, players who stood up and never came back. The countdown is still running here. It just never reaches zero.' },
   { id: 'lore25', title: 'Page 25 — Level Twelve', text: 'There is a version of Colton who never stopped. Every fragment, every timeline, every power that was ever offered — he took it, and he kept taking it, until there were twelve triangles over his head and nobody left to fight. He did not lose. He finished. The Afterlife is where finished things wait, and he has been waiting a very long time for someone to play against.' },
+  { id: 'lore26', title: 'Page 26 — Fronts', text: 'When worlds are pulled into each other they do not blend. They touch at the edges, like slices of a pie, and each slice keeps its own sky, its own ground and its own rules. Where two slices meet there is a seam of light you can walk straight through. Everyone who lives in a slice assumes the slice next door is the invasion. They are usually right.' },
+  { id: 'lore27', title: 'Page 27 — The Variant Who Won', text: 'In one timeline, every fight went Colton\'s way. Every war, every rescue, every last-second save. It sounds like a good timeline. It was not: when there was nothing left to win, he went looking for other worlds to win in, and other Coltons to win with. They call him Prime. He has never once been told no and meant it.' },
 ];
 
 export const SECRETS = {
@@ -46,6 +48,7 @@ export const SECRETS = {
   journal: { title: "Brady's Journal", text: 'Day 1: the rubbing of the Hand on my map moved. Day 2: it moved again, toward Battle City. Toward the plaza. Day 3: it points at Colton. Every time. Day 4: found the temple. It found me first, I think. Note to self: bring a bigger flashlight. — B.', ach: 'secret_journal' },
   reel: { title: 'The Blooper Reel', text: 'A film can labelled BOX OFFICE — OUTTAKES, hidden behind the soundstage set. Take 1: the wrong box. Take 14: a chicken on set. Take 31: the couch did not break, so they used the couch take.', ach: 'secret_reel' },
   stash: { title: "Gavin's Stash", text: 'A box inside a box inside a box. At the bottom: a map of the Spored Universe with an X on the Queen\'s throne and the words "BIG FIRE?" crossed out three times, then written again, smaller.', ach: 'secret_stash' },
+  ceasefire: { title: 'The Ceasefire Table', text: 'A plain wooden table in the one seam nobody fights over. Two empty crates for chairs. On it, a sheet of paper headed TERMS, and underneath, in six different handwritings: "we stop if they stop" — six times. Nobody signed it. Somebody left a pen.', ach: 'secret_ceasefire' },
   gameover: { title: 'GAME OVER', text: 'A cracked screen on a ledge nobody was meant to reach, still showing the last thing a player saw: GAME OVER, in big friendly letters. Underneath, small: "Thank you for playing." Underneath that, scratched in by hand: "i wasn\'t finished."', ach: 'secret_gameover' },
 };
 
@@ -187,6 +190,25 @@ export const ACHIEVEMENTS = [
   { id: 'remember', name: 'Keep Everything', desc: 'Remember the erased memories.' },
   { id: 'release', name: 'Let It Go', desc: 'Release the erased memories.' },
   { id: 'chapter8', name: 'The Gaming Afterlife', desc: 'Complete Chapter 8.' },
+  { id: 'convergence', name: 'Where Worlds Collide', desc: 'Step into the Convergence.' },
+  { id: 'front_first', name: 'Hold the Line', desc: 'Capture a front.' },
+  { id: 'fronts_all', name: 'Six for Six', desc: 'Capture all six fronts.' },
+  { id: 'let_them_fight', name: 'Let Them Fight', desc: 'Watch one faction take down another.' },
+  { id: 'splicer', name: 'Seam Ripper', desc: 'Down a Reality Splicer.' },
+  { id: 'variants40', name: 'Not the Original', desc: 'Defeat 40 War Variants.' },
+  { id: 'omnigod', name: 'Ascension', desc: 'Become Omnipotent God.' },
+  { id: 'omni6', name: 'Halfway Up', desc: 'Reach Omnipotent God Level 6.' },
+  { id: 'omni12', name: 'Twelve Triangles', desc: 'Reach Omnipotent God Level 12.' },
+  { id: 'rewrite', name: 'Rewritten', desc: 'Use Reality Rewrite.' },
+  { id: 'banners', name: 'Flagless', desc: 'Break all three of Variant Prime\'s War Banners.' },
+  { id: 'engine_hit', name: 'Behind You', desc: 'Hit the overheated Reality Engine from behind.' },
+  { id: 'war', name: 'All Hands', desc: 'Reach the final phase against Variant Prime.' },
+  { id: 'converge_break', name: 'Divergence', desc: 'Break a Total Convergence.' },
+  { id: 'prime_boss', name: 'First Loss', desc: 'Defeat Variant Prime.' },
+  { id: 'recruit', name: 'Stand Down', desc: 'Spare Variant Prime and keep the engine running.' },
+  { id: 'break_engine', name: 'Out of Order', desc: 'Break the Reality Engine.' },
+  { id: 'reality_shards', name: 'Six Skies', desc: 'Find all six Reality Shards.' },
+  { id: 'chapter9', name: 'War of Realities', desc: 'Complete Chapter 9.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -203,5 +225,6 @@ export const ACHIEVEMENTS = [
   { id: 'secret_stash', name: 'Box in a Box', desc: "Find Gavin's stash in the Spored Universe.", secret: true },
   { id: 'secret_reel', name: 'Take 31', desc: 'Watch the blooper reel behind the soundstage.', secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
+  { id: 'secret_ceasefire', name: 'We Stop If They Stop', desc: 'Find the ceasefire table in the quiet seam.', secret: true },
   { id: 'secret_gameover', name: 'Thank You for Playing', desc: 'Find the GAME OVER screen nobody was meant to reach.', secret: true },
 ];
