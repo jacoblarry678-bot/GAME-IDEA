@@ -1,4 +1,4 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–7
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–8
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
@@ -81,6 +81,26 @@ Ancient Temple.
   rubber chicken and recharges faster) or smash it (+200 shards); or, after a
   betrayal, forgive Gavin (he stays) or send him home (his assist is gone,
   +250 shards).
+- **Chapter 8 — The Gaming Afterlife.** A triangle gate on the far west road
+  leads into the **Gaming Afterlife**, where finished games go: floating
+  platforms over a blue void (a fall costs a little health and puts you back
+  where you last stood), phase tiles that blink on a beat, bounce pads up to
+  hidden ledges and a CONTINUE? screen that never reaches zero. New enemies:
+  **Respawners** (beaten normally they leave a blue triangle and get back up
+  unless you break it; energy attacks or the new form erase them for good)
+  and **Pixel Wisps** (flying, they phase out). Colton finds five erased
+  memories (three guarded, two hidden), each replayed as a ghost scene, and
+  the Memory Core gives him the **Gaming Afterlife** form: keep holding T past
+  the Atomic Zero cue. It survives one lethal hit (an Extra Life), its
+  Triangle Blast marks enemies for +25% damage, and Respawners it beats stay
+  down. The chapter ends against **Alternate Omnipotent Colton**, whose crown
+  of white triangles grows from three to six to twelve (Omnipotent God Level
+  Twelve) and cuts the damage he takes; break the crown to make him mortal,
+  and interrupt his **Reality Rewrite** by breaking four triangles or stand on
+  a blue floor triangle when it lands. A seventh saved choice: remember the
+  memories (two Extra Lives per transformation) or release them (the form
+  drains 25% slower, +200 shards). How Chapter 7 ended decides whether Gavin
+  is there.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -91,8 +111,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2–7. Other worlds, the
-rest of the playable roster, higher transformations, Chapters 8–12 and
+vertical-slice list works, and so do Chapters 2–8. Other worlds, the
+rest of the playable roster, higher transformations, Chapters 9–12 and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -263,6 +283,7 @@ node tools/e2e4.mjs     # Chapter 4: draft gate, rendering, Nulls, rescues + ass
 node tools/e2e5.mjs     # Chapter 5: temple gate, lantern glyphs, hidden chambers, mirrors + seal, guardians, Grasping Hands, Corrupted Brady, choice, Sunflare, Devil's Grasp
 node tools/e2e6.mjs     # Chapter 6: spore gate, SPORES + springs, burning, Sporelings, cocoon + Gavin, bounce caps, root locks, Cap Knights, Fungus Queen, choice, Mystery Box
 node tools/e2e7.mjs     # Chapter 7: painted door, trust moments, Wind-up Bots, mimics + keycard, belt rescue, BOX OFFICE (wheel, buzzer, shell game, anvils), both branches, choices
+node tools/e2e8.mjs     # Chapter 8: triangle gate, void falls, Respawners + triangles, Wisps, memory replays, Memory Core, Afterlife form (Extra Life, marks), Omnipotent Colton (crown, mortal, Level Twelve, Rewrite), both choices
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

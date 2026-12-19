@@ -462,6 +462,7 @@ export class Fractured {
     if (inside && g.temple?.inside) g.temple.setZone('city');
     if (inside && g.spored?.inside) g.spored.setZone('city');
     if (inside && g.shorts?.inside) g.shorts.setZone('city');
+    if (inside && g.afterlife?.inside) g.afterlife.setZone('city');
     this.zone = to;
     this.group.visible = inside;
     g.city.group.visible = !inside;
@@ -528,7 +529,7 @@ export class Fractured {
   // ---------------------------------------------------------------- per frame
   update(dt) {
     const g = this.g, t = g.time;
-    this.cityGate.visible = !!g.unlocks.fractured && !this.inside && !g.temple?.inside && !g.forgotten?.inside && !g.spored?.inside && !g.shorts?.inside;
+    this.cityGate.visible = !!g.unlocks.fractured && !this.inside && !g.temple?.inside && !g.forgotten?.inside && !g.spored?.inside && !g.shorts?.inside && !g.afterlife?.inside;
     if (this.cityGate.visible) { this.cityGate.userData.swirl.rotation.z -= dt * 1.5; if (Math.random() < dt * 6) g.fx.aura(GATE_CITY, 1.8, 0xb04cff, 1, { h: 5, rise: 1 }); }
     if (!this.inside) return;
     const pl = g.player;

@@ -276,7 +276,7 @@ await until(() => window.__battles.state === 'modal' && /CHAPTER 7 COMPLETE/.tes
 check('chapter 7 end card', await ev(() => window.__battles.profile.data.chapter7Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 7 COMPLETE/.test(await modalText()) && /Re-tooled the Box Press/.test(await modalText()));
 check('achievements: chapter7, rig_box', (await ach('chapter7')) && (await ach('rig_box')));
 await S('c7-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: Gavin at the camp, the way home open', await ev(() => { const g = window.__battles.game, S = g.shorts; return window.__battles.state === 'playing' && S.inside && !S.locked && !g.boss && S.npcState.gavin === 'camp' && g.secrets.items.find((i) => i.id === 'shortsGateHome').active(); }));
 

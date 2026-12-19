@@ -17,6 +17,8 @@ function scaleDamage(game, attacker, target, dmg, type) {
   // level scaling, then Bryar's workshop upgrades (energy vs physical)
   if (attacker?.team === 'hero') dmg *= d.dmgDealt * (attacker.dmgMul || 1) * ((type === 'energy' ? attacker.energyMul : attacker.meleeMul) || 1);
   if (target.team === 'hero') dmg *= d.dmgTaken;
+  // Gaming Afterlife: a Triangle Blast marks its target (+25% damage taken)
+  if (attacker?.team === 'hero' && target.markUntil > game.time) dmg *= 1.25;
   return Math.round(dmg);
 }
 

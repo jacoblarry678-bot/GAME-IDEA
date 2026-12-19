@@ -20,10 +20,10 @@ export class Projectiles {
       pos: o.pos.clone(), vel: o.vel.clone(), yaw: 0, team: o.team, owner: o.owner, dmg: o.dmg, radius: o.radius ?? 0.35,
       life: o.life ?? 3, color: o.color ?? 0x5aa8ff, explode: o.explode ?? 0, destroy: o.destroy ?? 0, pierce: !!o.pierce,
       knock: o.knock ?? 4, launch: o.launch ?? 0, homing: o.homing ?? 0, target: o.target || null, portalCd: 0, hit: new Set(),
-      parryable: o.parryable !== false, kind: o.kind || 'orb', size: o.size ?? 0.35, gravity: o.gravity ?? 0, spin: 0, shooter: o.owner, onEnd: o.onEnd || null,
+      parryable: o.parryable !== false, kind: o.kind || 'orb', size: o.size ?? 0.35, gravity: o.gravity ?? 0, spin: 0, shooter: o.owner, onEnd: o.onEnd || null, mark: !!o.mark,
     };
     const mat = new THREE.MeshBasicMaterial({ color: p.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-    const core = new THREE.Mesh(p.kind === 'shard' ? octaGeo : sphereGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const core = new THREE.Mesh(p.kind === 'shard' || o.tri ? octaGeo : sphereGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
     const glow = new THREE.Mesh(sphereGeo, mat);
     core.scale.setScalar(p.size * 0.45);
     if (p.kind === 'shard') core.scale.set(p.size * 0.3, p.size * 0.3, p.size * 0.9);
@@ -81,7 +81,7 @@ export class Projectiles {
           }
           p.hit.add(t.id);
           const dir = p.vel.clone().setY(0).normalize();
-          applyHit(g, p.owner, t, { dmg: p.dmg, knock: p.knock, launch: p.launch, type: 'energy', poise: p.dmg * 1.2, flash: p.color }, dir);
+          applyHit(g, p.owner, t, { dmg: p.dmg, knock: p.knock, launch: p.launch, type: 'energy', poise: p.dmg * 1.2, flash: p.color, mark: p.mark }, dir);
           if (!p.pierce) { dead = true; break; }
         }
       }

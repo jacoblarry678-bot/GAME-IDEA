@@ -21,6 +21,8 @@ const LORE_SPOTS = {
   lore20: [386, 11.3, 450], lore21: [470, 22.3, 398],
   // Chapter 7: the Animated Shorts Universe (zone origin x -420 z 420, floor y 10)
   lore22: [-486, 11.3, 474], lore23: [-390, 11.3, 346],
+  // Chapter 8: the Gaming Afterlife (zone origin x -420 z -420, platform tops y 30)
+  lore24: [-372, 31.3, -380], lore25: [-437, 31.3, -529],
 };
 
 function canvasTex(w, h, draw) {

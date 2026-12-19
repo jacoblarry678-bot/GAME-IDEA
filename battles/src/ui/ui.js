@@ -370,7 +370,7 @@ export class UI {
       e.bossBar.classList.toggle('shield', !!b.shielded);
       const vul = b.state === 'stunned' || b.state === 'fallen' ? ' — VULNERABLE' : '';
       if (b.isElite) e.bossPh.textContent = b.alive ? (b.hudText ?? `ECHO${b.guardBroken > 0 ? ' — GUARD BROKEN' : ''}${vul}`) : 'DESTABILISED';
-      else if (b.kind === 'raylee' || b.kind === 'zero' || b.kind === 'sandking') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
+      else if (b.kind === 'raylee' || b.kind === 'zero' || b.kind === 'sandking' || b.kind === 'omni') e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''} — ${b.subtitle}${vul}` : 'DEFEATED';
       else e.bossPh.textContent = b.alive ? `PHASE ${['I', 'II', 'III'][b.phase - 1] || ''}${b.shielded ? ' — SHIELDED' : ''}${vul}` : 'DEFEATED';
     }
     // prompt

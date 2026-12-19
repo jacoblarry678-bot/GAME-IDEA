@@ -13,7 +13,7 @@
  */
 export const ROSTER = [
   { id: 'colton', name: 'Colton Benton', style: 'Transformations, portals and reality manipulation', status: 'playable', look: 'colton',
-    detail: 'Light/heavy combos, aerial strings, charged launcher and breaker, portal blink and portal pairs, energy blasts, perfect dodge, parry and counter, Maximum Power, two ultimates and a team combo.' },
+    detail: 'Light/heavy combos, aerial strings, charged launcher and breaker, portal blink and portal pairs, energy blasts, perfect dodge, parry and counter, Maximum Power, Atomic Zero, Corrupted Colton (Chapter 3), the Gaming Afterlife form (Chapter 8: an Extra Life, Triangle Blast marks and Afterlife Overdrive), two ultimates and a team combo.' },
   { id: 'isaiah', name: 'Isaiah Cox', style: 'Energy manipulation and powerful defensive abilities', status: 'playable', look: 'isaiah',
     detail: 'AI companion in Chapter 1; playable from Chapter 2 (press C to switch). Shield-bash combos, a parry that refills energy, Barrier Dome (destroys projectiles, halves damage inside), homing Energy Volley, Overcharge and the Bastion Nova ultimate.' },
   { id: 'ezra', name: 'Ezra', style: 'Reality corruption and dimensional abilities', status: 'boss', look: 'ezra',
@@ -36,6 +36,8 @@ export const ROSTER = [
     detail: 'Went after PLAYER_UNKNOWN alone in Chapter 6 and ended up in a cocoon in the Spored Universe. Friend assist (key 6) — Mystery Box: confetti, snacks, a spring, a cardboard decoy… or a rubber chicken. In Chapter 7 a counterfeit of him shows up in the Animated Shorts Universe, and whether he stays on your side depends on how much he trusts you: if he does not, he hosts the final show himself as Gavin, Unboxed (prize wheel, shell game, anvils). Not yet playable.' },
   { id: 'gavinfake', name: 'Gavin™ — the Counterfeit', style: 'Same great boxes, now with a faceless partner', status: 'boss', look: 'gavinFake',
     detail: 'An original character: a copy of Gavin cut together from footage by PLAYER_UNKNOWN in the Animated Shorts Universe. The Chapter 7 boss if Gavin trusts you: a game-show host with a prize wheel (buzz it onto STUN! or OOPS!), a shell game and an anvil finale.' },
+  { id: 'omnicolton', name: 'Alternate Omnipotent Colton', style: 'Omnipotent God Level Twelve: dimensional distortion and reality manipulation', status: 'boss', look: 'omniColton',
+    detail: 'An original take on a version of Colton who took every power he was ever offered and never stopped. The Chapter 8 boss on the Throne of Triangles: his crown of glowing white triangles grows from three to six to twelve, and every triangle makes him harder to hurt. Break the crown (one hit per triangle, parries, poise breaks) to make him mortal; interrupt his Reality Rewrite by breaking four triangles, or stand on a floor triangle when it lands.' },
   { id: 'fungusqueen', name: 'The Fungus Queen', style: 'Spores, roots and the Great Bloom', status: 'boss', look: 'fungusQueen',
     detail: 'An original character: the gardener of the Spored Universe, who keeps everything "safe" by putting it to sleep. The Chapter 6 boss: rooted and fed by three Spore Hearts, then walking with a cap that turns light hits, then channelling the Great Bloom. Burn her heart, or cure her.' },
   { id: 'zander', name: 'Zander Story', style: 'Maximum Strength and environmental interaction', status: 'echo', look: 'zander',
@@ -73,11 +75,11 @@ export const STATUS_LABEL = {
   secret: 'Secret — not in this build',
 };
 
-/** Worlds for the Multiverse screen. Battle City, the first part of the Fractured Multiverse, the Forgotten Dimension and the Ancient Temple exist in this build. */
+/** Worlds for the Multiverse screen. Entries with available: true exist in this build (Battle City and the six chapter worlds). */
 export const WORLDS = [
   { id: 'battlecity', name: 'Battle City', desc: 'One district of the city: streets, rooftops, the plaza, a construction site, a park — fully destructible — and Bryar\'s underground workshop.', available: true },
   { id: 'original', name: 'The Original World', desc: 'A nostalgic take on the early Battles universe.', available: false },
-  { id: 'afterlife', name: 'The Gaming Afterlife', desc: 'Floating platforms, glowing blue triangles and forgotten memories.', available: false },
+  { id: 'afterlife', name: 'The Gaming Afterlife', desc: 'Where finished games go: floating platforms over a blue void, phase tiles that blink on a beat, a Hall of Saves, a CONTINUE? screen that never reaches zero, the Memory Core and the Throne of Triangles. Respawners, Pixel Wisps and five erased memories.', available: true },
   { id: 'spored', name: 'The Spored Universe', desc: 'An abandoned world consumed by enormous fungal structures: the Sporewood and its drifting spore clouds, a wall of mycelium only fire burns, the Cocoon Hollow, the Canopy of shelf fungi and bounce caps, and the Queen\'s Garden. Lumen Springs wash the spores off.', available: true },
   { id: 'fractured', name: 'The Fractured Multiverse', desc: 'A shifting landscape of destroyed timelines. In this build: its first stretch — seven floating islands of broken seconds (a frozen fight, an endless fire, a grey street, a door graveyard, a quiet bench) around the Zero Point.', available: true },
   { id: 'temple', name: 'The Ancient Temple', desc: 'The original resting place of the Devil\'s Hand: a dark Hall of Glyphs read by lantern light, four hidden chambers behind cracked walls, a Gallery of Mirrors that bends sunlight to a seal, the Guardian Court and the Sanctum of the Hand.', available: true },

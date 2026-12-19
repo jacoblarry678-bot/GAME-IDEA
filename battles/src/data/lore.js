@@ -26,6 +26,8 @@ export const LORE = [
   { id: 'lore21', title: 'Page 21 — The Gardener', text: 'The Queen was not always a queen. The first spores grew around someone who was trying to save a single plant during a drought. The fungus kept her alive by keeping her company. Now she keeps everything alive the same way, whether it wants to be kept or not.' },
   { id: 'lore22', title: 'Page 22 — Cartoon Division', text: 'In the Animated Shorts Universe, Ezra Industries makes exactly one product: boxes. Nobody remembers ordering them. Nobody remembers signing for them. They arrive anyway, stacked in lots, each with a question mark, each one very slightly breathing. The paperwork says "QUALITY CONTROL: GAVIN". Gavin has never been to this world.' },
   { id: 'lore23', title: 'Page 23 — Version Two', text: 'The counterfeit was built from footage: every clip of Gavin the faceless thing could find, cut together into a person. It got the jacket right and the boxes right. It could not work out why anyone kept a friend who opened the wrong box half the time. That was the part it left out. That was the part that mattered.' },
+  { id: 'lore24', title: 'Page 24 — Continue?', text: 'Every game that ever ended asked the same question, and most of the time nobody answered. The countdown reached zero and the world was put away. The Gaming Afterlife is where the unanswered ones go: half-finished runs, abandoned saves, players who stood up and never came back. The countdown is still running here. It just never reaches zero.' },
+  { id: 'lore25', title: 'Page 25 — Level Twelve', text: 'There is a version of Colton who never stopped. Every fragment, every timeline, every power that was ever offered — he took it, and he kept taking it, until there were twelve triangles over his head and nobody left to fight. He did not lose. He finished. The Afterlife is where finished things wait, and he has been waiting a very long time for someone to play against.' },
 ];
 
 export const SECRETS = {
@@ -44,6 +46,7 @@ export const SECRETS = {
   journal: { title: "Brady's Journal", text: 'Day 1: the rubbing of the Hand on my map moved. Day 2: it moved again, toward Battle City. Toward the plaza. Day 3: it points at Colton. Every time. Day 4: found the temple. It found me first, I think. Note to self: bring a bigger flashlight. — B.', ach: 'secret_journal' },
   reel: { title: 'The Blooper Reel', text: 'A film can labelled BOX OFFICE — OUTTAKES, hidden behind the soundstage set. Take 1: the wrong box. Take 14: a chicken on set. Take 31: the couch did not break, so they used the couch take.', ach: 'secret_reel' },
   stash: { title: "Gavin's Stash", text: 'A box inside a box inside a box. At the bottom: a map of the Spored Universe with an X on the Queen\'s throne and the words "BIG FIRE?" crossed out three times, then written again, smaller.', ach: 'secret_stash' },
+  gameover: { title: 'GAME OVER', text: 'A cracked screen on a ledge nobody was meant to reach, still showing the last thing a player saw: GAME OVER, in big friendly letters. Underneath, small: "Thank you for playing." Underneath that, scratched in by hand: "i wasn\'t finished."', ach: 'secret_gameover' },
 };
 
 export const ACHIEVEMENTS = [
@@ -165,6 +168,25 @@ export const ACHIEVEMENTS = [
   { id: 'forgive', name: 'Second Chance', desc: 'Forgive Gavin.' },
   { id: 'exile', name: 'Lid On', desc: 'Send Gavin home.' },
   { id: 'chapter7', name: 'Betrayal', desc: 'Complete Chapter 7.' },
+  // Chapter 8
+  { id: 'afterlife', name: 'Insert Coin', desc: 'Step into the Gaming Afterlife.' },
+  { id: 'phase_walk', name: 'On the Beat', desc: 'Cross the phase tiles from the Menu to the Hall of Saves without falling.' },
+  { id: 'erased', name: 'No Continues', desc: 'Erase 10 Respawners for good.' },
+  { id: 'tri_break', name: 'Respawn Denied', desc: 'Break the triangle a Respawner leaves behind.' },
+  { id: 'wisps', name: 'Pixel Perfect', desc: 'Defeat 15 Pixel Wisps.' },
+  { id: 'memories_all', name: 'Total Recall', desc: 'Find all five memory fragments.' },
+  { id: 'lives', name: 'Extra Extra', desc: 'Collect all six 1UPs.' },
+  { id: 'continue_yes', name: 'Continue? Yes', desc: 'Answer the CONTINUE? screen before it runs out.' },
+  { id: 'afterlife_form', name: 'Second Life', desc: 'Become the Gaming Afterlife form.' },
+  { id: 'extra_life', name: 'Not Yet', desc: 'Survive a lethal hit with an Extra Life.' },
+  { id: 'mortal', name: 'Crown Breaker', desc: 'Break Omnipotent Colton\'s crown and make him mortal.' },
+  { id: 'level12', name: 'Level Twelve', desc: 'See all twelve triangles.' },
+  { id: 'interrupt', name: 'Edit Rejected', desc: 'Interrupt a Reality Rewrite.' },
+  { id: 'sheltered8', name: 'Safe Space', desc: 'Survive a Reality Rewrite on a floor triangle.' },
+  { id: 'omni_boss', name: 'Finished', desc: 'Defeat Alternate Omnipotent Colton.' },
+  { id: 'remember', name: 'Keep Everything', desc: 'Remember the erased memories.' },
+  { id: 'release', name: 'Let It Go', desc: 'Release the erased memories.' },
+  { id: 'chapter8', name: 'The Gaming Afterlife', desc: 'Complete Chapter 8.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -181,4 +203,5 @@ export const ACHIEVEMENTS = [
   { id: 'secret_stash', name: 'Box in a Box', desc: "Find Gavin's stash in the Spored Universe.", secret: true },
   { id: 'secret_reel', name: 'Take 31', desc: 'Watch the blooper reel behind the soundstage.', secret: true },
   { id: 'secret_lore', name: 'Archivist', desc: 'Collect every lore page.', secret: true },
+  { id: 'secret_gameover', name: 'Thank You for Playing', desc: 'Find the GAME OVER screen nobody was meant to reach.', secret: true },
 ];

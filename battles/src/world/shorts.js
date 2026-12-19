@@ -841,6 +841,7 @@ export class Shorts {
       if (g.forgotten.inside) g.forgotten.setZone('city');
       if (g.temple?.inside) g.temple.setZone('city');
       if (g.spored?.inside) g.spored.setZone('city');
+      if (g.afterlife?.inside) g.afterlife.setZone('city');
       this.ensureNpcs();
       if (g.mode === 'freeroam' && this.zone !== 'shorts') this.restockBoxes();
     }
@@ -926,7 +927,7 @@ export class Shorts {
   // ---------------------------------------------------------------- per frame
   update(dt) {
     const g = this.g, t = g.time;
-    this.cityGate.visible = !!g.unlocks.shorts && !this.inside && !g.fractured.inside && !g.forgotten.inside && !g.temple?.inside && !g.spored?.inside && !g.lab.inside;
+    this.cityGate.visible = !!g.unlocks.shorts && !this.inside && !g.fractured.inside && !g.forgotten.inside && !g.temple?.inside && !g.spored?.inside && !g.lab.inside && !g.afterlife?.inside;
     if (this.cityGate.visible) { this.cityGate.userData.fill.material.opacity = 0.2 + 0.15 * Math.sin(t * 2); if (Math.random() < dt * 4) g.fx.aura(GATE_CITY_SH, 1.4, 0xb04cff, 1, { h: 4, rise: 0.6 }); }
     if (this.cityGavin?.rig.root.visible) { const c = this.cityGavin; c.rig.pose((P[c.pose] || P.idle)(t + c.ph), 8); c.rig.update(dt); }
     if (!this.inside) { g.atmo.shorts = 0; return; }

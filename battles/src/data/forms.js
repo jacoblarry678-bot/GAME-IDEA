@@ -1,6 +1,6 @@
 /**
  * Colton's transformations. Only forms with `playable: true` exist in this
- * build (Base, Maximum Power, Atomic Zero, Corrupted Colton); the rest are listed in the
+ * build (Base, Maximum Power, Atomic Zero, Corrupted Colton, Gaming Afterlife); the rest are listed in the
  * Transformation Archive as not yet built.
  */
 export const FORMS = {
@@ -27,6 +27,12 @@ export const FORMS = {
     speed: 1.34, dmg: 2.15, jump: 1.42, armor: 55, drain: 0, hpDrain: 2.4, color: 0xb04cff, glow: 4.4, hair: 0xc070ff,
     desc: 'The corrupted fragment Colton kept from the Zero Point. Corrupted Colton hits harder than Atomic Zero, but it feeds on him instead of on energy: it burns his health every second and gives a little back for every hit he lands. Energy recharges normally in this form. If his health falls too low, the corruption throws him out.',
     traits: ['+115% damage, +34% speed', 'Heavy super armour', 'Burns 2.4% of max health per second instead of energy', 'Lifesteal: landed hits heal 18% of their damage', 'Void Pulse: landed hits set off a small corrupted shock', 'Void Blast: a three-way spread of corrupted blasts (30 energy)', 'Ultimate: Corrupted Overdrive', 'Reverts on its own below 15% health (exhausted 8 s)', 'Enter: hold T while in Atomic Zero, with at least 35% health. Unlocked by keeping the corrupted fragment at the end of Chapter 3'],
+  },
+  afterlife: {
+    id: 'afterlife', name: 'Gaming Afterlife', playable: true, chapter: 8,
+    speed: 1.32, dmg: 1.8, jump: 1.5, armor: 45, drain: 7.5, color: 0x38b6ff, glow: 4.2, hair: 0x8fd8ff,
+    desc: 'The form the Gaming Afterlife gave back to Colton: glowing blue triangles, and the rules of a game nobody plays any more. It is not the strongest form, but it is the hardest to finish off — once per transformation, a hit that would knock him out spends an Extra Life instead. It burns energy faster than Maximum Power, and its blasts leave enemies marked so they take more damage.',
+    traits: ['+80% damage, +32% speed, the highest jumps', 'Heavy super armour', 'EXTRA LIFE: once per transformation, a hit that would knock you out leaves you at 35% health instead', 'Triangle Blast: two piercing blue triangles that MARK what they hit (+25% damage taken for 6 s)', 'Respawners you defeat in this form stay down', 'Ultimate: Afterlife Overdrive', 'Drains 7.5 energy/s; at zero energy it collapses and leaves you exhausted', 'Enter: keep holding T past Atomic Zero (about one second) from Base Form or Maximum Power. Unlocked in Chapter 8'],
   },
 };
 

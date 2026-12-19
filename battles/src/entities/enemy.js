@@ -240,7 +240,7 @@ export class Enemy extends Actor {
         const from = this.center;
         const to = this.target.center.add(this.target.vel.clone().multiplyScalar(0.25));
         const dir = to.sub(from).normalize();
-        g.projectiles.spawn({ pos: from.addScaledVector(dir, 0.8), vel: dir.multiplyScalar(24), team: 'enemy', owner: this, dmg: A.dmg, radius: 0.35, size: 0.4, life: 3, color: 0xff4fd8, knock: 4 });
+        g.projectiles.spawn({ pos: from.addScaledVector(dir, 0.8), vel: dir.multiplyScalar(A.boltSpeed || 24), team: 'enemy', owner: this, dmg: A.dmg, radius: 0.35, size: 0.4, life: 3, color: A.color || 0xff4fd8, knock: 4, tri: !!A.tri });
         g.audio.play('bolt', { at: this.pos });
       }
     } else if (a.kind === 'charge') {

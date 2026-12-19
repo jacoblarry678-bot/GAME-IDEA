@@ -126,6 +126,27 @@ const HOST_MOTIF = [
   [[0, 77, 2], [2, 76, 2], [4, 74, 2], [6, 71, 2], [8, 72, 4], [12, 66, 4]],
   [[0, 67, 4], [4, 72, 12]],
 ];
+// Chapter 8: a slow chiptune lullaby for the Afterlife, and a hymn that keeps adding voices for Omnipotent Colton
+const AFTER_MOTIF = [
+  [[0, 74, 4], [4, 77, 4], [8, 81, 6], [14, 79, 2]],
+  [[0, 77, 8], [8, 74, 8]],
+  [[0, 74, 4], [4, 77, 4], [8, 82, 6], [14, 81, 2]],
+  [[0, 79, 8], [8, 77, 4], [12, 76, 4]],
+  [[0, 74, 4], [4, 77, 4], [8, 81, 4], [12, 84, 4]],
+  [[0, 82, 6], [6, 81, 2], [8, 79, 8]],
+  [[0, 77, 4], [4, 76, 4], [8, 74, 4], [12, 72, 4]],
+  [[0, 74, 16]],
+];
+const OMNI_MOTIF = [
+  [[0, 69, 4], [4, 74, 4], [8, 76, 4], [12, 77, 4]],
+  [[0, 76, 8], [8, 74, 8]],
+  [[0, 69, 4], [4, 74, 4], [8, 77, 4], [12, 81, 4]],
+  [[0, 79, 12], [12, 77, 4]],
+  [[0, 81, 4], [4, 82, 4], [8, 81, 4], [12, 77, 4]],
+  [[0, 79, 4], [4, 77, 4], [8, 76, 8]],
+  [[0, 74, 4], [4, 76, 4], [8, 77, 4], [12, 73, 4]],
+  [[0, 74, 16]],
+];
 const QUEEN_MOTIF = [
   [[0, 69, 6], [6, 72, 2], [8, 76, 4], [12, 75, 4]],
   [[0, 72, 6], [6, 71, 2], [8, 69, 8]],
@@ -366,6 +387,34 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 0.9 }),
   },
+  // ---------------- Chapter 8 ----------------
+  afterlife: {
+    title: 'Continue? (The Gaming Afterlife)', bpm: 84,
+    chords: [chord(50), chord(58, 'M'), chord(53, 'M'), chord(57)],
+    melody: AFTER_MOTIF, arp: { rate: 2, oct: 24 }, bassRate: 8, hats: '................',
+    mix: (f) => ({ pad: 1, bass: 0.5, arp: 0.55, lead: 0.6, drums: 0.08 + f.intensity * 0.4, power: 0, choir: 0.5 }),
+  },
+  omni1: {
+    title: 'Omnipotent — I. Level Three', bpm: 132,
+    chords: [chord(50), chord(58, 'M'), chord(55), chord(57, 'M')],
+    melody: OMNI_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true, choirBars: [0, 4],
+    kick: 'x.......x.x.....', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 1, bass: 1, arp: 0.6, drums: 0.9, power: 0.5, lead: 0.85, choir: f.maxpower ? 0.7 : 0.5 }),
+  },
+  omni2: {
+    title: 'Omnipotent — II. Level Six', bpm: 144,
+    chords: [chord(50), chord(53, 'M'), chord(55), chord(52, 'M')],
+    melody: shift(OMNI_MOTIF, -12), arp: { rate: 1, oct: 12, random: true }, bassRate: 2, toms: true, glitch: true, choirBars: [0, 2, 4, 6],
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.85, drums: 1, power: 0.85, lead: 0.65, choir: 0.75 }),
+  },
+  omni3: {
+    title: 'Omnipotent — III. Level Twelve', bpm: 156,
+    chords: [chord(50), chord(58, 'M'), chord(60, 'M'), chord(57, 'M')],
+    melody: shift(OMNI_MOTIF, 5), arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -404,6 +453,10 @@ export const GALLERY = [
   { id: 'gavin1', track: 'gavin1', flags: {} },
   { id: 'gavin2', track: 'gavin2', flags: {} },
   { id: 'gavin3', track: 'gavin3', flags: {} },
+  { id: 'afterlife', track: 'afterlife', flags: { intensity: 0.3 } },
+  { id: 'omni1', track: 'omni1', flags: {} },
+  { id: 'omni2', track: 'omni2', flags: {} },
+  { id: 'omni3', track: 'omni3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

@@ -93,6 +93,7 @@ export class App {
     if (chapter >= 5) c.king = saved.king || 'seal';
     if (chapter >= 6) c.hand = saved.hand || 'destroy';
     if (chapter >= 7) c.queen = saved.queen || 'burn';
+    if (chapter >= 8) { c.ch7 = saved.ch7 || 'rig'; c.gavin = saved.gavin || (c.ch7 === 'forgive' || c.ch7 === 'exile' ? 'betrayed' : 'loyal'); }
     return c;
   }
   newGame(chapter = 1, choices = null) {
@@ -210,6 +211,14 @@ export class App {
         ['Chapter 7 choice', { rig: 'Re-tooled the Box Press', smash: 'Smashed the Box Press', forgive: 'Forgave Gavin', exile: 'Sent Gavin home' }[c7] || '—'],
         ['Overdue Notices', `${g.shorts.noticesFound} / 6`],
         ['Wheel buzzes that paid off (all time)', p.stats.wheelWins || 0], ['Couch hits (all time)', p.stats.couchHits || 0]);
+    }
+    if (ch === 8) {
+      const c7 = g.choices?.ch7, c8 = g.choices?.ch8;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 7 ending', { rig: 'Re-tooled the Box Press', smash: 'Smashed the Box Press', forgive: 'Forgave Gavin', exile: 'Sent Gavin home' }[c7] || '—'],
+        ['Chapter 8 choice', c8 === 'remember' ? 'Remembered everything' : c8 === 'release' ? 'Let the memories go' : '—'],
+        ['Memory fragments', `${g.afterlife.memsFound} / 5`], ['1UPs', `${g.afterlife.livesFound} / 6`],
+        ['Respawners erased (all time)', p.stats.respawnersErased || 0], ['Extra Lives spent (all time)', p.stats.extraLives || 0]);
     }
     this.menus.endCard(stats, ch);
   }

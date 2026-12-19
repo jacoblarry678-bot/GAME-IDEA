@@ -9,6 +9,7 @@ import { CH4_STEPS, CH4_RESUME } from './chapter4.js';
 import { CH5_STEPS, CH5_RESUME } from './chapter5.js';
 import { CH6_STEPS, CH6_RESUME } from './chapter6.js';
 import { CH7_STEPS, CH7_RESUME } from './chapter7.js';
+import { CH8_STEPS, CH8_RESUME } from './chapter8.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const L = LANDMARKS;
@@ -56,7 +57,7 @@ export class Mission {
     this.S.update?.(this, this.g, dt);
   }
 
-  event(name) { this.S.on?.[name]?.(this, this.g); }
+  event(name, arg) { this.S.on?.[name]?.(this, this.g, arg); }
   onRespawn() { this.S.respawn?.(this, this.g); }
 
   checkpoint() {
@@ -271,4 +272,5 @@ export const CHAPTERS = {
   5: { title: 'Chapter 5 — The Devil\'s Hand', steps: CH5_STEPS, resume: CH5_RESUME, first: 'c5_open', fallback: 'c5_gate' },
   6: { title: 'Chapter 6 — The Spored World', steps: CH6_STEPS, resume: CH6_RESUME, first: 'c6_open', fallback: 'c6_gate' },
   7: { title: 'Chapter 7 — Betrayal', steps: CH7_STEPS, resume: CH7_RESUME, first: 'c7_open', fallback: 'c7_gate' },
+  8: { title: 'Chapter 8 — The Gaming Afterlife', steps: CH8_STEPS, resume: CH8_RESUME, first: 'c8_open', fallback: 'c8_gate' },
 };
