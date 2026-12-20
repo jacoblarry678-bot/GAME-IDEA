@@ -323,7 +323,7 @@ export class UI {
     for (const r0 of pl.abilityRows(g)) {
       // Chapter 10: a forgotten ability shows FORGOTTEN and its countdown
       const lost = fg?.has(r0.id);
-      const r = lost ? { ...r0, off: true, ready: false, label: 'FORGOTTEN', cost: `${Math.ceil(fg.t[r0.id])}s` } : r0;
+      const r = lost ? { ...r0, off: true, ready: false, label: 'FORGOTTEN', cost: fg.src[r0.id] === 'fading' ? 'FADED' : `${Math.ceil(fg.t[r0.id])}s` } : r0;
       A[r.id].el.classList.toggle('forgot', !!lost);
       if (!lost && r0.cost == null && A[r.id].cost.textContent) A[r.id].cost.textContent = '';
       setAb(r.id, r);
@@ -333,7 +333,7 @@ export class UI {
     const fl2 = fg?.list() || [];
     e.forgot.classList.toggle('hidden', !fl2.length);
     e.assists.classList.toggle('forgot', !!fg?.has('assist'));
-    if (fl2.length) { const t = 'FORGOTTEN: ' + fl2.map((f) => `${f.name.toUpperCase()} ${Math.ceil(f.t)}s`).join(' · '); if (e.forgot.textContent !== t) e.forgot.textContent = t; }
+    if (fl2.length) { const t = 'FORGOTTEN: ' + fl2.map((f) => `${f.name.toUpperCase()} ${f.faded ? '(faded)' : Math.ceil(f.t) + 's'}`).join(' · '); if (e.forgot.textContent !== t) e.forgot.textContent = t; }
     const c = g.companion;
     const sw = g.party?.blocked();
     A.switch.el.classList.toggle('hidden', !g.unlocks.switch);

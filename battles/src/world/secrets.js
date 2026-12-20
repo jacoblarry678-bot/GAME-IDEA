@@ -27,6 +27,7 @@ const LORE_SPOTS = {
   lore26: [430, 9.3, -342], lore27: [406, 9.3, -432],
   // Chapter 10: the Lost Save (zone origin x 0 z 470, floor y 0; by the camp; under the lamp on the Last Day plaza)
   lore28: [9, 1.3, 548], lore29: [10, 1.3, 365],
+  lore30: [-34, 437.3, 28], lore31: [2.6, 412.3, 89.4],
 };
 
 function canvasTex(w, h, draw) {

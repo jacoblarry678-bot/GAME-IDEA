@@ -459,5 +459,8 @@ export const CHARACTER_LOOKS = {
   attractGhost: { skin: 0x7affd8, hair: 0x2a8a7a, hairStyle: 'spiky', top: 0x2a6a8a, shirt: 0x14303a, openJacket: true, pants: 0x1e3a4a, shoes: 0xe0fff8, accent: 0xffe04a, eye: 0xffffff, hood: true },
   faceless: { skin: 0xdcdce2, hairStyle: 'none', top: 0xe4e4ea, shirt: 0xd0d0d8, pants: 0xc4c4cc, shoes: 0xd0d0d0, accent: 0xffffff, eye: 0xdcdce2 },
   hollowCitizen: { skin: 0xbcbcc0, hair: 0xa0a0a6, hairStyle: 'short', top: 0xc4c4c8, shirt: 0xb0b0b4, pants: 0x9a9aa0, shoes: 0xaaaaaa, accent: 0xdddddd, eye: 0xeeeeee },
+  // Chapter 11 (original designs): the Limit and the Ascent's Hollow Crowns
+  limit: { skin: 0xf2ead8, headShape: 'tri', hairStyle: 'none', top: 0xf6f0e0, shirt: 0xe8dcc0, coat: 0xfaf4e4, pants: 0xe2d6bc, shoes: 0xffd98a, accent: 0xffd98a, eye: 0xffffff, gloves: 0xffd98a, crown: 0xffd98a, scale: 1.55, build: { shoulders: 1.2, torso: 1.1, limbs: 1.14 } },
+  hollowCrown: { skin: 0xd8dcea, headShape: 'round', hairStyle: 'none', top: 0xc8cce0, shirt: 0xb8bcd0, coat: 0xd0d4e6, pants: 0xb0b4c8, shoes: 0xc8ccd8, accent: 0xffd98a, eye: 0xffffff, gloves: 0xd8dcea, build: { shoulders: 1.08, limbs: 1.04 } },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },
 };

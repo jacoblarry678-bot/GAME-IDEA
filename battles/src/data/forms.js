@@ -1,6 +1,6 @@
 /**
  * Colton's transformations. Only forms with `playable: true` exist in this
- * build (Base, Maximum Power, Atomic Zero, Corrupted Colton, Gaming Afterlife, Omnipotent God); the rest are listed in the
+ * build (Base, Maximum Power, Atomic Zero, Corrupted Colton, Gaming Afterlife, Omnipotent God, Forgotten God); the rest are listed in the
  * Transformation Archive as not yet built.
  */
 export const FORMS = {
@@ -40,6 +40,12 @@ export const FORMS = {
     desc: 'Every Omnipotent God Level, from One to Twelve, in a single form that has to be earned in the fight. Colton ascends at Level One; every few hits he lands raise his level, a white triangle in his crown and a little more damage — and burn energy faster. Heavy hits knock a triangle out of the crown. At Level Twelve, with twelve glowing white triangles, reality bends around him and the ultimate becomes a Reality Rewrite.',
     traits: ['Levels 1–12: each level adds +5% damage on top of +60%, and drains 1.1 more energy per second (6.1/s at Level 1, 18.2/s at Level 12)', 'Level up by landing hits (energy hits count double); landed hits also give back a little energy', 'Heavy hits, launches and big knockbacks drop you one level', 'White Triangles: two homing piercing triangles; from Level 6 a Triangle Volley of three to six', 'Level 12: dimensional distortion and REALITY REWRITE (R): a huge blast that heals you 30% and drops you to Level 8', 'Heavy super armour, very high jumps', 'At zero energy omnipotence collapses: exhausted for 10 s', 'Enter: in the Gaming Afterlife form, hold T (40 energy). Unlocked in Chapter 9'],
   },
+  forgottengod: {
+    id: 'forgottengod', name: 'Forgotten God', playable: true, chapter: 11, exclusive: true,
+    speed: 1.45, dmg: 2.25, jump: 1.6, armor: 70, drain: 0, color: 0xdfe4f0, glow: 4.8, hair: 0xeef2ff,
+    desc: 'The game\'s exclusive, non-canon final transformation. Past Level Twelve there is no Level Thirteen, so Colton stops counting and lets go: he becomes an outline of himself, a white wireframe with a crown of twelve dashed triangles. Nothing can cap, steal or measure him. The price is FADING: the form slowly forgets what it can do, one ability at a time, until there is nothing left to forget and he falls back to himself.',
+    traits: ['+125% damage, +45% speed, the highest jumps', 'Heaviest super armour; energy regenerates as in Base Form', 'UNMEASURED: ignores damage caps, level caps, level theft and being made to forget', 'ERASE (E, 26 energy): a wide cone that erases enemies for 6 s — they cannot attack and take +25% damage', 'UNSEEN STEP (dodge): vanish for a second; nothing can target you. Your next hit is a FORGOTTEN STRIKE (+50% damage)', 'UNWRITE (R): a huge blast that erases everything nearby and clears every projectile and hazard', 'FADING: every 8 s the form forgets one of Block, Blink, Assist or Team Attack. Defeating an erased enemy remembers one and buys time', 'When there is nothing left to forget, it fades out: exhausted for 10 s', 'Enter: in Omnipotent God at Level 12, keep holding T for about a second. Unlocked in Chapter 11'],
+  },
 };
 
 /** Isaiah's states, shaped like forms so shared player code can read them. */
@@ -55,5 +61,5 @@ export const ARCHIVE = [
   { id: 'afterlife', name: 'Gaming Afterlife' },
   { id: 'omnigod', name: 'Omnipotent God (Levels 1–12)' },
   { id: 'corrupted', name: 'Corrupted Colton' },
-  { id: 'forgotten', name: 'Forgotten God', note: 'Exclusive non-canon transformation.' },
+  { id: 'forgottengod', name: 'Forgotten God', note: 'Exclusive non-canon transformation.' },
 ];

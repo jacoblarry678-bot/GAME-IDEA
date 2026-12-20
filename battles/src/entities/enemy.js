@@ -100,6 +100,12 @@ export class Enemy extends Actor {
       return;
     }
     this.cd -= dt;
+    // Chapter 11: the Forgotten God's Erase — an erased enemy forgets how to attack
+    if (this.erasedUntil > g.time) {
+      this.cd = Math.max(this.cd, 0.3);
+      if (this.attack && !this.attack.fired) { this.attack = null; this.releaseToken(); this.rig.setGlow?.(0.3); }
+      if (Math.random() < dt * 5) g.fx.burst(this.center, 1, 0xffffff, { speed: 2, size: 0.3, tri: true });
+    }
     if (['hitstun', 'launched', 'down'].includes(this.state)) {
       this.releaseToken();
       this.attack = null;
@@ -109,7 +115,7 @@ export class Enemy extends Actor {
       return;
     }
     // target selection: Colton mostly, Isaiah sometimes
-    if (!this.target?.alive || Math.random() < dt * 0.15) this.target = this.pickTarget();
+    if (!this.target?.alive || this.target.untargetable || Math.random() < dt * 0.15) this.target = this.pickTarget();
     if (this.attack) this.tickAttack(dt);
     else if (this.target) this.think(dt);
     else this.idle(dt);

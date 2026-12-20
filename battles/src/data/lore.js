@@ -32,6 +32,8 @@ export const LORE = [
   { id: 'lore27', title: 'Page 27 — The Variant Who Won', text: 'In one timeline, every fight went Colton\'s way. Every war, every rescue, every last-second save. It sounds like a good timeline. It was not: when there was nothing left to win, he went looking for other worlds to win in, and other Coltons to win with. They call him Prime. He has never once been told no and meant it.' },
   { id: 'lore28', title: 'Page 28 — SAVE 00', text: 'Before the first save there was a save zero: one small town, one arcade, two players. It was never meant to be a world. It was just where two kids kept their high scores. When the Zero Point broke, its pieces were thrown into other worlds and the town was left half-loaded, waiting for someone to press continue.' },
   { id: 'lore29', title: 'Page 29 — Player Two', text: 'Wren was always player two. Wren picked it — "you can be player one" — and then spent years being the one nobody remembered. When nobody came on the Last Day, Wren took their own face out of every memory that had it. If nobody remembers you, the reasoning went, nobody has to feel bad. It did not work. It never does.' },
+  { id: 'lore30', title: 'Page 30 — The Ceiling', text: 'Every power in the multiverse is measured, and every measure has a top. Somebody decided, long before Battle City, that the top was Twelve: twelve levels, twelve triangles, and nothing after. That decision grew a body and a halo and called itself the Limit. It is not cruel. It is a ruler. It has simply never met anything it could not measure.' },
+  { id: 'lore31', title: 'Page 31 — Level 0', text: 'Under the first step of the Ascent there is a ledge nobody counts. Level 0. Everyone starts here, and almost everyone forgets they did. Scratched into the stone: "Before you were Level One, you were just someone who wanted to try." A second line, newer, in white chalk: "Same goes for after Twelve."' },
 ];
 
 export const SECRETS = {
@@ -52,6 +54,7 @@ export const SECRETS = {
   stash: { title: "Gavin's Stash", text: 'A box inside a box inside a box. At the bottom: a map of the Spored Universe with an X on the Queen\'s throne and the words "BIG FIRE?" crossed out three times, then written again, smaller.', ach: 'secret_stash' },
   ceasefire: { title: 'The Ceasefire Table', text: 'A plain wooden table in the one seam nobody fights over. Two empty crates for chairs. On it, a sheet of paper headed TERMS, and underneath, in six different handwritings: "we stop if they stop" — six times. Nobody signed it. Somebody left a pen.', ach: 'secret_ceasefire' },
   highscore: { title: 'HIGH SCORES', text: 'ROW 1 — CLT — 999,990. ROW 2 — WRN — 999,980. Ten points. Colton won by ten points, and Wren put his name up there anyway — first, above their own. Scratched into the side of the cabinet, very small: "P2 4 EVER".', ach: 'secret_highscore' },
+  levelzero: { title: 'LEVEL 0', text: 'A plain stone ledge under the Threshold, outside every gate and every measure. A chalk line on the floor marks where Level One starts. Someone has drawn a small outline triangle on the wrong side of it — before One — and written next to it: "you were already enough".', ach: 'secret_levelzero' },
   gameover: { title: 'GAME OVER', text: 'A cracked screen on a ledge nobody was meant to reach, still showing the last thing a player saw: GAME OVER, in big friendly letters. Underneath, small: "Thank you for playing." Underneath that, scratched in by hand: "i wasn\'t finished."', ach: 'secret_gameover' },
 };
 
@@ -229,6 +232,27 @@ export const ACHIEVEMENTS = [
   { id: 'promise', name: 'Promise. Again.', desc: 'Keep your promise to Wren.' },
   { id: 'take_back', name: 'What It Cost', desc: 'Take the fragments back.' },
   { id: 'chapter10', name: 'The Forgotten Player', desc: 'Complete Chapter 10.' },
+  // Chapter 11
+  { id: 'ascent', name: 'Above the City', desc: 'Step into the Ascent.' },
+  { id: 'gate3', name: 'Level Three', desc: 'Open the Third Gate.' },
+  { id: 'gate6', name: 'Level Six', desc: 'Open the Sixth Gate.' },
+  { id: 'gate9', name: 'Level Nine', desc: 'Open the Ninth Gate.' },
+  { id: 'gate12', name: 'Level Twelve', desc: 'Open the Twelfth Gate.' },
+  { id: 'well', name: 'Drink Deep', desc: 'Use a Level Well.' },
+  { id: 'limiter', name: 'Unmeasured Damage', desc: 'Destroy a Limiter.' },
+  { id: 'crowns_back', name: 'Give It Back', desc: 'Destroy a Hollow Crown and get your stolen levels back.' },
+  { id: 'pylon', name: 'Cap Off', desc: 'Break a Cap Pylon.' },
+  { id: 'limit_boss', name: 'No Ceiling', desc: 'Defeat the Limit.' },
+  { id: 'forgotten_god', name: 'Beyond Omnipotence', desc: 'Become the Forgotten God.' },
+  { id: 'erase10', name: 'Unwritten', desc: 'Erase 10 enemies.' },
+  { id: 'unseen', name: 'Forgotten Strike', desc: 'Land a Forgotten Strike after an Unseen Step.' },
+  { id: 'unwrite', name: 'Unwrite', desc: 'Use Unwrite.' },
+  { id: 'remember_me', name: 'Remember Me', desc: 'Remember a faded ability by defeating an erased enemy.' },
+  { id: 'remeasure', name: 'Lost Me', desc: 'Break the Limit\'s REMEASURE with an Unseen Step.' },
+  { id: 'halos', name: 'Halo Collector', desc: 'Find all six Halo Fragments in the Ascent.' },
+  { id: 'raise', name: 'One Level Higher', desc: 'Raise the ceiling.' },
+  { id: 'shatter', name: 'Nothing Above', desc: 'Shatter the ceiling.' },
+  { id: 'chapter11', name: 'Beyond Omnipotence', desc: 'Complete Chapter 11.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -248,4 +272,5 @@ export const ACHIEVEMENTS = [
   { id: 'secret_ceasefire', name: 'We Stop If They Stop', desc: 'Find the ceasefire table in the quiet seam.', secret: true },
   { id: 'secret_highscore', name: 'P2 4 EVER', desc: 'Read the high score table after it finishes loading.', secret: true },
   { id: 'secret_gameover', name: 'Thank You for Playing', desc: 'Find the GAME OVER screen nobody was meant to reach.', secret: true },
+  { id: 'secret_levelzero', name: 'You Were Already Enough', desc: 'Find Level 0 under the Ascent.', secret: true },
 ];

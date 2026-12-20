@@ -30,6 +30,9 @@ function scaleDamage(game, attacker, target, dmg, type) {
   if (attacker?.team === 'enemy' && target.team === 'enemy') dmg *= 0.55;
   // Omnipotent God (Chapter 9): every level hits a little harder
   if (attacker?.omniLevel) dmg *= 1 + attacker.omniLevel * 0.05;
+  // Forgotten God (Chapter 11): erased enemies take more; a Forgotten Strike lands harder
+  if (attacker?.team === 'hero' && target.erasedUntil > game.time) dmg *= 1.25;
+  if (attacker?.strikeReady) dmg *= 1.5;
   return Math.round(dmg);
 }
 

@@ -127,9 +127,9 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: 0.08em; margin: 0; fon
 #hud.bossing .objective { top: 100px; }
 #hud.bossing .hint { transform: translateX(-62%); width: min(560px, 60vw); top: 104px; }
 #hud > .objective { transition: opacity 0.4s, top 0.3s; }
-.objective .t { font-size: 12px; letter-spacing: 0.25em; color: var(--violet); font-weight: 700; text-transform: uppercase; }
+.objective .t { font-size: 12px; letter-spacing: 0.25em; color: var(--violet); font-weight: 700; text-transform: uppercase; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,0.6); }
 .objective .o { font-size: 19px; font-weight: 700; margin-top: 3px; text-shadow: 0 2px 6px #000; }
-.objective .s { font-size: 14px; color: var(--cyan); margin-top: 2px; text-shadow: 0 1px 4px #000; }
+.objective .s { font-size: 14px; color: var(--cyan); margin-top: 2px; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,0.65); }
 .objective .o::before { content: '▲ '; color: var(--blue); font-size: 13px; vertical-align: 2px; }
 .waypoint { position: absolute; transform: translate(-50%, -50%); text-align: center; color: var(--cyan); font-size: 12px; font-weight: 700; text-shadow: 0 1px 3px #000; }
 .waypoint .tri { width: 0; height: 0; margin: 0 auto 2px; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 14px solid var(--blue2); filter: drop-shadow(0 0 6px var(--blue)); animation: bob 1s infinite alternate ease-in-out; }

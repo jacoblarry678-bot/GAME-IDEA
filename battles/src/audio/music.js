@@ -176,6 +176,27 @@ const SAVE_MOTIF = [
   [[0, 74, 4], [4, 72, 4], [8, 71, 8]],
 ];
 
+// Chapter 11: the Ascent climbs a step at a time; the Limit's theme keeps
+// rising and hitting the same ceiling note; the Forgotten God's theme is the
+// climb with notes missing — it goes past the ceiling by forgetting it.
+const ASCENT_MOTIF = [
+  [[0, 67, 4], [4, 69, 4], [8, 71, 4], [12, 72, 4]],
+  [[0, 74, 6], [6, 72, 2], [8, 71, 8]],
+  [[0, 69, 4], [4, 71, 4], [8, 72, 4], [12, 74, 4]],
+  [[0, 76, 8], [8, 74, 4], [12, 72, 4]],
+  [[0, 71, 4], [4, 72, 4], [8, 74, 4], [12, 76, 4]],
+  [[0, 77, 6], [6, 76, 2], [8, 74, 8]],
+  [[0, 72, 4], [4, 74, 4], [8, 76, 4], [12, 77, 4]],
+  [[0, 79, 16]],
+];
+const LIMIT_MOTIF = [
+  [[0, 62, 2], [2, 64, 2], [4, 65, 2], [6, 67, 2], [8, 69, 8]],
+  [[0, 65, 2], [2, 67, 2], [4, 69, 4], [8, 69, 4], [12, 69, 4]],
+  [[0, 62, 2], [2, 65, 2], [4, 67, 2], [6, 69, 2], [8, 69, 2], [10, 69, 2], [12, 68, 4]],
+  [[0, 69, 12], [12, 65, 4]],
+];
+const FORGOTTEN_GOD_MOTIF = unfinished(shift(ASCENT_MOTIF, 5), 4);
+
 const QUEEN_MOTIF = [
   [[0, 69, 6], [6, 72, 2], [8, 76, 4], [12, 75, 4]],
   [[0, 72, 6], [6, 71, 2], [8, 69, 8]],
@@ -501,6 +522,34 @@ export const TRACKS = {
     kick: 'x.......x.x.....', snare: '....x.......x...', hats: 'x...x...x...x...',
     mix: () => ({ pad: 1, bass: 1, arp: 0.6, drums: 0.9, power: 0.9, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 11 ----------------
+  ascent: {
+    title: 'Every Step Is Measured (The Ascent)', bpm: 100,
+    chords: [chord(55, 'M'), chord(52), chord(48, 'M'), chord(50, 'M')],
+    melody: ASCENT_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 4, choirBars: [3, 7], hats: '..x...x...x...x.',
+    mix: (f) => ({ pad: 1, bass: 0.7, arp: 0.65, lead: 0.75, drums: 0.15 + f.intensity * 0.4, power: 0.1, choir: 0.5 }),
+  },
+  limit1: {
+    title: 'The Limit — I. The Ceiling', bpm: 128,
+    chords: [chord(50), chord(53, 'M'), chord(55, 'M'), chord(57)],
+    melody: LIMIT_MOTIF, arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true,
+    kick: 'x...x...x...x...', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 1, bass: 1, arp: 0.6, drums: 0.95, power: 0.55, lead: 0.85, choir: f.maxpower ? 0.6 : 0.4 }),
+  },
+  limit2: {
+    title: 'The Limit — II. Level Cap', bpm: 140,
+    chords: [chord(50), chord(46, 'M'), chord(48, 'M'), chord(45, 'M')],
+    melody: shift(LIMIT_MOTIF, 12), arp: { rate: 1, oct: 12 }, bassRate: 2, toms: true, choirBars: [0, 4],
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.85, drums: 1, power: 0.85, lead: 0.7, choir: 0.6 }),
+  },
+  limit3: {
+    title: 'The Limit — III. Beyond Omnipotence (the Forgotten God)', bpm: 150,
+    chords: [chord(55, 'M'), chord(52), chord(60, 'M'), chord(50, 'M')],
+    melody: FORGOTTEN_GOD_MOTIF, arp: { rate: 1, oct: 24, random: true }, bassRate: 1, toms: true, taiko: true, glitch: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.8, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -551,6 +600,10 @@ export const GALLERY = [
   { id: 'player2_1', track: 'player2_1', flags: {} },
   { id: 'player2_2', track: 'player2_2', flags: {} },
   { id: 'player2_3', track: 'player2_3', flags: {} },
+  { id: 'ascent', track: 'ascent', flags: { intensity: 0.3 } },
+  { id: 'limit1', track: 'limit1', flags: {} },
+  { id: 'limit2', track: 'limit2', flags: {} },
+  { id: 'limit3', track: 'limit3', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

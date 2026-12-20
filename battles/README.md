@@ -1,4 +1,4 @@
-# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–10
+# THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–11
 
 A playable third-person action game in the browser (three.js), set in one
 destructible Battle City district, the underground workshop beneath it, the
@@ -151,6 +151,36 @@ Ancient Temple.
   choice: keep your promise (Wren keeps the fragments; in free roam forgotten
   abilities come back twice as fast) or take the fragments back (+350 shards;
   the plaza's outer ring stays unloaded). Wren is an original character.
+- **Chapter 11 — Beyond Omnipotence.** A thirteenth, empty triangle hangs
+  over Battle City and a white beam stands on the far east road. It leads
+  up into **the Ascent**: a stair of floating tiers above the sky where
+  Omnipotent God drains half as much energy and levels twice as fast. Four
+  **Level Gates** (III, VI, IX and XII) only open for Omnipotent God at that
+  level, so you climb, fight the trial waves and keep the form alive, with
+  **Level Wells** to refill. **Limiters** are flying gold measures: inside
+  their ring every hit you deal is capped at 35 and your level is locked.
+  **Hollow Crowns** steal Omnipotent God levels with every hit and give them
+  all back when they break. A **Cap Pylon** holds a Cap Field on the Ninth
+  Level (Level 6 at most) until you break it. At the Summit waits **the
+  Limit**, the reason every power stops at Twelve. Phase I caps each hit at
+  60. Phase II raises three Cap Pylons that hold you at Maximum Power and
+  halve your damage until they fall. Phase III lowers the ceiling and
+  **Re-measures** you with a three-second lock-on. Past Twelve there is no
+  Thirteen, so Colton stops counting and lets go: the game's exclusive,
+  non-canon final transformation, **the Forgotten God**. It is a white
+  wireframe with a crown of twelve dashed triangles that nothing can cap,
+  steal or make forget (UNMEASURED). **Erase** (E) is a cone that stops
+  enemies from fighting for six seconds and strips the Limit's ceiling.
+  **Unseen Step** (dodge) makes you untargetable, and your next hit is a
+  Forgotten Strike. **UNWRITE** (R) erases everything nearby and wipes
+  projectiles and hazards. The form costs no energy; it costs
+  **abilities**. Every eight seconds it FADES one (block, blink, friend
+  assists, switching), and when there is nothing left to forget it throws
+  you out, exhausted. Forgotten Strikes buy time, killing an erased enemy
+  brings an ability back, and reverting remembers everything. A tenth saved
+  choice: raise the ceiling one level (in free roam Omnipotent God levels
+  twice as fast again) or shatter it (+400 shards; the Forgotten God fades
+  every 12 s in free roam). The Limit is an original character.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -161,8 +191,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2–10. Other worlds, the
-rest of the playable roster, the Forgotten God transformation, Chapters 11–12 and
+vertical-slice list works, and so do Chapters 2–11. Other worlds, the
+rest of the playable roster, Chapter 12 and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -336,6 +366,7 @@ node tools/e2e7.mjs     # Chapter 7: painted door, trust moments, Wind-up Bots, 
 node tools/e2e8.mjs     # Chapter 8: triangle gate, void falls, Respawners + triangles, Wisps, memory replays, Memory Core, Afterlife form (Extra Life, marks), Omnipotent Colton (crown, mortal, Level Twelve, Rewrite), both choices
 node tools/e2e9.mjs     # Chapter 9: convergence gate, faction war, anchor capture + counter-attack, champions, Omnipotent God 1–12 (drain, broken triangle, Rewrite, collapse), Variant Prime (banners, splice, engine, war, Total Convergence), both choices
 node tools/e2e10.mjs    # Chapter 10: pixel door, three beacons, Attract Ghosts learning, two-player pads, Erasers + forgotten abilities, the Forgotten Player (FORGET + Memories, Save States + LOAD, remix, The Last Day), the reveal, both choices
+node tools/e2e11.mjs    # Chapter 11: the beam, the Ascent, a Level Well, Level Gates read by Omnipotent God's level, Limiters (cap + level lock), Hollow Crowns (stolen levels), the Cap Field, the Limit (caps, Cap Pylons → Maximum Power, Re-measure), the Forgotten God (Erase, Unseen Step, Forgotten Strike, Fading, UNWRITE), both choices, saves, sandbox, free roam
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```

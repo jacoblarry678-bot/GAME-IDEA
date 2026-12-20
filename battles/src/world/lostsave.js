@@ -457,7 +457,7 @@ export class LostSave {
     this.group.add(this.lsGate);
   }
 
-  others() { const g = this.g; return g.lab.inside || g.fractured.inside || g.forgotten.inside || g.temple?.inside || g.spored?.inside || g.shorts?.inside || g.afterlife?.inside || g.convergence?.inside; }
+  others() { const g = this.g; return g.lab.inside || g.fractured.inside || g.forgotten.inside || g.temple?.inside || g.spored?.inside || g.shorts?.inside || g.afterlife?.inside || g.convergence?.inside || g.ascent?.inside; }
 
   addItems() {
     const g = this.g, s = g.secrets;
@@ -660,7 +660,7 @@ export class LostSave {
     const g = this.g;
     const inside = to === 'lostsave';
     if (inside) {
-      for (const z of ['fractured', 'forgotten', 'temple', 'spored', 'shorts', 'afterlife', 'convergence']) if (g[z]?.inside) g[z].setZone('city');
+      for (const z of ['fractured', 'forgotten', 'temple', 'spored', 'shorts', 'afterlife', 'convergence', 'ascent']) if (g[z]?.inside) g[z].setZone('city');
     } else this.releaseHold();
     this.zone = to;
     this.group.visible = inside;

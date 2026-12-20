@@ -96,6 +96,7 @@ export class App {
     if (chapter >= 8) { c.ch7 = saved.ch7 || 'rig'; c.gavin = saved.gavin || (c.ch7 === 'forgive' || c.ch7 === 'exile' ? 'betrayed' : 'loyal'); }
     if (chapter >= 9) c.ch8 = saved.ch8 || 'remember';
     if (chapter >= 10) c.ch9 = saved.ch9 || 'recruit';
+    if (chapter >= 11) c.ch10 = saved.ch10 || 'promise';
     return c;
   }
   newGame(chapter = 1, choices = null) {
@@ -240,6 +241,15 @@ export class App {
         ['Save beacons lit', `${L ? L.loaded : 0} / 3`], ['Lost Tokens', `${L ? L.tokensFound : 0} / 6`],
         ['Abilities forgotten', g.forgetting?.taken || 0],
         ['Erasers destroyed (all time)', p.stats.erasersDown || 0], ['Save States broken (all time)', p.stats.savesBroken || 0], ['Memories caught (all time)', p.stats.memoriesCaught || 0]);
+    }
+    if (ch === 11) {
+      const c10 = g.choices?.ch10, c11 = g.choices?.ch11, A = g.ascent;
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 10 ending', c10 === 'promise' ? 'Kept the promise' : c10 === 'stop' ? 'Took the fragments back' : '—'],
+        ['Chapter 11 choice', c11 === 'raise' ? 'Raised the ceiling' : c11 === 'shatter' ? 'Shattered the ceiling' : '—'],
+        ['Level Gates opened', `${A ? A.gatesOpen : 0} / 4`], ['Halo Fragments', `${A ? A.halosFound : 0} / 6`],
+        ['Enemies erased (all time)', p.stats.erased || 0], ['Forgotten Strikes (all time)', p.stats.forgottenStrikes || 0],
+        ['Limiters destroyed (all time)', p.stats.limitersDown || 0], ['Hollow Crowns broken (all time)', p.stats.crownsDown || 0], ['Cap Pylons broken (all time)', p.stats.pylonsDown || 0]);
     }
     this.menus.endCard(stats, ch);
   }

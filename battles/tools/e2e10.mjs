@@ -101,7 +101,7 @@ await until(() => window.__battles, null, 120000);
 await p.mouse.click(640, 400);
 await wait(600);
 check('main menu', await ev(() => window.__battles.state === 'menu'));
-check('menu footer lists Chapters 1–10', await ev(() => /Chapters 1–10/.test(document.querySelector('.menu-footer')?.textContent || '')));
+check('menu footer lists Chapters 1–11', await ev(() => /Chapters 1–11/.test(document.querySelector('.menu-footer')?.textContent || '')));
 
 // ---- chapter select with how Chapter 9 ended
 await p.click('[data-id=new]'); await wait(300);
@@ -299,11 +299,11 @@ await wait(500);
 check('choice recorded (promise)', await ev(() => { const a = window.__battles, g = a.game; return g.choices.ch10 === 'promise' && a.profile.data.choices.ch10 === 'promise'; }));
 await skipAll(() => window.__battles.state === 'modal' && /CHAPTER 10 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box')?.textContent || ''), 40000);
 const end = await modalText();
-check('chapter 10 end card', await ev(() => window.__battles.profile.data.chapter10Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 10 COMPLETE/.test(end) && /Kept the promise/.test(end) && /Save beacons lit/.test(end) && /Chapters 11–12 are not in this build/.test(end), end.slice(0, 160));
+check('chapter 10 end card', await ev(() => window.__battles.profile.data.chapter10Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 10 COMPLETE/.test(end) && /Kept the promise/.test(end) && /Save beacons lit/.test(end) && /Chapter 11 continues the story/.test(end), end.slice(0, 160));
 check('the Forgotten Player is named; no Forgotten God yet', /Wren/.test(end) && await ev(() => !window.__battles.game.unlocks.forgottenGod && !window.__battles.profile.data.forms?.forgotten));
 check('achievements: chapter10, promise', (await ach('chapter10')) && (await ach('promise')));
 await S('c10-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: the save fully loaded, the way home open', await ev(() => { const g = window.__battles.game, L = g.lostsave; return window.__battles.state === 'playing' && L.inside && !L.locked && !g.boss && L.loaded === 3 && L.arenaR === 20 && g.secrets.items.find((i) => i.id === 'lsGateHome').active(); }));
 
