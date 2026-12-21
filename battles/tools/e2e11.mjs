@@ -101,7 +101,7 @@ await until(() => window.__battles, null, 120000);
 await p.mouse.click(640, 400);
 await wait(600);
 check('main menu', await ev(() => window.__battles.state === 'menu'));
-check('menu footer lists Chapters 1–11', await ev(() => /Chapters 1–11/.test(document.querySelector('.menu-footer')?.textContent || '') && /Beyond Omnipotence/.test(document.querySelector('.menu-footer')?.textContent || '')));
+check('menu footer lists Chapters 1–12', await ev(() => /Chapters 1–12/.test(document.querySelector('.menu-footer')?.textContent || '') && /Beyond Omnipotence/.test(document.querySelector('.menu-footer')?.textContent || '')));
 
 // ---- chapter select with how Chapter 10 ended
 await p.click('[data-id=new]'); await wait(300);
@@ -267,10 +267,11 @@ await wait(500);
 check('raise the ceiling (achievement)', await ev(() => window.__battles.game.choices.ch11 === 'raise') && await ach('raise'));
 await skipAll(() => window.__battles.state === 'modal' && /CHAPTER 11 COMPLETE/.test(document.querySelector('.modal:not(#pause) .box')?.textContent || ''), 40000);
 const end = await modalText();
-check('chapter 11 end card', await ev(() => window.__battles.profile.data.chapter11Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 11 COMPLETE/.test(end) && /Raised the ceiling/.test(end) && /Level Gates opened/.test(end) && /Chapter 12 is not in this build/.test(end), end.slice(0, 160));
+check('chapter 11 end card', await ev(() => window.__battles.profile.data.chapter11Complete && window.__battles.game.mission.step === 'complete') && /CHAPTER 11 COMPLETE/.test(end) && /Raised the ceiling/.test(end) && /Level Gates opened/.test(end) && /Chapter 12 — the last chapter — continues the story/.test(end), end.slice(0, 160));
 check('achievement: chapter11', await ach('chapter11'));
+check('the end card offers Chapter 12', await ev(() => /Continue to Chapter 12/.test(document.querySelector('.modal:not(#pause) [data-i="0"]')?.textContent || '')));
 await S('c11-endcard');
-await p.click('.modal:not(#pause) [data-i="0"]');
+await p.click('.modal:not(#pause) [data-i="1"]');
 await wait(800);
 check('keep exploring: the Ascent restored, the way home open, Wren at the camp', await ev(() => { const g = window.__battles.game, A = g.ascent; return window.__battles.state === 'playing' && A.inside && !A.locked && !g.boss && A.gatesOpen === 4 && g.secrets.items.find((i) => i.id === 'asGateHome').active() && !!A.wrenFig?.root.visible; }));
 

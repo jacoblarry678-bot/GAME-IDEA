@@ -196,6 +196,18 @@ const LIMIT_MOTIF = [
   [[0, 69, 12], [12, 65, 4]],
 ];
 const FORGOTTEN_GOD_MOTIF = unfinished(shift(ASCENT_MOTIF, 5), 4);
+// Chapter 12: a falling line that never quite lands (the Zero Point), and a medley of every world's motif
+const ZP_MOTIF = [
+  [[0, 76, 8], [8, 74, 4], [12, 71, 4]],
+  [[0, 69, 12], [12, 67, 4]],
+  [[0, 72, 8], [8, 71, 4], [12, 67, 4]],
+  [[0, 64, 16]],
+  [[0, 76, 8], [8, 74, 4], [12, 72, 4]],
+  [[0, 71, 8], [8, 69, 8]],
+  [[0, 67, 4], [4, 69, 4], [8, 71, 4], [12, 72, 4]],
+  [[0, 74, 16]],
+];
+const bar = (M, i) => M[i % M.length];
 
 const QUEEN_MOTIF = [
   [[0, 69, 6], [6, 72, 2], [8, 76, 4], [12, 75, 4]],
@@ -207,6 +219,8 @@ const QUEEN_MOTIF = [
   [[0, 71, 4], [4, 72, 4], [8, 69, 4], [12, 68, 4]],
   [[0, 69, 16]],
 ];
+
+const EVERY_WORLD = [bar(MAIN_THEME, 0), bar(ZERO_MOTIF, 1), bar(KING_MOTIF, 2), bar(TEMPLE_MOTIF, 3), bar(SPORED_MOTIF, 4), bar(SHORTS_MOTIF, 5), bar(AFTER_MOTIF, 6), bar(MAIN_THEME, 7)];
 
 export const TRACKS = {
   menu: {
@@ -550,6 +564,71 @@ export const TRACKS = {
     kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
     mix: () => ({ pad: 1, bass: 1, arp: 0.8, drums: 1, power: 1, lead: 1, choir: 1 }),
   },
+  // ---------------- Chapter 12 ----------------
+  zeropoint: {
+    title: 'Where Everything Falls (The Zero Point)', bpm: 76,
+    chords: [chord(52), chord(48, 'M'), chord(45), chord(47, 'sus')],
+    melody: ZP_MOTIF, arp: { rate: 4, oct: 12 }, bassRate: 16, choirBars: [3, 7], hats: '................',
+    mix: (f) => ({ pad: 1, bass: 0.6, arp: 0.5, lead: 0.6, drums: 0.05 + f.intensity * 0.3, power: 0, choir: 0.45 }),
+  },
+  zeropointStill: {
+    title: 'Still (The Zero Point, After)', bpm: 72,
+    chords: [chord(52, 'M'), chord(57, 'M'), chord(49), chord(54, 'M')],
+    melody: shift(ZP_MOTIF, 4), piano: true, bassRate: 16,
+    mix: () => ({ pad: 0.9, bass: 0.5, arp: 1, lead: 0.6, drums: 0, power: 0, choir: 0.3 }),
+  },
+  collapse1: {
+    title: 'The Collapse — I. Zero', bpm: 126,
+    chords: [chord(52), chord(48, 'M'), chord(50, 'M'), chord(47)],
+    melody: shift(ZP_MOTIF, -12), arp: { rate: 2, oct: 12 }, bassRate: 2, taiko: true,
+    kick: 'x...x...x...x...', snare: '....x.......x...', hats: 'x.x.x.x.x.x.x.x.',
+    mix: (f) => ({ pad: 1, bass: 1, arp: 0.6, drums: 0.95, power: 0.5, lead: 0.85, choir: f.maxpower ? 0.6 : 0.4 }),
+  },
+  collapse2: {
+    title: 'The Collapse — II. Battle City Falls', bpm: 140,
+    chords: [chord(57), chord(53, 'M'), chord(60, 'M'), chord(55, 'M')],
+    melody: shift(MAIN_THEME, -12), arp: { rate: 1, oct: 12 }, bassRate: 2, toms: true, riff: true, choirBars: [4, 5, 6, 7],
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hats: 'xx.xxx.xxx.xxx.x',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.8, drums: 1, power: 0.9, lead: 0.85, choir: 0.6 }),
+  },
+  collapse3: {
+    title: 'The Collapse — III. Game Over', bpm: 148,
+    chords: [chord(50), chord(58, 'M'), chord(53, 'M'), chord(57)],
+    melody: shift(AFTER_MOTIF, 12), arp: { rate: 1, oct: 24, random: true }, bassRate: 2, glitch: true, toms: true,
+    kick: 'x.x...x.x.x...x.', snare: '....x.......x...', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 0.9, bass: 1, arp: 1, drums: 1, power: 0.7, lead: 0.9, choir: 0.5 }),
+  },
+  collapse4: {
+    title: 'The Collapse — IV. Every World at Once', bpm: 156,
+    chords: [chord(57), chord(53, 'M'), chord(48, 'M'), chord(55, 'M')],
+    melody: EVERY_WORLD, arp: { rate: 1, oct: 12 }, bassRate: 1, toms: true, taiko: true, choirBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x.xx', hats: 'xxxxxxxxxxxxxxxx',
+    mix: () => ({ pad: 1, bass: 1, arp: 0.9, drums: 1, power: 1, lead: 1, choir: 1 }),
+  },
+  endRestore: {
+    title: 'Everything As It Was (Ending — Restore)', bpm: 74,
+    chords: [chord(57), chord(53, 'M'), chord(60, 'M'), chord(55, 'M')],
+    melody: MAIN_THEME, piano: true, bassRate: 16, choirBars: [6, 7],
+    mix: () => ({ pad: 0.9, bass: 0.6, arp: 1, lead: 0.75, drums: 0, power: 0, choir: 0.4 }),
+  },
+  endRecreate: {
+    title: 'A Blank Page (Ending — Recreate)', bpm: 78,
+    chords: [chord(52, 'M'), chord(57, 'M'), chord(54), chord(59, 'M')],
+    melody: shift(ZP_MOTIF, 4), arp: { rate: 2, oct: 24 }, bassRate: 8, choirBars: [3, 7],
+    mix: () => ({ pad: 1, bass: 0.5, arp: 0.8, lead: 0.7, drums: 0, power: 0, choir: 0.5 }),
+  },
+  endTogether: {
+    title: 'Everyone Came (Ending — Together)', bpm: 88,
+    chords: [chord(60, 'M'), chord(55, 'M'), chord(57), chord(53, 'M')],
+    melody: shift(MAIN_THEME, 3), arp: { rate: 2, oct: 12 }, bassRate: 4, taiko: true, choirBars: [0, 2, 4, 5, 6, 7], hats: '..x...x...x...x.',
+    mix: () => ({ pad: 1, bass: 0.8, arp: 0.7, lead: 0.9, drums: 0.4, power: 0, choir: 0.8 }),
+  },
+  credits: {
+    title: 'Multiversal Collapse (End Credits)', bpm: 92,
+    chords: [chord(57), chord(53, 'M'), chord(60, 'M'), chord(55, 'M')],
+    melody: MAIN_THEME, arp: { rate: 2, oct: 12 }, bassRate: 4, taiko: true, choirBars: [4, 5, 6, 7], hats: 'x...x.x.x...x.x.',
+    mix: () => ({ pad: 1, bass: 0.8, arp: 0.6, lead: 0.85, drums: 0.5, power: 0.2, choir: 0.6 }),
+  },
 };
 
 // Soundtrack gallery entries (track + flags), unlocked as you hear them.
@@ -604,6 +683,16 @@ export const GALLERY = [
   { id: 'limit1', track: 'limit1', flags: {} },
   { id: 'limit2', track: 'limit2', flags: {} },
   { id: 'limit3', track: 'limit3', flags: {} },
+  { id: 'zeropoint', track: 'zeropoint', flags: { intensity: 0.3 } },
+  { id: 'collapse1', track: 'collapse1', flags: {} },
+  { id: 'collapse2', track: 'collapse2', flags: {} },
+  { id: 'collapse3', track: 'collapse3', flags: {} },
+  { id: 'collapse4', track: 'collapse4', flags: {} },
+  { id: 'endRestore', track: 'endRestore', flags: {} },
+  { id: 'endRecreate', track: 'endRecreate', flags: {} },
+  { id: 'endTogether', track: 'endTogether', flags: {} },
+  { id: 'zeropointStill', track: 'zeropointStill', flags: {} },
+  { id: 'credits', track: 'credits', flags: {} },
 ];
 
 const LAYERS = ['pad', 'bass', 'arp', 'drums', 'power', 'lead', 'choir'];

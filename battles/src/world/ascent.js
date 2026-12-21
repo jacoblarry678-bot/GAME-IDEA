@@ -410,7 +410,7 @@ export class Ascent {
     this.group.add(this.asGate);
   }
 
-  others() { const g = this.g; return g.lab.inside || g.fractured.inside || g.forgotten.inside || g.temple?.inside || g.spored?.inside || g.shorts?.inside || g.afterlife?.inside || g.convergence?.inside || g.lostsave?.inside; }
+  others() { const g = this.g; return g.lab.inside || g.fractured.inside || g.forgotten.inside || g.temple?.inside || g.spored?.inside || g.shorts?.inside || g.afterlife?.inside || g.convergence?.inside || g.lostsave?.inside || g.zeropoint?.inside; }
 
   addItems() {
     const g = this.g, s = g.secrets;
@@ -593,7 +593,7 @@ export class Ascent {
     const g = this.g;
     const inside = to === 'ascent';
     if (inside) {
-      for (const z of ['fractured', 'forgotten', 'temple', 'spored', 'shorts', 'afterlife', 'convergence', 'lostsave']) if (g[z]?.inside) g[z].setZone('city');
+      for (const z of ['fractured', 'forgotten', 'temple', 'spored', 'shorts', 'afterlife', 'convergence', 'lostsave', 'zeropoint']) if (g[z]?.inside) g[z].setZone('city');
     }
     this.zone = to;
     this.group.visible = inside;

@@ -28,6 +28,8 @@ const LORE_SPOTS = {
   // Chapter 10: the Lost Save (zone origin x 0 z 470, floor y 0; by the camp; under the lamp on the Last Day plaza)
   lore28: [9, 1.3, 548], lore29: [10, 1.3, 365],
   lore30: [-34, 437.3, 28], lore31: [2.6, 412.3, 89.4],
+  // Chapter 12: the Zero Point (zone origin x 0 z -900, floor y 60; at the north edge of the Core; at the Landing)
+  lore32: [0, 61.3, -919], lore33: [-8.5, 61.3, -817],
 };
 
 function canvasTex(w, h, draw) {

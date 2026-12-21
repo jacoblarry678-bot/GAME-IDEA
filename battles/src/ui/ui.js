@@ -175,6 +175,7 @@ export class UI {
     return touchText(text, this.game?.player?.kit).replace(/[\u0001\u0002]/g, '');
   }
   waypoint(pos) { this.waypointPos = pos ? pos.clone() : null; this.e.wp.classList.toggle('hidden', !pos); }
+  clearHint() { this.e.hint.classList.remove('on'); this.hintT = 0; }
   hint(text, dur = 6) {
     if (!this.settings.get('tutorialHints')) return;
     this.e.hint.innerHTML = this.keyHtml(text);

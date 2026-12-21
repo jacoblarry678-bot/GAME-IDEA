@@ -462,5 +462,8 @@ export const CHARACTER_LOOKS = {
   // Chapter 11 (original designs): the Limit and the Ascent's Hollow Crowns
   limit: { skin: 0xf2ead8, headShape: 'tri', hairStyle: 'none', top: 0xf6f0e0, shirt: 0xe8dcc0, coat: 0xfaf4e4, pants: 0xe2d6bc, shoes: 0xffd98a, accent: 0xffd98a, eye: 0xffffff, gloves: 0xffd98a, crown: 0xffd98a, scale: 1.55, build: { shoulders: 1.2, torso: 1.1, limbs: 1.14 } },
   hollowCrown: { skin: 0xd8dcea, headShape: 'round', hairStyle: 'none', top: 0xc8cce0, shirt: 0xb8bcd0, coat: 0xd0d4e6, pants: 0xb0b4c8, shoes: 0xc8ccd8, accent: 0xffd98a, eye: 0xffffff, gloves: 0xd8dcea, build: { shoulders: 1.08, limbs: 1.04 } },
+  // Chapter 12 (original designs): the Collapse and the Collapsed
+  collapse: { skin: 0x0b0b14, headShape: 'round', hairStyle: 'none', top: 0x101018, shirt: 0x05050a, coat: 0x14141e, pants: 0x0c0c14, shoes: 0xf4f6ff, accent: 0xf4f6ff, eye: 0xffffff, gloves: 0xf4f6ff, hood: true, shards: true, scale: 1.6, build: { shoulders: 1.22, torso: 1.1, limbs: 1.16 } },
+  collapsed: { skin: 0x2a2a3a, headShape: 'tri', hairStyle: 'none', top: 0xe8eaf4, shirt: 0x0b0b14, openJacket: true, pants: 0x14141e, shoes: 0xe8eaf4, accent: 0xf4f6ff, eye: 0xffffff, gloves: 0x0b0b14, shards: true, scale: 1.12, build: { shoulders: 1.14, limbs: 1.06 } },
   bryar: { skin: 0xd8a888, hair: 0x7a4a22, hairStyle: 'short', top: 0x4a4232, openJacket: true, shirt: 0x26282c, pants: 0x34343a, shoes: 0x3a2a1a, accent: 0x5affc8, eye: 0x9ae8ff, gloves: 0x2e2e30, build: { shoulders: 1.02 } },
 };

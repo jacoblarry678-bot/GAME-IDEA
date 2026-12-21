@@ -50,6 +50,11 @@ import { ForgottenPlayer } from '../entities/forgotten-player.js';
 import { Seq10 } from './cinematics10.js';
 import { Ascent } from '../world/ascent.js';
 import { spawnAscent } from '../entities/ascent-enemies.js';
+import { ZeroPoint } from '../world/zeropoint.js';
+import { Collapse } from '../entities/collapse.js';
+import { spawnZero } from '../entities/zero-enemies.js';
+import { Seq12, dropFigures12 } from './cinematics12.js';
+import { friendsOf, wrenCampLines, ensureFriends12, openChoice12 } from './chapter12.js';
 import { Limit } from '../entities/limit.js';
 import { Seq11, dropWren11 } from './cinematics11.js';
 import { raiseFieldPylon } from './chapter11.js';
@@ -122,6 +127,8 @@ export class Game {
     this.convergence = new Convergence(this);
     this.lostsave = new LostSave(this);
     this.ascent = new Ascent(this);
+    this.zeropoint = new ZeroPoint(this);
+    this.zeropoint.onWren = () => this.talk(wrenCampLines(this.mode === 'story' ? { choices: this.choices } : this.profile.data));
     this.forgetting = new Forgetting(this);
     this.spore = null;
     this.assists = new Assists(this);
@@ -237,7 +244,19 @@ export class Game {
     ev.on('channelBroken', () => this.unlock('channel_break'));
     ev.on('remix', () => { if (Math.random() < 0.4) this.bark('unknown', 'taunt'); });
     // Chapter 11
-    ev.on('zone', (z) => { if (z === 'ascent') this.unlock('ascent'); });
+    ev.on('zone', (z) => { if (z === 'ascent') this.unlock('ascent'); if (z === 'zeropoint') this.unlock('zeropoint'); });
+    // Chapter 12
+    ev.on('pullBroken', () => this.unlock('pull_break'));
+    ev.on('collapsePullBroken', () => { this.unlock('pull_break'); if (Math.random() < 0.5) this.bark('collapse', 'hurt'); });
+    ev.on('collapsePull', () => { if (Math.random() < 0.6) this.bark('isaiah', 'pull'); });
+    ev.on('collapsedSplit', () => this.unlock('collapsed_split'));
+    ev.on('adaptBroken', () => this.unlock('adapt_break'));
+    ev.on('adapted', () => { if (Math.random() < 0.5) this.bark('collapse', 'adapt'); else this.bark('isaiah', 'adapt'); });
+    ev.on('gameOverStart', () => { if (Math.random() < 0.6) this.bark('isaiah', 'over'); });
+    ev.on('gameOverSafe', () => this.unlock('game_over_safe'));
+    ev.on('countdown', () => { if (Math.random() < 0.6) this.bark('isaiah', 'orbs'); });
+    ev.on('countdownStopped', () => this.unlock('countdown_stop'));
+    ev.on('wrenHeld', () => this.bark('wren', 'hold'));
     ev.on('gateOpened', (k) => this.unlock(['gate3', 'gate6', 'gate9', 'gate12'][k]));
     ev.on('wellUsed', () => this.unlock('well'));
     ev.on('limiterDown', () => this.unlock('limiter'));
@@ -311,7 +330,7 @@ export class Game {
   menuFocus(id, form) {
     this.menuFocusId = id;
     // other characters get a preview rig beside the heroes on the roof
-    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton', spencer: 'spencer', paisley: 'paisley', boadie: 'boadie', jluws: 'jluws', chaos: 'chaos', sandking: 'sandKing', brady: 'brady', bradyc: 'corruptedBrady', gavin: 'gavin', fungusqueen: 'fungusQueen', gavinfake: 'gavinFake', gavinunboxed: 'gavinUnboxed', windup: 'windupBot', omnicolton: 'omniColton', respawner: 'respawner', variantprime: 'variantPrime', warvariant: 'warVariant', forgottenplayer: 'forgottenPlayer', lostenemies: 'eraser', limit: 'limit', ascentenemies: 'hollowCrown' };
+    const PREVIEW = { ezra: 'ezra', raylee: 'darkRaylee', zander: 'echoZander', gabe: 'echoGabe', mason: 'echoMason', bryar: 'bryar', zero: 'zeroColton', burnout: 'burnoutColton', hollow: 'hollowColton', riftc: 'riftColton', spencer: 'spencer', paisley: 'paisley', boadie: 'boadie', jluws: 'jluws', chaos: 'chaos', sandking: 'sandKing', brady: 'brady', bradyc: 'corruptedBrady', gavin: 'gavin', fungusqueen: 'fungusQueen', gavinfake: 'gavinFake', gavinunboxed: 'gavinUnboxed', windup: 'windupBot', omnicolton: 'omniColton', respawner: 'respawner', variantprime: 'variantPrime', warvariant: 'warVariant', forgottenplayer: 'forgottenPlayer', lostenemies: 'eraser', limit: 'limit', ascentenemies: 'hollowCrown', collapse: 'collapse', zeroenemies: 'collapsed' };
     this.previews = this.previews || {};
     if (PREVIEW[id] && !this.previews[id]) {
       const r = new Rig(CHARACTER_LOOKS[PREVIEW[id]]);
@@ -392,7 +411,9 @@ export class Game {
     this.convergence.resetState();
     this.lostsave.resetState();
     this.ascent.resetState();
+    this.zeropoint.resetState();
     dropWren11(this);
+    dropFigures12(this);
     this.ascent.onWren = () => this.talk(LINES11.wrenCamp[(this.mode === 'story' ? this.choices.ch11 : this.profile.data.choices?.ch11) || 'none'] || LINES11.wrenCamp.none);
     this.forgetting.reset(); this.forgetting.taken = 0;
     this.spore = null;
@@ -417,7 +438,7 @@ export class Game {
     this.atmo.rainTarget = 0; this.atmo.rain = 0;
     this.atmo.cycle = mode !== 'story';
     this.musicOverride = null;
-    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false, forgotten: false, temple: false, grasp: false, spored: false, sporeImmune: false, shorts: false, afterlife: false, afterlifeForm: false, convergence: false, omnigod: false, lostsave: false, ascent: false, forgottenGod: false };
+    this.unlocks = { maxpower: false, atomic: false, switch: false, lab: false, workshop: false, fractured: false, corrupted: false, forgotten: false, temple: false, grasp: false, spored: false, sporeImmune: false, shorts: false, afterlife: false, afterlifeForm: false, convergence: false, omnigod: false, lostsave: false, ascent: false, forgottenGod: false, zeropoint: false };
     this.shardsOn = mode === 'freeroam' || (mode === 'story' && this.chapter >= 2);
     this.infiniteEnergy = false; this.freeTransform = false;
     this.enraged = false;
@@ -442,7 +463,31 @@ export class Game {
     this.mission = null;
     if (mode === 'story') {
       this.mission = new Mission(this, this.chapter);
-      if (this.chapter === 11) {
+      if (this.chapter === 12) {
+        // Chapter 12 picks up after Chapter 11: every friend, level 35, the Forgotten God,
+        // every world as the story left it, and whatever the earlier choices left behind
+        this.atmo.setTime(0.3);
+        this.atmo.setFracture(1);
+        Object.assign(this.unlocks, { maxpower: true, atomic: true, switch: true, lab: true, workshop: true, forgotten: true, temple: true, spored: true, shorts: true, afterlife: true, afterlifeForm: true, convergence: true, omnigod: true, lostsave: true, ascent: true, forgottenGod: true, corrupted: this.choices.fragment === 'keep', grasp: this.choices.hand === 'bind', sporeImmune: this.choices.queen === 'cure' });
+        if (!this.choices.ch10) this.choices.ch10 = 'promise';
+        if (!this.choices.ch11) this.choices.ch11 = 'raise';
+        if (!opts.save) {
+          this.shorts.restoreAll(this.choices);
+          this.afterlife.restoreAll(this.choices);
+          this.convergence.restoreAll();
+          this.lostsave.restoreAll();
+          this.ascent.restoreAll();
+          for (const id of ['spencer', 'paisley', 'boadie']) this.assists.unlock(id, { quiet: true });
+          if (this.choices.ch7 !== 'exile') this.assists.unlock('gavin', { quiet: true });
+          if (this.choices.king === 'ally') this.assists.unlock('king', { quiet: true });
+          if (this.choices.hand !== 'bind') this.assists.unlock('brady', { quiet: true });
+          pl.level = 35; pl.recalcStats(); pl.hp = pl.maxHp; this.party.syncLevels();
+          this.upgrades.add(this.choices.ch11 === 'shatter' ? 1500 : 1100, 'Carried over from Chapter 11');
+          pl.respawn(new THREE.Vector3(-40, 0, -20), Math.PI * 1.75);
+          this.companion.reset(new THREE.Vector3(-38, 0, -18), Math.PI * 1.75);
+          this.refreshStats();
+        }
+      } else if (this.chapter === 11) {
         // Chapter 11 picks up after Chapter 10: every friend, level 32, Omnipotent God,
         // the Lost Save as Chapter 10 left it, and whatever the earlier choices left behind
         this.atmo.setTime(0.36);
@@ -645,6 +690,8 @@ export class Game {
       this.unlocks.ascent = !!P2.chapter11Complete;
       this.unlocks.forgottenGod = !!(P2.forgottenGodForm || P2.chapter11Complete);
       if (this.unlocks.ascent) { this.ascent.restoreAll(); raiseFieldPylon(this); }
+      this.unlocks.zeropoint = !!P2.chapter12Complete;
+      if (this.unlocks.zeropoint) { this.zeropoint.restoreAll(friendsOf(P2.choices || {})); this.zeropoint.hideZero = P2.choices?.ch12 === 'recreate'; }
       for (const id of P2.assists || []) this.assists.unlock(id, { quiet: true });
       if (opts.save) this.applySave(opts.save);
       else if (opts.zone === 'fractured' && this.unlocks.fractured) this.fractured.setZone('fractured', { move: true });
@@ -656,6 +703,7 @@ export class Game {
       else if (opts.zone === 'convergence' && this.unlocks.convergence) this.convergence.setZone('convergence', { move: true });
       else if (opts.zone === 'lostsave' && this.unlocks.lostsave) this.lostsave.setZone('lostsave', { move: true });
       else if (opts.zone === 'ascent' && this.unlocks.ascent) this.ascent.setZone('ascent', { move: true });
+      else if (opts.zone === 'zeropoint' && this.unlocks.zeropoint) this.zeropoint.setZone('zeropoint', { move: true });
       this.freeRoamObjective();
     } else if (mode === 'sandbox') {
       this.setupSandbox(opts.sandbox || {});
@@ -676,7 +724,9 @@ export class Game {
     this.convergence.resetState();
     this.lostsave.resetState();
     this.ascent.resetState();
+    this.zeropoint.resetState();
     dropWren11(this);
+    dropFigures12(this);
     this.forgetting.reset(); this.forgetting.taken = 0;
     this.spore = null;
     this.trust7 = null;
@@ -771,6 +821,7 @@ export class Game {
     this.convergence.update(dt);
     this.lostsave.update(dt);
     this.ascent.update(dt);
+    this.zeropoint.update(dt);
     if (this.mode) this.updateLimits();
     if (this.mode) { this.assists.update(dt); this.forgetting.update(dt); }
     for (let i = this.actors.length - 1; i >= 0; i--) if (this.actors[i].removeMe) { this.actors[i].dispose?.(); this.actors.splice(i, 1); }
@@ -803,7 +854,7 @@ export class Game {
     let want;
     if (this.musicOverride === 'silence') { if (this.music.trackId) this.music.stop(1.5); return; }
     if (this.musicOverride) want = this.musicOverride;
-    else if (this.boss?.alive && this.bossFight) want = ({ raylee: 'raylee', zero: 'zero', sandking: 'king', brady: 'brady', queen: 'queen', gavin: 'gavin', omni: 'omni', prime: 'prime', player2: 'player2_', limit: 'limit' }[this.boss.kind] || 'boss') + this.boss.phase;
+    else if (this.boss?.alive && this.bossFight) want = ({ raylee: 'raylee', zero: 'zero', sandking: 'king', brady: 'brady', queen: 'queen', gavin: 'gavin', omni: 'omni', prime: 'prime', player2: 'player2_', limit: 'limit', collapse: 'collapse' }[this.boss.kind] || 'boss') + this.boss.phase;
     else if (this.elite?.alive && this.inCombat) want = 'echo';
     else if (this.inCombat) want = 'combat';
     else if (this.lab.inside) want = 'lab';
@@ -816,6 +867,7 @@ export class Game {
     else if (this.convergence.inside) want = 'convergence';
     else if (this.lostsave.inside) want = 'lostsave';
     else if (this.ascent.inside) want = 'ascent';
+    else if (this.zeropoint.inside) want = this.zeropoint.stilled ? 'zeropointStill' : 'zeropoint';
     else want = this.chapter >= 2 ? 'explore2' : 'explore';
     const inten = Math.round(this.atmo.rain * 10) / 10;
     if (inten !== this._musInt) { this._musInt = inten; this.music.setFlags({ intensity: inten }); }
@@ -932,7 +984,7 @@ export class Game {
     if (!this.mode) return;
     const cp = this.mission?.checkpoint() || this.sandboxSpawn || { pos: new THREE.Vector3(LANDMARKS.start.x, 0, LANDMARKS.start.z), yaw: Math.PI };
     // a checkpoint in a pocket zone (or back in the city) brings its zone with it
-    if (!this.lab.inside) this.enterZone(cp.pos.y > 300 ? 'ascent' : cp.pos.z > 300 && Math.abs(cp.pos.x) < 300 ? 'lostsave' : cp.pos.x > 300 && cp.pos.z < -300 ? 'convergence' : cp.pos.x < -300 && cp.pos.z < -300 ? 'afterlife' : cp.pos.x < -300 && cp.pos.z > 300 ? 'shorts' : cp.pos.x > 300 && cp.pos.z > 300 ? 'spored' : cp.pos.x > 300 ? 'fractured' : cp.pos.x < -300 ? 'forgotten' : cp.pos.z < -300 ? 'temple' : 'city');
+    if (!this.lab.inside) this.enterZone(cp.pos.y > 300 ? 'ascent' : cp.pos.z < -700 ? 'zeropoint' : cp.pos.z > 300 && Math.abs(cp.pos.x) < 300 ? 'lostsave' : cp.pos.x > 300 && cp.pos.z < -300 ? 'convergence' : cp.pos.x < -300 && cp.pos.z < -300 ? 'afterlife' : cp.pos.x < -300 && cp.pos.z > 300 ? 'shorts' : cp.pos.x > 300 && cp.pos.z > 300 ? 'spored' : cp.pos.x > 300 ? 'fractured' : cp.pos.x < -300 ? 'forgotten' : cp.pos.z < -300 ? 'temple' : 'city');
     this.player.respawn(cp.pos.clone(), cp.yaw);
     this.player.setForm('base');
     this.forgetting.reset();
@@ -1037,6 +1089,8 @@ export class Game {
     if (z !== 'convergence' && this.convergence.inside) this.convergence.setZone('city');
     if (z !== 'lostsave' && this.lostsave.inside) this.lostsave.setZone('city');
     if (z !== 'ascent' && this.ascent.inside) this.ascent.setZone('city');
+    if (z !== 'zeropoint' && this.zeropoint.inside) this.zeropoint.setZone('city');
+    if (z === 'zeropoint') { if (!this.zeropoint.inside) this.zeropoint.setZone('zeropoint'); return; }
     if (z === 'ascent') { if (!this.ascent.inside) this.ascent.setZone('ascent'); return; }
     if (z === 'lostsave') { if (!this.lostsave.inside) this.lostsave.setZone('lostsave'); return; }
     if (z === 'convergence') { if (!this.convergence.inside) this.convergence.setZone('convergence'); return; }
@@ -1049,7 +1103,7 @@ export class Game {
     if (this.fractured.inside) this.fractured.setZone('city');
     if (this.forgotten.inside) this.forgotten.setZone('city');
   }
-  get zoneName() { return this.lab.inside ? 'lab' : this.fractured.inside ? 'fractured' : this.forgotten.inside ? 'forgotten' : this.temple.inside ? 'temple' : this.spored.inside ? 'spored' : this.shorts.inside ? 'shorts' : this.afterlife.inside ? 'afterlife' : this.convergence.inside ? 'convergence' : this.lostsave.inside ? 'lostsave' : this.ascent.inside ? 'ascent' : 'city'; }
+  get zoneName() { return this.lab.inside ? 'lab' : this.fractured.inside ? 'fractured' : this.forgotten.inside ? 'forgotten' : this.temple.inside ? 'temple' : this.spored.inside ? 'spored' : this.shorts.inside ? 'shorts' : this.afterlife.inside ? 'afterlife' : this.convergence.inside ? 'convergence' : this.lostsave.inside ? 'lostsave' : this.ascent.inside ? 'ascent' : this.zeropoint.inside ? 'zeropoint' : 'city'; }
 
   /** Chapter 4 boss in the Deleted Desert. */
   spawnKing(pos, phase = 1) {
@@ -1199,6 +1253,60 @@ export class Game {
     this.unlocks.forgottenGod = true;
     this.ascent.setCeiling(30);
   }
+  /** Chapter 12 final boss: the Collapse. Each phase is fought in another universe. */
+  collapseStage(phase) {
+    const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+    if (phase === 2) return { c: V3(0, 0, -4), r: 26, bound: { x: 0, z: 0, r: 40 }, heroes: V3(0, 0, 12), boss: V3(0, 0, -8), yaw: Math.PI };
+    if (phase === 3) { const A = this.afterlife.arena(0), y = this.afterlife.spot('arena').y; return { c: V3(A.x, y, A.z), r: A.r - 1, bound: this.afterlife.arena(-1), heroes: V3(A.x, y, A.z + 12), boss: V3(A.x, y, A.z - 6), yaw: Math.PI }; }
+    if (phase === 4) { const A = this.convergence.arena(0), y = this.convergence.spot('arena').y; return { c: V3(A.x, y, A.z), r: A.r - 1, bound: this.convergence.arena(-1), heroes: V3(A.x, y, A.z + 12), boss: V3(A.x, y, A.z - 6), yaw: Math.PI }; }
+    const Z = this.zeropoint, A = Z.arena(0);
+    return { c: V3(A.x, Z.floorY, A.z), r: A.r - 2, bound: Z.arena(-1), heroes: Z.spot('heroes'), boss: Z.spot('boss'), yaw: Math.PI };
+  }
+  /** Bring phase n's universe in (the Zero Point, Battle City, the Gaming Afterlife, the Convergence). */
+  collapseWorld(phase) {
+    if (phase === 3) this.afterlife.restoreAll();
+    if (phase === 4) this.convergence.restoreAll();
+    this.enterZone(phase === 2 ? 'city' : phase === 3 ? 'afterlife' : phase === 4 ? 'convergence' : 'zeropoint');
+  }
+  spawnCollapse(pos, phase = 1) {
+    const S = this.collapseStage(phase);
+    const b = new Collapse(this, { arena: S.c, arenaR: S.r, phase, hp: this.mode === 'sandbox' ? 9000 : 12000 });
+    b.pos.copy(pos);
+    b.pos.y = this.col.groundHeight(pos.x, pos.z, pos.y + 2, 0.4);
+    b.yaw = Math.atan2(this.player.pos.x - pos.x, this.player.pos.z - pos.z);
+    b.syncRig();
+    this.boss = b;
+    this.actors.push(b);
+    return b;
+  }
+  /** Move the fight (boss, heroes, friends) into phase n's universe. */
+  setupCollapsePhase(b, n, { place = true } = {}) {
+    b.phase = n;
+    b.clearHazards(true);
+    b.adapted = null; b.adapt = {}; b.exposedT = 0;
+    for (const a of this.actors) if (a.team === 'enemy' && a.alive && a !== b) { a.alive = false; a.removeMe = true; }
+    this.collapseWorld(n);
+    const S = this.collapseStage(n);
+    b.setArena(S.c, S.r);
+    this.col.extraBound = S.bound;
+    b.rainCd = 8; b.callCd = 14; b.pullCd = 99; b.debrisCd = 99; b.overCd = 99; b.spliceCd = 99; b.countCd = 99;
+    if (n === 1) { b.pullCd = 12; b.rainCd = 7; b.callCd = 16; }
+    if (n === 2) { b.debrisCd = 4; b.pullCd = 15; b.callCd = 9; b.rainCd = 12; }
+    if (n === 3) { b.overCd = 5; b.rainCd = 10; b.callCd = 12; }
+    if (n === 4) { b.countCd = 7; b.spliceCd = 13; b.rainCd = 10; b.pullCd = 18; b.callCd = 99; }
+    if (place) {
+      b.pos.copy(S.boss); b.pos.y = this.col.groundHeight(S.boss.x, S.boss.z, S.boss.y + 2, 0.4); b.vel.set(0, 0, 0);
+      const pl = this.player, c = this.companion;
+      pl.pos.copy(S.heroes); pl.vel.set(0, 0, 0); pl.yaw = S.yaw;
+      if (c.enabled) { c.pos.copy(S.heroes).add(new THREE.Vector3(2, 0, 1)); c.vel.set(0, 0, 0); c.yaw = S.yaw; }
+      for (const a of this.actors) if (a.isAlly && a.alive) { a.pos.copy(S.heroes).add(new THREE.Vector3(rand(-4, 4), 0, rand(-1, 3))); a.vel.set(0, 0, 0); }
+      b.yaw = Math.atan2(pl.pos.x - b.pos.x, pl.pos.z - b.pos.z);
+      this.camera.yaw = S.yaw; this.camera.snap();
+    }
+    if (n === 4 && this.mode === 'story') ensureFriends12(this);
+  }
+  /** Wren holds the save in the last phase (Chapter 10's promise kept): ZERO hits for half. */
+  get wrenHolds() { return this.boss?.kind === 'collapse' && this.boss.phase === 4 && !!this._wrenHolds; }
   /** Chapter 11 rules for Omnipotent God and the forms above it. */
   omniDrainMul() { return this.ascent?.inside ? 0.5 : 1; }
   omniGainMul() { return (this.ascent?.inside ? 2 : 1) * (this.mode === 'freeroam' && this.profile.data.choices?.ch11 === 'raise' ? 2 : 1); }
@@ -1256,7 +1364,7 @@ export class Game {
     this.bossFight = true;
     this.forgotAtBoss = this.forgetting.taken;
     this.ui.bossBar(this.boss);
-    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : this.boss?.kind === 'sandking' ? this.forgotten.arena(0) : this.boss?.kind === 'brady' ? this.temple.arena(0) : this.boss?.kind === 'queen' ? this.spored.arena(-1) : this.boss?.kind === 'gavin' ? this.shorts.arena(-1) : this.boss?.kind === 'omni' ? this.afterlife.arena(-1) : this.boss?.kind === 'prime' ? this.convergence.arena(-1) : this.boss?.kind === 'player2' ? this.lostsave.arena(0) : this.boss?.kind === 'limit' ? this.ascent.arena(-1) : { x: 0, z: 0, r: 62 };
+    this.col.extraBound = this.boss?.kind === 'raylee' ? { x: 72, z: -72, r: 30 } : this.boss?.kind === 'zero' ? this.fractured.arena('zero', 1) : this.boss?.kind === 'sandking' ? this.forgotten.arena(0) : this.boss?.kind === 'brady' ? this.temple.arena(0) : this.boss?.kind === 'queen' ? this.spored.arena(-1) : this.boss?.kind === 'gavin' ? this.shorts.arena(-1) : this.boss?.kind === 'omni' ? this.afterlife.arena(-1) : this.boss?.kind === 'prime' ? this.convergence.arena(-1) : this.boss?.kind === 'player2' ? this.lostsave.arena(0) : this.boss?.kind === 'limit' ? this.ascent.arena(-1) : this.boss?.kind === 'collapse' ? this.collapseStage(this.boss.phase).bound : { x: 0, z: 0, r: 62 };
   }
 
   onBossPhase(boss, n) {
@@ -1274,6 +1382,7 @@ export class Game {
     else if (boss.kind === 'prime') this.director.run(n === 2 ? Seq9.primePhase2(this, boss) : Seq9.primePhase3(this, boss));
     else if (boss.kind === 'player2') this.director.run(n === 2 ? Seq10.phase2(this, boss) : Seq10.phase3(this, boss));
     else if (boss.kind === 'limit') this.director.run(n === 2 ? Seq11.phase2(this, boss) : Seq11.phase3(this, boss));
+    else if (boss.kind === 'collapse') this.director.run(Seq12.phase(this, boss, n));
     else this.director.run(n === 2 ? Seq.bossPhase2(this, boss) : Seq.bossPhase3(this, boss));
   }
 
@@ -1348,7 +1457,7 @@ export class Game {
 
   resetBossPhase() {
     const b = this.boss;
-    const start = b.phase === 1 ? 1 : b.phase === 2 ? 0.66 : 0.33;
+    const start = b.kind === 'collapse' ? [1, 0.75, 0.5, 0.25][b.phase - 1] : b.phase === 1 ? 1 : b.phase === 2 ? 0.66 : 0.33;
     b.hp = Math.max(b.hp, Math.ceil(b.maxHp * start));
     b.move = null; b.clearHazards(true);
     if (b.kind === 'raylee' && b.rig) b.rig.root.visible = true;
@@ -1376,6 +1485,11 @@ export class Game {
       b.arenaR = this.lostsave.arena(0).r - 1;
       this.col.extraBound = this.lostsave.arena(0);
       b.pos.set(b.arena.x, b.arena.y, b.arena.z - 6);
+    }
+    if (b.kind === 'collapse') {
+      b.state = 'idle'; b.move = null; b.channel = null;
+      b.hp = Math.min(b.hp, Math.ceil(b.maxHp * [1, 0.75, 0.5, 0.25][b.phase - 1]) + 1);
+      this.setupCollapsePhase(b, b.phase);
     }
     if (b.kind === 'limit') {
       b.clearHazards(true);
@@ -1435,6 +1549,14 @@ export class Game {
     this.profile.stat('bossesDefeated');
     for (const a of this.actors) if (a.team === 'enemy' && a !== boss && a.alive) { a.alive = false; a.removeMe = true; this.fx.burst(a.center, 20, 0xb04cff, { speed: 6, tri: true }); }
     this.hazards.clear();
+    if (boss.kind === 'collapse') {
+      this.unlock('collapse_boss');
+      if (this.mode === 'sandbox') { this.ui.bossBar(null); this.popup('THE COLLAPSE DEFEATED', 'perfect'); setTimeout(() => this.removeBoss(), 2500); return; }
+      if (this.player.lockTarget === boss) { this.camera.lock = null; this.player.lockTarget = null; }
+      if (this.mission) this.mission.step = 'c12_decision';
+      this.director.run(Seq12.defeat(this, boss), { skippable: true, onEnd: () => openChoice12(this, boss) });
+      return;
+    }
     if (boss.kind === 'limit') {
       this.unlock('limit_boss');
       this.ascent.setCeiling(30);
@@ -1531,7 +1653,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'Raylee\'s fate',
-      text: 'The second fragment can seal her split for good, or absorb her dark half into Colton. Either way she leaves this world. This choice is saved and is meant to matter in later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'The second fragment can seal her split for good, or absorb her dark half into Colton. Either way she leaves this world. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'restore', label: 'Restore her', desc: 'Seal the split. Ally bond: health orbs heal 50% more and the team meter fills 25% faster.' },
         { id: 'absorb', label: 'Take her power', desc: 'Absorb the dark half. +10% damage for both heroes; transformations drain 10% slower. Something in Colton changes.' },
@@ -1555,7 +1677,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The corrupted fragment',
-      text: 'What is left of Zero Colton is a fragment of the Zero Point, corrupted all the way through. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'What is left of Zero Colton is a fragment of the Zero Point, corrupted all the way through. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'keep', label: 'Keep it', desc: 'Colton keeps the fragment. Unlocks the Corrupted Colton form: hold T while in Atomic Zero. Strong, but it feeds on his health.' },
         { id: 'give', label: 'Give it to Bryar', desc: 'Bryar seals it in the workshop. +150 Glitch Shards and a new workshop upgrade, the Zero Anchor (+damage for both heroes, slower transformation drain).' },
@@ -1581,7 +1703,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The Storm Sand King',
-      text: 'The King is beaten, not destroyed: the sand of every deleted world still answers to him. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'The King is beaten, not destroyed: the sand of every deleted world still answers to him. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'ally', label: 'Offer an alliance', desc: 'He joins as a friend assist: Sandstorm (key 4), a storm around you that grinds and slows enemies.' },
         { id: 'seal', label: 'Seal him away', desc: 'Spencer seals him in an old save file. +200 Glitch Shards and a new workshop upgrade, the Friendship Weave (faster friend assists).' },
@@ -1607,7 +1729,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The Devil\'s Hand',
-      text: 'The fragments tore the Hand away from Brady. It is weak, but it is not dead. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'The fragments tore the Hand away from Brady. It is weak, but it is not dead. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'destroy', label: 'Destroy it', desc: 'Nobody carries it. +100 Glitch Shards, and Brady joins as a friend assist: Sunflare (key 5), a blinding flash that stuns enemies in front of you and cracks stone skin.' },
         { id: 'bind', label: 'Bind it to the fragments', desc: 'The Zero Point fragments hold it. Colton\'s base-form ultimate (R) becomes Devil\'s Grasp: a giant hand that drags enemies together, pins them and slams down.' },
@@ -1632,7 +1754,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The Spore Heart',
-      text: 'The Queen is beaten. Her heart still hangs over the throne, and the whole world grows from it. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'The Queen is beaten. Her heart still hangs over the throne, and the whole world grows from it. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'burn', label: 'Burn the heart (Gavin\'s plan)', desc: 'The Queen is gone and the clouds thin out. +150 Glitch Shards. Gavin remembers that you trusted him.' },
         { id: 'cure', label: 'Cure the Queen', desc: 'Spring-light heals her. Spore immunity: the Spored Universe can no longer overgrow you, its world starts to heal, and the Queen stays at her throne. Gavin is not happy about it.' },
@@ -1694,7 +1816,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The erased memories',
-      text: 'The Memory Core is open and the memories are Colton\'s again, if he wants them. Some of them hurt. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'The Memory Core is open and the memories are Colton\'s again, if he wants them. Some of them hurt. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'remember', label: 'Take them back', desc: 'Colton remembers everything the Afterlife kept. The Gaming Afterlife form gets two Extra Lives per transformation instead of one.' },
         { id: 'release', label: 'Leave them here', desc: 'The memories stay archived in the Afterlife. The Gaming Afterlife form drains 25% less energy, and +200 Glitch Shards.' },
@@ -1720,7 +1842,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The Reality Engine',
-      text: 'Variant Prime is beaten, and the engine on his back is the only thing holding the colliding worlds steady. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'Variant Prime is beaten, and the engine on his back is the only thing holding the colliding worlds steady. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'recruit', label: 'Spare him — keep the engine running', desc: 'Variant Prime holds the worlds steady and his army stands down. In free roam, two War Variants fight beside you in every Convergence skirmish.' },
         { id: 'break', label: 'Break the Reality Engine', desc: 'No more engines, no more splicing. +300 Glitch Shards, and Reality Splicers no longer appear in free roam.' },
@@ -1746,7 +1868,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The Fragments',
-      text: 'Wren is remembered — and is holding every fragment of the Zero Point. Put back, they load the Lost Save; taken, they keep the worlds Colton saved standing. This choice is saved for later chapters (not part of this build); its immediate effect is listed below.',
+      text: 'Wren is remembered — and is holding every fragment of the Zero Point. Put back, they load the Lost Save; taken, they keep the worlds Colton saved standing. This choice is saved, and the finale (Chapter 12) remembers it; its immediate effect is listed below.',
       options: [
         { id: 'promise', label: 'Keep your promise — find another way', desc: 'Wren keeps the fragments and waits, and this time someone is coming back. In free roam, forgotten abilities come back twice as fast.' },
         { id: 'stop', label: 'Take the fragments back', desc: 'The worlds you saved stay saved; the Lost Save slowly unloads. +350 Glitch Shards.' },
@@ -1770,7 +1892,7 @@ export class Game {
     g.player.locked = true;
     g.app.menus.choiceModal({
       title: 'The Ceiling',
-      text: 'The Limit is beaten, but it is still holding the sky up: every power in every world stops at Twelve because it stops it. This choice is saved for Chapter 12 (not part of this build); its immediate effect is listed below.',
+      text: 'The Limit is beaten, but it is still holding the sky up: every power in every world stops at Twelve because it stops it. This choice is saved, and Chapter 12 remembers it; its immediate effect is listed below.',
       options: [
         { id: 'raise', label: 'Raise the ceiling — let it stand, one level higher', desc: 'The Limit stays, as a ceiling to stand on. In free roam, Omnipotent God levels up twice as fast.' },
         { id: 'shatter', label: 'Shatter the ceiling', desc: 'Nothing is above anyone. +400 Glitch Shards; in free roam the Forgotten God fades slower (every 12 s), and the Summit\'s ceiling is gone.' },
@@ -1796,12 +1918,12 @@ export class Game {
     this.boss = null;
     this.bossFight = false;
     this.ui.bossBar(null);
-    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : this.forgotten.inside ? this.forgotten.zoneBound() : this.temple.inside ? this.temple.zoneBound() : this.spored.inside ? this.spored.zoneBound() : this.shorts.inside ? this.shorts.zoneBound() : this.afterlife.inside ? this.afterlife.zoneBound() : this.convergence.inside ? this.convergence.zoneBound() : this.lostsave.inside ? this.lostsave.zoneBound() : this.ascent.inside ? this.ascent.zoneBound() : null;
+    this.col.extraBound = this.fractured.inside ? this.fractured.zoneBound() : this.forgotten.inside ? this.forgotten.zoneBound() : this.temple.inside ? this.temple.zoneBound() : this.spored.inside ? this.spored.zoneBound() : this.shorts.inside ? this.shorts.zoneBound() : this.afterlife.inside ? this.afterlife.zoneBound() : this.convergence.inside ? this.convergence.zoneBound() : this.lostsave.inside ? this.lostsave.zoneBound() : this.ascent.inside ? this.ascent.zoneBound() : this.zeropoint.inside ? this.zeropoint.zoneBound() : null;
   }
 
   onChapterComplete(ch = 1) {
     const p = this.profile;
-    if (ch === 11) { p.data.chapter11Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; p.data.forgottenGodForm = true; } else if (ch === 10) { p.data.chapter10Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; } else if (ch === 9) { p.data.chapter9Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; } else if (ch === 8) { p.data.chapter8Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; } else if (ch === 7) { p.data.chapter7Complete = true; p.data.labFound = true; } else if (ch === 6) { p.data.chapter6Complete = true; p.data.labFound = true; } else if (ch === 5) { p.data.chapter5Complete = true; p.data.labFound = true; } else if (ch === 4) { p.data.chapter4Complete = true; p.data.labFound = true; } else if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
+    if (ch === 12) { p.data.chapter12Complete = true; p.data.chapter11Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; p.data.forgottenGodForm = true; } else if (ch === 11) { p.data.chapter11Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; p.data.forgottenGodForm = true; } else if (ch === 10) { p.data.chapter10Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; } else if (ch === 9) { p.data.chapter9Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; p.data.omniGodForm = true; } else if (ch === 8) { p.data.chapter8Complete = true; p.data.labFound = true; p.data.afterlifeForm = true; } else if (ch === 7) { p.data.chapter7Complete = true; p.data.labFound = true; } else if (ch === 6) { p.data.chapter6Complete = true; p.data.labFound = true; } else if (ch === 5) { p.data.chapter5Complete = true; p.data.labFound = true; } else if (ch === 4) { p.data.chapter4Complete = true; p.data.labFound = true; } else if (ch === 3) { p.data.chapter3Complete = true; p.data.labFound = true; } else if (ch === 2) { p.data.chapter2Complete = true; p.data.labFound = true; } else p.data.chapter1Complete = true;
     p.save();
     this.unlock(`chapter${ch}`);
     this.mission?.go('complete');
@@ -1826,6 +1948,7 @@ export class Game {
     if (this.upgrades.maxed(id)) this.unlock('upgrade_max');
   }
   freeRoamObjective() {
+    if (this.zeropoint.inside) { const Z = this.zeropoint; this.ui.objective('The Zero Point — Free Roam', 'ZERO is still now; the rifts are closed and the fire is lit at the Landing', `Keepsakes ${Z.keepsFound}/6 · something is saved below the Landing · the white door leads home`); return; }
     if (this.ascent.inside) { this.ui.objective('The Ascent — Free Roam', 'Limiters and Hollow Crowns still guard the tiers; Wren keeps the fire going at the Threshold', `Halo Fragments ${this.ascent.halosFound}/6 · the Summit is open · the beam at the Threshold leads home`); return; }
     if (this.lostsave.inside) { this.ui.objective('The Lost Save — Free Roam', 'Erasers and Attract Ghosts still haunt the town; Wren waits on the plaza bench', `Lost Tokens ${this.lostsave.tokensFound}/6 · the high score is in the arcade · the pixel door at the landing leads home`); return; }
     if (this.convergence.inside) { this.ui.objective('The Convergence — Free Roam', 'The fronts still skirmish: natives and War Variants fight each other (and you)', `Reality Shards ${this.convergence.shardsFound}/6 · a quiet seam nobody fights over · the gate at the landing leads home`); return; }
@@ -1850,6 +1973,7 @@ export class Game {
     if (!this.unlocks.convergence) n.push('The convergence gate on the east road opens after Chapter 9');
     if (!this.unlocks.lostsave) n.push('The pixel door on the south-west road opens after Chapter 10');
     if (!this.unlocks.ascent) n.push('The beam of light on the east road opens after Chapter 11');
+    if (!this.unlocks.zeropoint) n.push('The white door on the far north-west road opens after Chapter 12');
     return n.join(' · ') || 'Press C to switch between Colton and Isaiah';
   }
 
@@ -1946,6 +2070,16 @@ export class Game {
     if (this.inCombat || this.director.active || this.lab.inside) return;
     this.encounterT -= dt;
     if (this.encounterT > 0) return;
+    if (this.zeropoint.inside) {
+      // what fell into ZERO still climbs out on the rift islands (never at the Landing or on the Core)
+      const Z = this.zeropoint, i = Z.islandAt(pl.pos);
+      if (i < 0) { this.encounterT = 6; return; }
+      const list = ['singularity', 'collapsed', 'glitchling', pl.level >= 36 ? 'collapsed' : 'glitchling'];
+      for (const t of list) spawnZero(this, t, Z.spotOn(i, pl.pos, 4, 9), { encounter: true });
+      this.encounter = { pos: pl.pos.clone() };
+      this.popup('Something climbs out of the rift', 'warn');
+      return;
+    }
     if (this.ascent.inside) {
       // the tiers are still measured: Limiters and Hollow Crowns (never at the Threshold, on the stairs or the Summit)
       const A = this.ascent, ti = A.tierAt(pl.pos);
@@ -2165,6 +2299,24 @@ export class Game {
       const ph = o.bossPhase || 1;
       if (ph >= 2) { b.hp = Math.ceil(b.maxHp * 0.66); this.setupOmniPhase2(b); }
       if (ph >= 3) { b.hp = Math.ceil(b.maxHp * 0.33); this.setupOmniPhase3(b); }
+    } else if (boss === 'collapse') {
+      // the Core of the Zero Point (the fight still moves through every universe)
+      const Z = this.zeropoint;
+      Z.resetState();
+      Z.coreAwake = true;
+      const ph = Math.max(1, Math.min(4, o.bossPhase || 1));
+      const S = this.collapseStage(ph);
+      this.collapseWorld(ph);
+      pl.respawn(S.heroes.clone(), Math.PI);
+      this.sandboxSpawn = { pos: S.heroes.clone(), yaw: Math.PI };
+      if (this.companion.enabled) this.companion.reset(S.heroes.clone().add(new THREE.Vector3(2, 0, 1)), Math.PI);
+      this.camera.yaw = Math.PI; this.camera.snap();
+      this.clearActors();
+      this.spawnSandboxWave();
+      const b = this.spawnCollapse(S.boss.clone(), ph);
+      this.beginBossFight();
+      if (ph >= 2) { b.hp = Math.ceil(b.maxHp * [1, 0.75, 0.5, 0.25][ph - 1]); this.setupCollapsePhase(b, ph, { place: false }); }
+      else this.setupCollapsePhase(b, 1, { place: false });
     } else if (boss === 'limit') {
       // the Summit of the Ascent
       const A = this.ascent;
@@ -2276,23 +2428,24 @@ export class Game {
     // friends earned in the story can be called in the sandbox too
     if (o.assists !== false) for (const id of this.profile.data.assists || []) this.assists.unlock(id, { quiet: true });
     if (o.echo && (ECHO_CLASSES[o.echo] || VARIANT_CLASSES[o.echo])) {
-      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : this.forgotten.inside ? this.forgotten.spotOn('desert', this.player.pos, 6, 14) : this.temple.inside ? this.temple.spotIn('sanctum', this.player.pos, 6, 14) : this.spored.inside ? this.spored.spotIn('garden', this.player.pos, 6, 14) : this.shorts.inside ? this.shorts.spotIn('stage', this.player.pos, 6, 14) : this.afterlife.inside ? this.afterlife.spotOn('throne', this.player.pos, 6, 14) : this.convergence.inside ? this.convergence.spotCore(this.player.pos, 6, 14) : this.lostsave.inside ? this.lostsave.spotArena(this.player.pos, 6, 14) : this.ascent.inside ? this.ascent.spotArena(this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
+      const e = this.spawnEcho(o.echo, this.fractured.inside ? this.fractured.spotOn('zero', this.player.pos, 6, 14) : this.forgotten.inside ? this.forgotten.spotOn('desert', this.player.pos, 6, 14) : this.temple.inside ? this.temple.spotIn('sanctum', this.player.pos, 6, 14) : this.spored.inside ? this.spored.spotIn('garden', this.player.pos, 6, 14) : this.shorts.inside ? this.shorts.spotIn('stage', this.player.pos, 6, 14) : this.afterlife.inside ? this.afterlife.spotOn('throne', this.player.pos, 6, 14) : this.convergence.inside ? this.convergence.spotCore(this.player.pos, 6, 14) : this.lostsave.inside ? this.lostsave.spotArena(this.player.pos, 6, 14) : this.ascent.inside ? this.ascent.spotArena(this.player.pos, 6, 14) : this.zeropoint.inside ? this.zeropoint.spotCore(this.player.pos, 6, 14) : new THREE.Vector3(0, 0, 22));
       this.beginEliteFight(e);
     }
     if (o.playAs === 'isaiah' && this.companion.enabled) this.party.switchTo('isaiah', { quiet: true });
-    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : this.forgotten.inside ? 'Custom battle in the Deleted Desert' : this.temple.inside ? 'Custom battle in the Sanctum of the Hand' : this.spored.inside ? 'Custom battle in the Queen\'s Garden' : this.shorts.inside ? 'Custom battle on the BOX OFFICE soundstage' : this.convergence.inside ? 'Custom battle at the Collision Point' : this.lostsave.inside ? 'Custom battle on the Last Day plaza' : this.ascent.inside ? 'Custom battle on the Summit of the Ascent' : this.afterlife.inside ? 'Custom battle on the Throne of Triangles' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
+    this.ui.objective('Sandbox', this.fractured.inside ? 'Custom battle at the Zero Point' : this.forgotten.inside ? 'Custom battle in the Deleted Desert' : this.temple.inside ? 'Custom battle in the Sanctum of the Hand' : this.spored.inside ? 'Custom battle in the Queen\'s Garden' : this.shorts.inside ? 'Custom battle on the BOX OFFICE soundstage' : this.convergence.inside ? 'Custom battle at the Collision Point' : this.lostsave.inside ? 'Custom battle on the Last Day plaza' : this.ascent.inside ? 'Custom battle on the Summit of the Ascent' : this.zeropoint.inside ? 'Custom battle on the Core of the Zero Point' : this.afterlife.inside ? 'Custom battle on the Throne of Triangles' : 'Custom battle in Battle City Plaza', o.waves ? 'Waves repeat when cleared' : '');
   }
   spawnSandboxWave() {
     const o = this.sandbox;
-    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0, null: o.null ?? 0, sandsoldier: o.sandsoldier ?? 0, guardian: o.guardian ?? 0, sporeling: o.sporeling ?? 0, capKnight: o.capKnight ?? 0, spitter: o.spitter ?? 0, windupBot: o.windupBot ?? 0, mimic: o.mimic ?? 0, respawner: o.respawner ?? 0, wisp: o.wisp ?? 0, warVariant: o.warVariant ?? 0, splicer: o.splicer ?? 0, eraser: o.eraser ?? 0, attractGhost: o.attractGhost ?? 0, limiter: o.limiter ?? 0, hollowCrown: o.hollowCrown ?? 0 };
-    const fr = this.fractured.inside, fd = this.forgotten.inside, tp = this.temple.inside, sp = this.spored.inside, so = this.shorts.inside, af = this.afterlife.inside, cv = this.convergence.inside, ls = this.lostsave.inside, as = this.ascent.inside;
+    const counts = { glitchling: o.glitchling ?? 4, sentry: o.sentry ?? 1, brute: o.brute ?? 0, wraith: o.wraith ?? 0, null: o.null ?? 0, sandsoldier: o.sandsoldier ?? 0, guardian: o.guardian ?? 0, sporeling: o.sporeling ?? 0, capKnight: o.capKnight ?? 0, spitter: o.spitter ?? 0, windupBot: o.windupBot ?? 0, mimic: o.mimic ?? 0, respawner: o.respawner ?? 0, wisp: o.wisp ?? 0, warVariant: o.warVariant ?? 0, splicer: o.splicer ?? 0, eraser: o.eraser ?? 0, attractGhost: o.attractGhost ?? 0, limiter: o.limiter ?? 0, hollowCrown: o.hollowCrown ?? 0, singularity: o.singularity ?? 0, collapsed: o.collapsed ?? 0 };
+    const fr = this.fractured.inside, fd = this.forgotten.inside, tp = this.temple.inside, sp = this.spored.inside, so = this.shorts.inside, af = this.afterlife.inside, cv = this.convergence.inside, ls = this.lostsave.inside, as = this.ascent.inside, zp = this.zeropoint.inside;
     for (const [type, n] of Object.entries(counts)) for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, r = rand(8, 22);
-      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : fd ? this.forgotten.spotOn('desert', this.player.pos, 6, 18) : tp ? this.temple.spotIn('sanctum', this.player.pos, 6, 18) : sp ? this.spored.spotIn('garden', this.player.pos, 6, 18) : so ? this.shorts.spotIn('stage', this.player.pos, 6, 18) : af ? this.afterlife.spotOn('throne', this.player.pos, 6, 18) : cv ? this.convergence.spotCore(this.player.pos, 6, 18) : ls ? this.lostsave.spotArena(this.player.pos, 6, 18) : as ? this.ascent.spotArena(this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
+      const p = fr ? this.fractured.spotOn('zero', this.player.pos, 6, 18) : fd ? this.forgotten.spotOn('desert', this.player.pos, 6, 18) : tp ? this.temple.spotIn('sanctum', this.player.pos, 6, 18) : sp ? this.spored.spotIn('garden', this.player.pos, 6, 18) : so ? this.shorts.spotIn('stage', this.player.pos, 6, 18) : af ? this.afterlife.spotOn('throne', this.player.pos, 6, 18) : cv ? this.convergence.spotCore(this.player.pos, 6, 18) : ls ? this.lostsave.spotArena(this.player.pos, 6, 18) : as ? this.ascent.spotArena(this.player.pos, 6, 18) : zp ? this.zeropoint.spotCore(this.player.pos, 6, 18) : new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r - 5);
       if (type === 'spitter') spawnSpored(this, type, p, { encounter: true });
       else if (type === 'mimic') spawnShorts(this, type, p, { encounter: true });
       else if (type === 'eraser' || type === 'attractGhost') spawnLost(this, type, p, { encounter: true });
       else if (type === 'limiter' || type === 'hollowCrown') spawnAscent(this, type, p, { encounter: true });
+      else if (type === 'singularity' || type === 'collapsed') spawnZero(this, type, p, { encounter: true });
       else this.spawnEnemy(type, p, { fromRift: true, encounter: true });
     }
     // Grasping Hands are not enemies that wander in: they rise under you
@@ -2360,6 +2513,7 @@ export class Game {
       convergence: this.convergence.serialize(),
       lostsave: this.lostsave.serialize(),
       ascent: this.ascent.serialize(),
+      zeropoint: this.zeropoint.serialize(),
       assists: this.assists.serialize(),
       choices: { ...this.choices },
       step: this.mission?.saveStep() ?? null,
@@ -2400,6 +2554,8 @@ export class Game {
     if (s.lostsave?.zone === 'lostsave') this.lostsave.setZone('lostsave');
     this.ascent.deserialize(s.ascent);
     if (s.ascent?.zone === 'ascent') this.ascent.setZone('ascent');
+    this.zeropoint.deserialize(s.zeropoint);
+    if (s.zeropoint?.zone === 'zeropoint') this.zeropoint.setZone('zeropoint');
     for (const id of s.assists?.unlocked || []) this.assists.unlock(id, { quiet: true });
     if (s.assists?.sel != null) this.assists.sel = s.assists.sel;
     pl.level = s.player?.level || 1; pl.xp = s.player?.xp || 0;

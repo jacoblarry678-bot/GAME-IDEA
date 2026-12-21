@@ -101,7 +101,7 @@ await until(() => window.__battles, null, 120000);
 await p.mouse.click(640, 400);
 await wait(600);
 check('main menu', await ev(() => window.__battles.state === 'menu'));
-check('menu footer lists Chapters 1–11', await ev(() => /Chapters 1–11/.test(document.querySelector('.menu-footer')?.textContent || '')));
+check('menu footer lists Chapters 1–12', await ev(() => /Chapters 1–12/.test(document.querySelector('.menu-footer')?.textContent || '')));
 
 // ---- chapter select with how Chapter 9 ended
 await p.click('[data-id=new]'); await wait(300);

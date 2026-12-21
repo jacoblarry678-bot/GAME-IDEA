@@ -12,6 +12,8 @@ import { TouchControls, isTouchDevice } from './ui/touch.js';
 import { Game } from './game/game.js';
 import { LORE } from './data/lore.js';
 import { fmtTime } from './core/util.js';
+import { BONDS12 } from './data/story12.js';
+import { bondCount } from './game/chapter12.js';
 
 /**
  * Application shell: owns the engine and shared services, switches between
@@ -97,6 +99,7 @@ export class App {
     if (chapter >= 9) c.ch8 = saved.ch8 || 'remember';
     if (chapter >= 10) c.ch9 = saved.ch9 || 'recruit';
     if (chapter >= 11) c.ch10 = saved.ch10 || 'promise';
+    if (chapter >= 12) c.ch11 = saved.ch11 || 'raise';
     return c;
   }
   newGame(chapter = 1, choices = null) {
@@ -250,6 +253,16 @@ export class App {
         ['Level Gates opened', `${A ? A.gatesOpen : 0} / 4`], ['Halo Fragments', `${A ? A.halosFound : 0} / 6`],
         ['Enemies erased (all time)', p.stats.erased || 0], ['Forgotten Strikes (all time)', p.stats.forgottenStrikes || 0],
         ['Limiters destroyed (all time)', p.stats.limitersDown || 0], ['Hollow Crowns broken (all time)', p.stats.crownsDown || 0], ['Cap Pylons broken (all time)', p.stats.pylonsDown || 0]);
+    }
+    if (ch === 12) {
+      const c11 = g.choices?.ch11, c12 = g.choices?.ch12, Z = g.zeropoint;
+      const nb = bondCount(g);
+      stats.splice(2, 0, ['Glitch Shards earned', g.upgrades.earned],
+        ['Chapter 11 ending', c11 === 'raise' ? 'Raised the ceiling' : c11 === 'shatter' ? 'Shattered the ceiling' : '—'],
+        ['The final decision', c12 === 'restore' ? 'Restored the multiverse' : c12 === 'recreate' ? 'Recreated the multiverse' : c12 === 'together' ? 'Held it up together' : '—'],
+        ['Bonds', `${nb} / ${BONDS12.length}`], ['Rifts closed', `${Z ? Z.riftsClosed : 0} / 6`], ['Keepsakes', `${Z ? Z.keepsFound : 0} / 6`],
+        ['Endings seen', `${(p.endingsSeen || []).length} / 3`],
+        ['Singularities destroyed (all time)', p.stats.singularitiesDown || 0], ['Pulls broken (all time)', p.stats.pullsBroken || 0], ['World orbs broken (all time)', p.stats.orbsBroken || 0]);
     }
     this.menus.endCard(stats, ch);
   }

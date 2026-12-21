@@ -34,6 +34,8 @@ export const LORE = [
   { id: 'lore29', title: 'Page 29 — Player Two', text: 'Wren was always player two. Wren picked it — "you can be player one" — and then spent years being the one nobody remembered. When nobody came on the Last Day, Wren took their own face out of every memory that had it. If nobody remembers you, the reasoning went, nobody has to feel bad. It did not work. It never does.' },
   { id: 'lore30', title: 'Page 30 — The Ceiling', text: 'Every power in the multiverse is measured, and every measure has a top. Somebody decided, long before Battle City, that the top was Twelve: twelve levels, twelve triangles, and nothing after. That decision grew a body and a halo and called itself the Limit. It is not cruel. It is a ruler. It has simply never met anything it could not measure.' },
   { id: 'lore31', title: 'Page 31 — Level 0', text: 'Under the first step of the Ascent there is a ledge nobody counts. Level 0. Everyone starts here, and almost everyone forgets they did. Scratched into the stone: "Before you were Level One, you were just someone who wanted to try." A second line, newer, in white chalk: "Same goes for after Twelve."' },
+  { id: 'lore32', title: 'Page 32 — Zero', text: 'Before the first world there was a point where nothing was yet. Not darkness — darkness is something. Just a place waiting for someone to decide what goes there. When it broke, the pieces became fragments, and every world anyone ever built was built on one. What stayed behind at the centre kept waiting. It is not evil. It is only what happens when nobody decides.' },
+  { id: 'lore33', title: 'Page 33 — Continue?', text: 'Every game ends. Most of them end on a screen that asks a question, and most of the time nobody answers it. The screen waits, counts down, and goes dark. Somewhere, all those unanswered questions piled up into one very large one. Written under the Landing, in two handwritings: "yes." And, smaller: "always."' },
 ];
 
 export const SECRETS = {
@@ -55,6 +57,7 @@ export const SECRETS = {
   ceasefire: { title: 'The Ceasefire Table', text: 'A plain wooden table in the one seam nobody fights over. Two empty crates for chairs. On it, a sheet of paper headed TERMS, and underneath, in six different handwritings: "we stop if they stop" — six times. Nobody signed it. Somebody left a pen.', ach: 'secret_ceasefire' },
   highscore: { title: 'HIGH SCORES', text: 'ROW 1 — CLT — 999,990. ROW 2 — WRN — 999,980. Ten points. Colton won by ten points, and Wren put his name up there anyway — first, above their own. Scratched into the side of the cabinet, very small: "P2 4 EVER".', ach: 'secret_highscore' },
   levelzero: { title: 'LEVEL 0', text: 'A plain stone ledge under the Threshold, outside every gate and every measure. A chalk line on the floor marks where Level One starts. Someone has drawn a small outline triangle on the wrong side of it — before One — and written next to it: "you were already enough".', ach: 'secret_levelzero' },
+  firstsave: { title: 'SAVE 01', text: 'A small white slab on a ledge under the Landing, with one save file on it. SAVE 01 — PLAYER: COLTON — LOCATION: BATTLE CITY — PLAYTIME: 00:00:01. It is the first save anybody ever made after SAVE 00. Somebody has written on the slab beside it, in white chalk: "you came back."', ach: 'secret_firstsave' },
   gameover: { title: 'GAME OVER', text: 'A cracked screen on a ledge nobody was meant to reach, still showing the last thing a player saw: GAME OVER, in big friendly letters. Underneath, small: "Thank you for playing." Underneath that, scratched in by hand: "i wasn\'t finished."', ach: 'secret_gameover' },
 };
 
@@ -253,6 +256,23 @@ export const ACHIEVEMENTS = [
   { id: 'raise', name: 'One Level Higher', desc: 'Raise the ceiling.' },
   { id: 'shatter', name: 'Nothing Above', desc: 'Shatter the ceiling.' },
   { id: 'chapter11', name: 'Beyond Omnipotence', desc: 'Complete Chapter 11.' },
+  // Chapter 12
+  { id: 'zeropoint', name: 'Where Everything Falls', desc: 'Step through the white door into the Zero Point.' },
+  { id: 'rift_first', name: 'One World Steady', desc: 'Close a rift at the Zero Point.' },
+  { id: 'rifts_all', name: 'Nobody Falls', desc: 'Close all six rifts at the Zero Point.' },
+  { id: 'pull_break', name: 'Not Today', desc: 'Break a pull — a Singularity\'s or the Collapse\'s.' },
+  { id: 'collapsed_split', name: 'Two for One', desc: 'Make one of the Collapsed split in two.' },
+  { id: 'adapt_break', name: 'Change of Plan', desc: 'Make the Collapse lose track of a form it adapted to.' },
+  { id: 'game_over_safe', name: 'Continue?', desc: 'Survive GAME OVER on a white triangle.' },
+  { id: 'countdown_stop', name: 'Not Zero', desc: 'Break all three world orbs before the ZERO COUNTDOWN ends.' },
+  { id: 'collapse_boss', name: 'Somebody Decided', desc: 'Defeat the Collapse.' },
+  { id: 'keepsakes', name: 'Keepsakes', desc: 'Find all six Keepsakes at the Zero Point.' },
+  { id: 'end_restore', name: 'Everything As It Was', desc: 'See the RESTORE ending.' },
+  { id: 'end_recreate', name: 'A Blank Page', desc: 'See the RECREATE ending.' },
+  { id: 'end_together', name: 'Everyone Came', desc: 'See the TOGETHER ending.' },
+  { id: 'all_endings', name: 'Every Ending', desc: 'See all three endings.' },
+  { id: 'all_bonds', name: 'Every Bond', desc: 'Reach the final decision with all nine bonds.' },
+  { id: 'chapter12', name: 'The Final Decision', desc: 'Complete Chapter 12.' },
   { id: 'secret_portal', name: 'Where It All Began', desc: 'Find the original portal.', secret: true },
   { id: 'secret_cube', name: 'Cube Logic', desc: "Find Ezra's Cube.", secret: true },
   { id: 'secret_memorial', name: 'Never Forgotten', desc: "Visit Fluffy's memorial.", secret: true },
@@ -273,4 +293,5 @@ export const ACHIEVEMENTS = [
   { id: 'secret_highscore', name: 'P2 4 EVER', desc: 'Read the high score table after it finishes loading.', secret: true },
   { id: 'secret_gameover', name: 'Thank You for Playing', desc: 'Find the GAME OVER screen nobody was meant to reach.', secret: true },
   { id: 'secret_levelzero', name: 'You Were Already Enough', desc: 'Find Level 0 under the Ascent.', secret: true },
+  { id: 'secret_firstsave', name: 'You Came Back', desc: 'Read SAVE 01 under the Landing.', secret: true },
 ];

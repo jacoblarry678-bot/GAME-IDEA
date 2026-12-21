@@ -22,6 +22,7 @@ import { LORE, SECRETS, ACHIEVEMENTS } from '../data/lore.js';
 import { TRACKS, GALLERY } from '../audio/music.js';
 import { escapeHtml, fmtTime, pick } from '../core/util.js';
 import { BARKS } from '../data/story.js';
+import { BONDS12, BONDS_NEEDED } from '../data/story12.js';
 
 const esc = escapeHtml;
 
@@ -54,7 +55,7 @@ export class Menus {
       <div class="left">
         <div class="logo"><div class="the">THE</div><div class="name">BATTLES</div><div class="sub">MULTIVERSAL COLLAPSE</div></div>
         <nav class="items"></nav>
-        <div class="menu-footer">Chapters 1–11 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline”, “Forgotten Friends”, “The Devil’s Hand”, “The Spored World”, “Betrayal”, “The Gaming Afterlife”, “War of Realities”, “The Forgotten Player” and “Beyond Omnipotence”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
+        <div class="menu-footer">Chapters 1–12 · “The First Glitch”, “Return to Battle City”, “The Broken Timeline”, “Forgotten Friends”, “The Devil’s Hand”, “The Spored World”, “Betrayal”, “The Gaming Afterlife”, “War of Realities”, “The Forgotten Player”, “Beyond Omnipotence” and “The Final Decision”.<br>An unofficial, alternate non-canon fan continuity. It does not alter or replace any official Benton Studios project.</div>
       </div>
       <div id="screen" class="panel hidden"><div class="head"><h2></h2><button class="btn small" data-act="close">Back</button></div><div class="body"></div></div>`;
     document.body.appendChild(m);
@@ -76,14 +77,14 @@ export class Menus {
     const latest = saves.latest();
     const items = [
       ['continue', 'Continue', latest ? `${esc(latest.location || 'Battle City')} · ${new Date(latest.savedAt).toLocaleString()}` : 'No save yet', !latest],
-      ['new', 'New Game', 'Chapters 1–11'],
+      ['new', 'New Game', 'Chapters 1–12'],
       ['multiverse', 'Multiverse', 'Battle City free roam'],
       ['multiplayer', 'Multiplayer', 'Not in this build'],
       ['sandbox', 'Sandbox', 'Custom battles'],
       ['characters', 'Character Collection', ''],
       ['forms', 'Transformation Archive', ''],
       ['settings', 'Settings', ''],
-      ['extras', 'Extras', 'Soundtrack · Lore · Achievements · Controls · Credits'],
+      ['extras', 'Extras', 'Soundtrack · Lore · Achievements · Endings · Controls · Credits'],
     ];
     this.nav.innerHTML = items.map(([id, label, note, dis]) => `<button class="menu-item" data-id="${id}" ${dis ? 'disabled' : ''}><span>${label}</span>${note ? `<span class="note">${note}</span>` : ''}</button>`).join('');
     this.nav.querySelectorAll('.menu-item').forEach((b) => { b.onclick = () => { this.click(); this.open(b.dataset.id); }; });
@@ -139,6 +140,7 @@ export class Menus {
       [9, 'Chapter 9 — War of Realities', 'Every world Colton has visited is pulled into one place, and they go to war. Starts at level 26 with the Gaming Afterlife form. Capture fronts while natives and an army of alternate Coltons fight each other, recruit champions your earlier choices made friends, unlock Omnipotent God (Levels 1–12) and face Variant Prime at the Collision Point.', P.chapter9Complete],
       [10, 'Chapter 10 — The Forgotten Player', 'A pixel door leads into the Lost Save, a half-loaded town from Colton\'s erased memories. Starts at level 29 with Omnipotent God. Light three save beacons (Attract Ghosts that learn your attacks, two-player pads, Erasers that make you forget abilities), cross the bridge and face the Forgotten Player — and learn who they are.', P.chapter10Complete],
       [11, 'Chapter 11 — Beyond Omnipotence', 'A beam from the city leads up into the Ascent, a stair of floating tiers above the sky. Starts at level 32 with Omnipotent God. Climb past Level Gates III, VI, IX and XII (only Omnipotent God at that level opens them), Limiters that cap your damage, Hollow Crowns that steal your levels and a Cap Field, face the Limit at the Summit — and let go of the levels to become the Forgotten God.', P.chapter11Complete],
+      [12, 'Chapter 12 — The Final Decision', 'Every triangle goes dark and every world starts falling toward the Zero Point. Starts at level 35 with the Forgotten God. Close six rifts (Singularities pull you in, the Collapsed split in two), fight the Collapse through four universes — and decide the fate of the multiverse. Three endings; the third needs enough bonds from your earlier choices and the rifts you close.', P.chapter12Complete],
     ];
     // Chapter 3 reacts to the Chapter 2 choice: use the saved one, or pick one here
     const savedPick = P.choices?.raylee;
@@ -151,6 +153,7 @@ export class Menus {
     this.newCh8 = this.newCh8 || P.choices?.ch8 || 'remember';
     this.newCh9 = this.newCh9 || P.choices?.ch9 || 'recruit';
     this.newCh10 = this.newCh10 || P.choices?.ch10 || 'promise';
+    this.newCh11 = this.newCh11 || P.choices?.ch11 || 'raise';
     const pickRow = ch === 3 ? `<div class="section-title">YOUR CHAPTER 2 CHOICE</div>
       <p class="muted">${savedPick ? `Your saved choice from Chapter 2 is selected. ` : 'No Chapter 2 choice is saved on this profile — pick one. '}It changes the Chapter 3 boss fight.</p>
       <div class="grid">${[['restore', 'Restored Raylee', 'She returns the favour: Raylee helps at the Zero Point and cleanses your corruption.'], ['absorb', 'Took her power', 'Corruption builds slower, and when it bursts it hurts Zero Colton instead of you.']].map(([id, n, d]) => `<div class="card click ${this.newRaylee === id ? 'sel' : ''}" data-rl="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>`
@@ -173,7 +176,9 @@ export class Menus {
       <p class="muted">${P.choices?.ch9 ? 'Your saved Chapter 9 ending is selected. ' : 'No Chapter 9 ending is saved on this profile — pick one. '}It decides how many shards you start with. Earlier choices come from this profile${P.choices?.ch8 ? '' : ' (or the defaults)'} and decide which friends can be called.</p>
       <div class="grid">${[['recruit', 'Spared Variant Prime', 'The Reality Engine keeps the worlds steady and his army stood down.'], ['break', 'Broke the Reality Engine', 'No more engines. +300 shards carried over.']].map(([id, n, d]) => `<div class="card click ${this.newCh9 === id ? 'sel' : ''}" data-c9="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : ch === 11 ? `<div class="section-title">HOW CHAPTER 10 ENDED</div>
       <p class="muted">${P.choices?.ch10 ? 'Your saved Chapter 10 ending is selected. ' : 'No Chapter 10 ending is saved on this profile — pick one. '}It changes what Wren says before Colton goes up, and how she waits for him. Earlier choices come from this profile${P.choices?.ch9 ? '' : ' (or the defaults)'} and decide which friends can be called.</p>
-      <div class="grid">${[['promise', 'Kept the promise', 'Wren waits at the foot of the Ascent; Colton promised to come back down.'], ['stop', 'Took the fragments back', 'Wren tries to stop him going up. She remembers what happened the last time someone climbed.']].map(([id, n, d]) => `<div class="card click ${this.newCh10 === id ? 'sel' : ''}" data-c10="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
+      <div class="grid">${[['promise', 'Kept the promise', 'Wren waits at the foot of the Ascent; Colton promised to come back down.'], ['stop', 'Took the fragments back', 'Wren tries to stop him going up. She remembers what happened the last time someone climbed.']].map(([id, n, d]) => `<div class="card click ${this.newCh10 === id ? 'sel' : ''}" data-c10="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : ch === 12 ? `<div class="section-title">HOW CHAPTER 11 ENDED</div>
+      <p class="muted">${P.choices?.ch11 ? 'Your saved Chapter 11 ending is selected. ' : 'No Chapter 11 ending is saved on this profile — pick one. '}It changes the shards you start with and one line of the epilogue. Every earlier choice comes from this profile${P.choices?.ch10 ? '' : ' (or the defaults)'}: they decide which friends can come through the rifts and how many bonds you bring to the final decision (bonds now: ${this.bondsNow()} of 8 from choices, plus one for closing all six rifts).</p>
+      <div class="grid">${[['raise', 'Raised the ceiling', 'The Limit still measures — upward.'], ['shatter', 'Shattered the ceiling', 'Nothing above anyone. +400 shards carried over.']].map(([id, n, d]) => `<div class="card click ${this.newCh11 === id ? 'sel' : ''}" data-c11="${id}"><h3>${n}</h3><p>${d}</p></div>`).join('')}</div>` : '';
     b.innerHTML = `<p class="muted">Pick a chapter. Every chapter can be started directly. Cutscenes can be skipped with ${this.app.touch?.active ? 'the SKIP button' : 'Enter'}. Existing manual saves are kept; the autosave slot will be overwritten at the first checkpoint.</p>
       <div class="section-title">CHAPTER</div>
       <div class="grid">${chapters.map(([n, t, d, done]) => `<div class="card click ${n === ch ? 'sel' : ''}" data-ch="${n}"><h3>${esc(t)} ${done ? '<span class="tag ok">Completed</span>' : ''}</h3><p>${esc(d)}</p></div>`).join('')}</div>${pickRow}
@@ -191,9 +196,12 @@ export class Menus {
     b.querySelectorAll('[data-c8]').forEach((c) => { c.onclick = () => { this.click(); this.newCh8 = c.dataset.c8; this.newGameScreen(); }; });
     b.querySelectorAll('[data-c9]').forEach((c) => { c.onclick = () => { this.click(); this.newCh9 = c.dataset.c9; this.newGameScreen(); }; });
     b.querySelectorAll('[data-c10]').forEach((c) => { c.onclick = () => { this.click(); this.newCh10 = c.dataset.c10; this.newGameScreen(); }; });
-    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : ch === 4 ? { fragment: this.newFragment } : ch === 5 ? { king: this.newKing } : ch === 6 ? { hand: this.newHand } : ch === 7 ? { queen: this.newQueen } : ch === 8 ? { ch7: this.newCh7, gavin: this.newCh7 === 'forgive' || this.newCh7 === 'exile' ? 'betrayed' : 'loyal' } : ch === 9 ? { ch8: this.newCh8 } : ch === 10 ? { ch9: this.newCh9 } : ch === 11 ? { ch10: this.newCh10 } : null); };
+    b.querySelectorAll('[data-c11]').forEach((c) => { c.onclick = () => { this.click(); this.newCh11 = c.dataset.c11; this.newGameScreen(); }; });
+    b.querySelector('[data-act=start]').onclick = () => { this.click(); this.app.newGame(ch, ch === 3 ? { raylee: this.newRaylee } : ch === 4 ? { fragment: this.newFragment } : ch === 5 ? { king: this.newKing } : ch === 6 ? { hand: this.newHand } : ch === 7 ? { queen: this.newQueen } : ch === 8 ? { ch7: this.newCh7, gavin: this.newCh7 === 'forgive' || this.newCh7 === 'exile' ? 'betrayed' : 'loyal' } : ch === 9 ? { ch8: this.newCh8 } : ch === 10 ? { ch9: this.newCh9 } : ch === 11 ? { ch10: this.newCh10 } : ch === 12 ? { ch11: this.newCh11 } : null); };
   }
 
+  /** How many of the eight choice bonds the profile's saved (or default) choices hold. */
+  bondsNow() { const c = this.app.defaultChoices(12); return BONDS12.filter((b) => b.id !== 'rifts' && b.test(c)).length; }
   /** Which champions the earlier choices would let into the Chapter 9 alliance. */
   allianceNote(c) {
     const n = [c.raylee !== 'absorb' ? 'Raylee' : null, c.king === 'ally' ? 'the Storm Sand King' : null, c.hand !== 'bind' ? 'Brady' : null, c.queen === 'cure' ? 'the Fungus Queen' : null, c.ch7 !== 'exile' ? 'Gavin' : null, c.ch8 === 'remember' ? 'Alternate Omnipotent Colton' : null].filter(Boolean);
@@ -204,7 +212,7 @@ export class Menus {
     const b = this.screenBody;
     const tod = [['Night', 0.93], ['Dawn', 0.27], ['Day', 0.45], ['Dusk', 0.74]];
     const P = this.profile.data;
-    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City, the first stretch of the Fractured Multiverse, the Forgotten Dimension, the Ancient Temple, the Spored Universe, the Animated Shorts Universe, the Gaming Afterlife, the Convergence, the Lost Save and the Ascent exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
+    b.innerHTML = `<p class="muted">Worlds connected through the fracture. Battle City, the first stretch of the Fractured Multiverse, the Forgotten Dimension, the Ancient Temple, the Spored Universe, the Animated Shorts Universe, the Gaming Afterlife, the Convergence, the Lost Save, the Ascent and the Zero Point exist in this build; the others are part of the planned multiverse and cannot be entered yet.</p>
       <div class="list">${WORLDS.map((w) => `<div class="card ${w.available ? '' : 'locked'}"><h3>${esc(w.name)} <span class="tag ${w.available ? 'ok' : 'no'}">${w.available ? 'Available' : 'Not in this build'}</span></h3><p>${esc(w.desc)}</p>
         ${w.id === 'fractured' ? (P.chapter3Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="fractured">Free roam — start in the Fractured Multiverse</button></div>
         <p>Rewind Wraiths ambush you on the bigger islands. Six Memory Shards and three lore pages are hidden here, plus one quiet place. The rift gate on the first island goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 3 to roam here; after that the rift gate in the Battle City plaza leads in.</p>')
@@ -224,6 +232,8 @@ export class Menus {
         <p>The town is fully loaded, but Erasers and Attract Ghosts still turn up on the streets. Six Lost Tokens, two lore pages and the high score table are here. ${P.choices?.ch10 === 'promise' ? 'You kept your promise: forgotten abilities come back twice as fast here.' : P.choices?.ch10 === 'stop' ? 'You took the fragments back; the edges of the plaza are slowly unloading.' : ''} Wren waits on the bench at the Last Day plaza. The pixel door at the landing goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 10 to roam here; after that the pixel door on the south-west road leads in.</p>')
         : w.id === 'ascent' ? (P.chapter11Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="ascent">Free roam — start in the Ascent</button></div>
         <p>Limiters and Hollow Crowns still patrol the tiers, and a Cap Pylon holds a Cap Field on the Ninth Level. Omnipotent God drains half as much up here and levels twice as fast${P.choices?.ch11 === 'raise' ? ' (twice again: you raised the ceiling)' : ''}. Six Halo Fragments, two lore pages and one place below the stair are here. ${P.choices?.ch11 === 'shatter' ? 'The ceiling over the Summit is gone, and the Forgotten God fades slower.' : P.choices?.ch11 === 'raise' ? 'The ceiling over the Summit was raised and still hangs there.' : ''} Wren waits at the camp on the Threshold. The beam at the Threshold goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 11 to roam here; after that the white beam on the far east road leads up.</p>')
+        : w.id === 'zeropoint' ? (P.chapter12Complete ? `<div class="actions" style="margin-top:10px"><button class="btn small" data-zone="zeropoint">Free roam — start at the Zero Point</button></div>
+        <p>ZERO is still now and the six rifts are closed, but Singularities and the Collapsed still climb out on the rift islands. Six Keepsakes (one per island), two lore pages and one save below the Landing are here. ${P.choices?.ch12 === 'recreate' ? 'You recreated the multiverse: ZERO is gone, and the floors are a blank page.' : P.choices?.ch12 === 'together' ? 'You held it up together: your friends sit around the fire on the Landing.' : P.choices?.ch12 === 'restore' ? 'You restored the multiverse: ZERO is whole, white and still.' : ''} Wren keeps the fire going on the Landing. The white door at the Landing goes back to Battle City.</p>` : '<p><span class="tag no">Locked</span> Complete Chapter 12 to roam here; after that the white door on the far north-west road leads in.</p>')
         : w.available ? `<div class="actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${tod.map(([n, t]) => `<button class="btn small" data-t="${t}">Free roam — ${n}</button>`).join('')}</div>
         <p>Glitch Rifts open around you as you explore; secrets, lore pages and the restoration terminal are all here. Press C to switch between Colton and Isaiah. ${this.formsNote()}</p>` : ''}</div>`).join('')}</div>`;
     b.querySelectorAll('[data-t]').forEach((x) => { x.onclick = () => { this.click(); this.app.startFreeRoam({ time: parseFloat(x.dataset.t) }); }; });
@@ -245,6 +255,7 @@ export class Menus {
       P.chapter9Complete ? 'The convergence gate on the east road leads to the Convergence.' : '',
       P.chapter10Complete ? 'The pixel door on the south-west road leads to the Lost Save.' : '',
       P.chapter11Complete ? 'The white beam on the far east road leads up to the Ascent.' : '',
+      P.chapter12Complete ? 'The white door on the far north-west road leads to the Zero Point.' : '',
       P.devilsGrasp ? 'Devil\'s Grasp replaces Rift Barrage as Colton\'s base-form ultimate.' : '',
       (P.assists || []).length ? `Friend assists: ${(P.assists || []).length} (${this.assistKeys}).` : '',
       P.corruptedForm ? 'Corrupted Colton is unlocked (hold T in Atomic Zero).' : '',
@@ -257,7 +268,7 @@ export class Menus {
   multiplayerScreen() {
     this.screenBody.innerHTML = `<p class="muted"><b>Multiplayer is not in this build.</b> This vertical slice is single-player only. The modes below are part of the design and are listed so you know what is planned — none of them can be started yet. The code is split into modules (actors, combat, world, UI) so networked players can be added later.</p>
       <div class="grid">${MP_MODES.map(([n, d]) => `<div class="card locked"><h3>${esc(n)}</h3><p>${esc(d)}</p><p><span class="tag no">Not in this build</span></p></div>`).join('')}</div>
-      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, corrupted Coltons, Nulls, Sand Soldiers, Ezra, Darth Raylee, Corrupted Zero Colton, the Storm Sand King, stone guardians, Corrupted Brady, the Fungus Queen, either Gavin, Alternate Omnipotent Colton, War Variants, Variant Prime, Erasers, Attract Ghosts, the Forgotten Player, Limiters, Hollow Crowns or the Limit.</p>
+      <p class="muted" style="margin-top:14px">Want a custom fight right now? Sandbox lets you set up your own battle against glitches, Echo variants, corrupted Coltons, Nulls, Sand Soldiers, Ezra, Darth Raylee, Corrupted Zero Colton, the Storm Sand King, stone guardians, Corrupted Brady, the Fungus Queen, either Gavin, Alternate Omnipotent Colton, War Variants, Variant Prime, Erasers, Attract Ghosts, the Forgotten Player, Limiters, Hollow Crowns, the Limit, Singularities, the Collapsed or the Collapse.</p>
       <button class="btn" data-act="sb">Open Sandbox</button>`;
     this.screenBody.querySelector('[data-act=sb]').onclick = () => { this.click(); this.open('sandbox'); };
   }
@@ -269,7 +280,7 @@ export class Menus {
     const omniOk = !!(this.profile.data.omniGodForm || this.profile.data.chapter9Complete);
     const fgOk = !!(this.profile.data.forgottenGodForm || this.profile.data.chapter11Complete);
     const nAssist = (this.profile.data.assists || []).length;
-    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, null: 0, sandsoldier: 0, guardian: 0, grasp: 0, sporeling: 0, capKnight: 0, spitter: 0, windupBot: 0, mimic: 0, respawner: 0, wisp: 0, warVariant: 0, splicer: 0, eraser: 0, attractGhost: 0, limiter: 0, hollowCrown: 0, assists: true, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
+    const o = { glitchling: 4, sentry: 1, brute: 0, wraith: 0, null: 0, sandsoldier: 0, guardian: 0, grasp: 0, sporeling: 0, capKnight: 0, spitter: 0, windupBot: 0, mimic: 0, respawner: 0, wisp: 0, warVariant: 0, splicer: 0, eraser: 0, attractGhost: 0, limiter: 0, hollowCrown: 0, singularity: 0, collapsed: 0, assists: true, boss: 'none', bossPhase: 1, echo: 'none', companion: true, playAs: 'colton', waves: false, infiniteEnergy: false, startMax: 'none', atomic: true, time: 0.92, weather: 'clear', ...prev };
     if (o.boss === true) o.boss = 'ezra'; if (o.boss === false) o.boss = 'none';
     if (o.startMax === true) o.startMax = 'maxpower'; if (o.startMax === false) o.startMax = 'none';
     if (o.startMax === 'corrupted' && !corrOk) o.startMax = 'atomic';
@@ -280,10 +291,10 @@ export class Menus {
     const num = (k, label, max) => `<div class="row"><label>${label}</label><span><input type="range" min="0" max="${max}" step="1" value="${o[k]}" data-k="${k}"><span class="val">${o[k]}</span></span></div>`;
     const chk = (k, label) => `<div class="row"><label>${label}</label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}></div>`;
     const sel = (k, label, opts) => `<div class="row"><label>${label}</label><select data-k="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
-    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–11 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point, the Storm Sand King to the Deleted Desert, Corrupted Brady to the Sanctum of the Hand, the Fungus Queen to her garden, either Gavin to the BOX OFFICE soundstage, Alternate Omnipotent Colton to the Throne of Triangles in the Gaming Afterlife, Variant Prime to the Collision Point, the Forgotten Player to the Last Day plaza and the Limit to the Summit of the Ascent (in its last phase, hold T in Base Form to let go into the Forgotten God). Friend assists you have earned in the story can be called here (${nAssist ? `${nAssist} earned` : 'none earned yet — rescue friends in Chapter 4'}). Sandbox battles are not saved.</p>
-      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${num('null', 'Nulls (energy renders them)', 8)}${num('sandsoldier', 'Sand Soldiers', 6)}${num('guardian', 'Temple guardians (parry to crack)', 4)}${num('grasp', 'Grasping Hands (rise under you)', 6)}${num('sporeling', 'Sporelings (burst into spores)', 10)}${num('capKnight', 'Cap Knights (flank or burn the cap)', 4)}${num('spitter', 'Spore Spitters (rooted)', 4)}${num('windupBot', 'Wind-up Bots (hit them while they rewind)', 6)}${num('mimic', 'Box Mimics', 6)}${num('respawner', 'Respawners (break the triangle they leave)', 6)}${num('wisp', 'Pixel Wisps (flying, phase out)', 6)}${num('warVariant', 'War Variants (rally in groups of 3)', 8)}${num('splicer', 'Reality Splicers (flying, splice the ground)', 4)}${num('eraser', 'Erasers (make you forget an ability)', 6)}${num('attractGhost', 'Attract Ghosts (learn repeated attacks)', 6)}${num('limiter', 'Limiters (flying, cap your damage)', 4)}${num('hollowCrown', 'Hollow Crowns (steal Omnipotent God levels)', 4)}${chk('waves', 'Endless waves (respawn when cleared)')}
+    b.innerHTML = `<p class="muted">Build a custom battle. Everything from Chapters 1–12 is available here, including Maximum Power, Atomic Zero and switching to Isaiah${corrOk ? ' and Corrupted Colton' : ' (Corrupted Colton after Chapter 3)'}. Picking Corrupted Zero Colton moves the fight to the Zero Point, the Storm Sand King to the Deleted Desert, Corrupted Brady to the Sanctum of the Hand, the Fungus Queen to her garden, either Gavin to the BOX OFFICE soundstage, Alternate Omnipotent Colton to the Throne of Triangles in the Gaming Afterlife, Variant Prime to the Collision Point, the Forgotten Player to the Last Day plaza the Limit to the Summit of the Ascent (in its last phase, hold T in Base Form to let go into the Forgotten God) and the Collapse to the Core of the Zero Point (it still moves the fight through Battle City, the Gaming Afterlife and the Convergence; pick a phase to start in another universe). Friend assists you have earned in the story can be called here (${nAssist ? `${nAssist} earned` : 'none earned yet — rescue friends in Chapter 4'}). Sandbox battles are not saved.</p>
+      <div class="section-title">ENEMIES</div>${num('glitchling', 'Glitchlings', 12)}${num('sentry', 'Sentries (flying)', 8)}${num('brute', 'Brutes', 4)}${num('wraith', 'Rewind Wraiths', 6)}${num('null', 'Nulls (energy renders them)', 8)}${num('sandsoldier', 'Sand Soldiers', 6)}${num('guardian', 'Temple guardians (parry to crack)', 4)}${num('grasp', 'Grasping Hands (rise under you)', 6)}${num('sporeling', 'Sporelings (burst into spores)', 10)}${num('capKnight', 'Cap Knights (flank or burn the cap)', 4)}${num('spitter', 'Spore Spitters (rooted)', 4)}${num('windupBot', 'Wind-up Bots (hit them while they rewind)', 6)}${num('mimic', 'Box Mimics', 6)}${num('respawner', 'Respawners (break the triangle they leave)', 6)}${num('wisp', 'Pixel Wisps (flying, phase out)', 6)}${num('warVariant', 'War Variants (rally in groups of 3)', 8)}${num('splicer', 'Reality Splicers (flying, splice the ground)', 4)}${num('eraser', 'Erasers (make you forget an ability)', 6)}${num('attractGhost', 'Attract Ghosts (learn repeated attacks)', 6)}${num('limiter', 'Limiters (flying, cap your damage)', 4)}${num('hollowCrown', 'Hollow Crowns (steal Omnipotent God levels)', 4)}${num('singularity', 'Singularities (flying, pull you in)', 4)}${num('collapsed', 'The Collapsed (split in two)', 4)}${chk('waves', 'Endless waves (respawn when cleared)')}
       ${sel('echo', 'Elite', [['none', 'None'], ['zander', 'Echo Zander'], ['gabe', 'Echo Gabe'], ['mason', 'Echo Mason'], ['burnout', 'Burnout Colton'], ['hollow', 'Hollow Colton'], ['rift', 'Rift Colton']])}
-      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)'], ['brady', 'Corrupted Brady (Sanctum of the Hand)'], ['queen', 'The Fungus Queen (Queen\'s Garden)'], ['gavin', 'Gavin™ — the Counterfeit (BOX OFFICE)'], ['gavinreal', 'Gavin, Unboxed (BOX OFFICE)'], ['omni', 'Alternate Omnipotent Colton (Throne of Triangles)'], ['prime', 'Variant Prime (Collision Point)'], ['player2', 'The Forgotten Player (Last Day plaza)'], ['limit', 'The Limit (Summit of the Ascent)']])}
+      <div class="section-title">BOSS</div>${sel('boss', 'Boss', [['none', 'None'], ['ezra', 'Rift Master Ezra (plaza)'], ['raylee', 'Darth Raylee (park)'], ['zero', 'Corrupted Zero Colton (Zero Point)'], ['king', 'The Storm Sand King (Deleted Desert)'], ['brady', 'Corrupted Brady (Sanctum of the Hand)'], ['queen', 'The Fungus Queen (Queen\'s Garden)'], ['gavin', 'Gavin™ — the Counterfeit (BOX OFFICE)'], ['gavinreal', 'Gavin, Unboxed (BOX OFFICE)'], ['omni', 'Alternate Omnipotent Colton (Throne of Triangles)'], ['prime', 'Variant Prime (Collision Point)'], ['player2', 'The Forgotten Player (Last Day plaza)'], ['limit', 'The Limit (Summit of the Ascent)'], ['collapse', 'The Collapse (Zero Point → four universes)']])}
       ${sel('bossPhase', 'Starting phase', [[1, 'Phase I'], [2, 'Phase II'], [3, 'Phase III']])}
       <div class="section-title">PLAYER</div>${chk('companion', 'Bring the second hero (C switches)')}${sel('playAs', 'Start as', [['colton', 'Colton'], ['isaiah', 'Isaiah']])}
       ${sel('startMax', 'Colton starts in', [['none', 'Base Form'], ['maxpower', 'Maximum Power'], ['atomic', 'Atomic Zero'], ...(corrOk ? [['corrupted', 'Corrupted Colton']] : []), ...(afterOk ? [['afterlife', 'Gaming Afterlife']] : []), ...(omniOk ? [['omnigod', 'Omnipotent God (Level 1)']] : []), ...(fgOk ? [['forgottengod', 'Forgotten God']] : [])])}${chk('atomic', `Atomic Zero available (hold ${this.app.touch?.active ? 'POWER' : 'T'})`)}${chk('infiniteEnergy', 'Infinite energy and meters')}${nAssist ? chk('assists', `Friend assists (${this.assistKeys})`) : ''}
@@ -301,7 +312,7 @@ export class Menus {
     });
     b.querySelector('[data-act=go]').onclick = () => {
       this.click();
-      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith + o.null + o.sandsoldier + (o.guardian || 0) + (o.sporeling || 0) + (o.capKnight || 0) + (o.spitter || 0) + (o.windupBot || 0) + (o.mimic || 0) + (o.respawner || 0) + (o.wisp || 0) + (o.warVariant || 0) + (o.splicer || 0) + (o.eraser || 0) + (o.attractGhost || 0) + (o.limiter || 0) + (o.hollowCrown || 0) === 0) { o.glitchling = 1; }
+      if (o.boss === 'none' && o.echo === 'none' && o.glitchling + o.sentry + o.brute + o.wraith + o.null + o.sandsoldier + (o.guardian || 0) + (o.sporeling || 0) + (o.capKnight || 0) + (o.spitter || 0) + (o.windupBot || 0) + (o.mimic || 0) + (o.respawner || 0) + (o.wisp || 0) + (o.warVariant || 0) + (o.splicer || 0) + (o.eraser || 0) + (o.attractGhost || 0) + (o.limiter || 0) + (o.hollowCrown || 0) + (o.singularity || 0) + (o.collapsed || 0) === 0) { o.glitchling = 1; }
       this.profile.data.sandbox = { ...o }; this.profile.save();
       const run = { ...o, boss: o.boss === 'none' ? false : o.boss, echo: o.echo === 'none' ? null : o.echo, startMax: o.startMax === 'none' ? false : o.startMax };
       if (run.startMax === 'atomic' || run.startMax === 'corrupted' || run.startMax === 'afterlife' || run.startMax === 'omnigod' || run.startMax === 'forgottengod') run.atomic = true;
@@ -322,11 +333,12 @@ export class Menus {
     const seenPrime = !!(this.profile.data.chapter9Complete || this.profile.data.achievements?.prime_boss);
     const seenWren = !!(this.profile.data.chapter10Complete || this.profile.data.achievements?.reveal);
     const seenLimit = !!(this.profile.data.chapter11Complete || this.profile.data.achievements?.limit_boss);
+    const seenCollapse = !!(this.profile.data.chapter12Complete || this.profile.data.achievements?.collapse_boss);
     b.innerHTML = `<p class="muted">The full roster from the design. Colton and Isaiah are playable (press C to switch). Ezra, Darth Raylee and Corrupted Zero Colton are boss variants; Zander, Gabe and Mason appear as hostile Echo variants, and Burnout, Hollow and Rift Colton as corrupted Coltons from broken timelines; Bryar runs the workshop. Spencer, Paisley and Boadie are friend assists from deleted timelines, Jluws and Chaos keep the camp in the Forgotten Dimension, and the Storm Sand King rules its desert. Brady is the Chapter 5 boss, taken by the Devil's Hand. Gavin is rescued in Chapter 6 and joins as a friend assist; the Fungus Queen is its boss. In Chapter 7 a counterfeit Gavin™ hosts a game show — or Gavin does, if he stops trusting you. In Chapter 8 Colton meets the version of himself that kept going: Alternate Omnipotent Colton. Everyone else is planned for later builds. Click a 3D character to view them.</p>
       <div class="grid">${ROSTER.map((c) => {
         const secret = c.status === 'secret';
-        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero) || (c.id === 'sandking' && !seenKing) || (c.id === 'brady' && !seenBrady) || (c.id === 'fungusqueen' && !seenQueen) || (c.id === 'gavinfake' && !seenFake) || (c.id === 'omnicolton' && !seenOmni) || (c.id === 'variantprime' && !seenPrime) || (c.id === 'forgottenplayer' && !seenWren) || (c.id === 'limit' && !seenLimit);
-        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : c.id === 'sandking' ? 'Reach the Deleted Desert in Chapter 4 to learn more.' : c.id === 'brady' ? 'Reach the Sanctum of the Hand in Chapter 5 to learn more.' : c.id === 'fungusqueen' ? 'Reach the Queen\'s Garden in Chapter 6 to learn more.' : c.id === 'gavinfake' ? 'Reach the BOX OFFICE soundstage in Chapter 7 to learn more.' : c.id === 'omnicolton' ? 'Reach the Throne of Triangles in Chapter 8 to learn more.' : c.id === 'variantprime' ? 'Reach the Collision Point in Chapter 9 to learn more.' : c.id === 'forgottenplayer' ? 'Reach the Last Day plaza in Chapter 10 to learn more.' : c.id === 'limit' ? 'Reach the Summit of the Ascent in Chapter 11 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
+        const hidden = (c.id === 'ezra' && !seenEzra) || (c.id === 'zero' && !seenZero) || (c.id === 'sandking' && !seenKing) || (c.id === 'brady' && !seenBrady) || (c.id === 'fungusqueen' && !seenQueen) || (c.id === 'gavinfake' && !seenFake) || (c.id === 'omnicolton' && !seenOmni) || (c.id === 'variantprime' && !seenPrime) || (c.id === 'forgottenplayer' && !seenWren) || (c.id === 'limit' && !seenLimit) || (c.id === 'collapse' && !seenCollapse);
+        return `<div class="card ${c.look ? 'click' : 'locked'}" data-id="${c.id}"><h3>${secret ? '???' : esc(c.name)}</h3><span class="tag ${tagCls[c.status]}">${STATUS_LABEL[c.status]}</span><p>${secret ? 'A secret yet to be discovered.' : esc(c.style)}</p>${c.detail && !hidden ? `<p>${esc(c.detail)}</p>` : hidden ? `<p>${c.id === 'zero' ? 'Reach the Zero Point in Chapter 3 to learn more.' : c.id === 'sandking' ? 'Reach the Deleted Desert in Chapter 4 to learn more.' : c.id === 'brady' ? 'Reach the Sanctum of the Hand in Chapter 5 to learn more.' : c.id === 'fungusqueen' ? 'Reach the Queen\'s Garden in Chapter 6 to learn more.' : c.id === 'gavinfake' ? 'Reach the BOX OFFICE soundstage in Chapter 7 to learn more.' : c.id === 'omnicolton' ? 'Reach the Throne of Triangles in Chapter 8 to learn more.' : c.id === 'variantprime' ? 'Reach the Collision Point in Chapter 9 to learn more.' : c.id === 'forgottenplayer' ? 'Reach the Last Day plaza in Chapter 10 to learn more.' : c.id === 'limit' ? 'Reach the Summit of the Ascent in Chapter 11 to learn more.' : c.id === 'collapse' ? 'Reach the Core of the Zero Point in Chapter 12 to learn more.' : 'Reach the plaza in Chapter 1 to learn more.'}</p>` : ''}</div>`;
       }).join('')}</div>`;
     b.querySelectorAll('.card.click').forEach((c) => {
       c.onclick = () => {
@@ -364,13 +376,14 @@ export class Menus {
 
   extrasScreen(tab = 'music') {
     const b = this.screenBody;
-    const tabs = [['music', 'Soundtrack'], ['lore', 'Lore Archive'], ['ach', 'Achievements'], ['controls', 'Controls'], ['credits', 'Credits']];
+    const tabs = [['music', 'Soundtrack'], ['lore', 'Lore Archive'], ['ach', 'Achievements'], ['endings', 'Endings'], ['controls', 'Controls'], ['credits', 'Credits']];
     b.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${tabs.map(([id, n]) => `<button class="btn small ${id === tab ? 'primary' : ''}" data-tab="${id}">${n}</button>`).join('')}</div><div class="tabbody"></div>`;
     b.querySelectorAll('[data-tab]').forEach((x) => { x.onclick = () => { this.click(); this.extrasScreen(x.dataset.tab); }; });
     const t = b.querySelector('.tabbody');
     if (tab === 'music') this.musicTab(t);
     if (tab === 'lore') this.loreTab(t);
     if (tab === 'ach') this.achTab(t);
+    if (tab === 'endings') this.endingsTab(t);
     if (tab === 'controls') t.innerHTML = this.controlsHtml();
     if (tab === 'credits') t.innerHTML = this.creditsHtml();
   }
@@ -408,6 +421,21 @@ export class Menus {
       LORE.map((l) => L[l.id] ? `<div class="card" style="margin-bottom:8px"><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p></div>` : `<div class="card locked" style="margin-bottom:8px"><h3>??? — missing page</h3></div>`).join('');
   }
 
+  /** The three endings of Chapter 12 and the bonds that decide the third. */
+  endingsTab(t) {
+    const P = this.profile.data, seen = new Set(P.endingsSeen || []);
+    const c = this.app.defaultChoices(12);
+    const E = [
+      ['restore', 'Restore — Everything As It Was', 'Put the Zero Point back together. Every world returns to the way it was before it broke.'],
+      ['recreate', 'Recreate — A Blank Page', 'Draw every world again, fresh, with nothing underneath to fall into.'],
+      ['together', 'Together — Everyone Came', `Share the Zero Point out so nobody holds it alone. Needs ${BONDS_NEEDED} of the ${BONDS12.length} bonds at the final decision.`],
+    ];
+    t.innerHTML = `<p class="muted">${seen.size} / 3 endings seen. The ending is chosen at the end of Chapter 12; play it again (New Game → Chapter 12) to choose differently. ${P.bondsBest ? `Most bonds brought to the decision: ${P.bondsBest} / ${BONDS12.length}.` : ''}</p>
+      <div class="grid">${E.map(([id, n, d]) => `<div class="card ${seen.has(id) ? '' : 'locked'}"><h3>${esc(n)} ${seen.has(id) ? '<span class="tag ok">Seen</span>' : '<span class="tag no">Not seen</span>'}</h3><p>${esc(d)}</p>${seen.has(id) && P.choices?.ch12 === id ? '<p class="note">Your current ending (free roam follows it).</p>' : ''}</div>`).join('')}</div>
+      <div class="section-title">BONDS (FROM THIS PROFILE'S CHOICES${P.choices?.ch10 ? '' : ' — DEFAULTS WHERE NONE ARE SAVED'})</div>
+      <div class="grid">${BONDS12.map((b) => { const held = b.id === 'rifts' ? null : !!b.test(c); return `<div class="card ${held === false ? 'locked' : ''}"><h3>${esc(b.name)} ${held === true ? '<span class="tag ok">Bond</span>' : held === false ? '<span class="tag no">No bond</span>' : '<span class="tag">Chapter 12</span>'}</h3><p>${esc(b.yes)}</p></div>`; }).join('')}</div>`;
+  }
+
   achTab(t) {
     const A = this.profile.data.achievements;
     const n = ACHIEVEMENTS.filter((a) => A[a.id]).length;
@@ -431,7 +459,7 @@ export class Menus {
   }
 
   creditsHtml() {
-    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–11</h3>
+    return `<h3 style="font-size:18px">THE BATTLES: MULTIVERSAL COLLAPSE — Chapters 1–12</h3>
       <p class="muted">A fan-made, alternate and non-canon game continuity inspired by The Battles Cinematic Universe by Benton Studios. Its story is original and does not alter, replace or interfere with the official films or any official Benton Studios project.</p>
       <p class="muted">Everything here — 3D models, the city, effects, the soundtrack and sound effects — is generated in code at runtime. Character designs are original stylised figures. Built with three.js.</p>
       <div class="section-title">WHAT THIS BUILD CONTAINS</div>
@@ -446,9 +474,10 @@ export class Menus {
       <p class="muted">Chapter 9: the Convergence — one round battlefield cut into six fronts, a slice of every world so far, each with its own ground and sky — a faction war where each world's natives and an army of alternate Coltons (War Variants, Variant Captains and Reality Splicers) fight each other as well as you, Reality Anchors to capture, champions who join the alliance if your earlier choices made them friends, the playable Omnipotent God form (Levels 1–12, earned hit by hit, with Reality Rewrite at Level Twelve), a three-phase Variant Prime with War Banners, world splicing and Total Convergence, and a choice about the Reality Engine.</p>
       <p class="muted">Chapter 10: the Lost Save — a half-loaded town from Colton's erased memories that loads in as you light its save beacons — Attract Ghosts that learn attacks you repeat, two-player pads solved by switching heroes, Erasers whose hits make you forget an ability, the reveal of the Forgotten Player, a three-phase boss fight with Memories, Save States and the NOBODY CAME channel, and a choice about the fragments.</p>
       <p class="muted">Chapter 11: the Ascent — a stair of floating tiers above the sky, reached by a beam from Battle City, where Omnipotent God drains half as much and levels twice as fast — Level Gates that only open for Omnipotent God at Level III, VI, IX and XII, Level Wells, Limiters that cap your damage and lock your level, Hollow Crowns that steal your levels, a Cap Field, the exclusive non-canon Forgotten God form (Erase, Unseen Step, UNWRITE, and Fading: it costs abilities, not energy), a three-phase Limit (damage caps, Cap Pylons that hold you at Maximum Power, then a falling ceiling and the Re-measure beam) and a choice about the ceiling.</p>
+      <p class="muted">Chapter 12: the Zero Point — white floors over an ink-black void around ZERO, reached by a white door from Battle City — six rifts that pour the earlier worlds into ZERO (beat what comes through, break the Rift Heart; friends your choices earned come through closed rifts), Singularities that pull you in, the Collapsed that split into two enemies, a four-phase final boss, the Collapse, that adapts to the form you use and moves the fight from the Zero Point to Battle City, the Gaming Afterlife and the Convergence with a new piece of music in each (the Pull, Falling Worlds, GAME OVER triangles, the ZERO COUNTDOWN), and the final decision: restore or recreate the multiverse — or, with enough bonds, hold it up together. Three endings, epilogues for every bond, credits and an Endings gallery.</p>
       <p class="muted">Also: autosave and three manual save slots, Sandbox mode, free roam, secrets, lore and achievements.</p>
       <div class="section-title">NOT YET BUILT</div>
-      <p class="muted">Other worlds, the rest of the playable roster (the friends from Chapters 4–7 are assists, not playable characters), further transformations, Chapter 12 and the endings, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The Chapter 11 choice is saved, but Chapter 12, which would react to it, is not built.</p>`;
+      <p class="muted">Other worlds, the rest of the playable roster (the friends from Chapters 4–7 are assists, not playable characters), further transformations, multiplayer, character creator and skill trees. They are listed in the menus only as planned content. The story itself is complete: all twelve chapters and the three endings are in this build.</p>`;
   }
 
   // ---------------------------------------------------------------- settings (shared)
@@ -678,8 +707,18 @@ export class Menus {
       const c = this.app.game.choices, raised = c.ch11 === 'raise';
       this.modal(`<div class="endcard"><div class="section-title">END OF THIS BUILD</div><h2>CHAPTER 11 COMPLETE</h2><p>Past Level Twelve there was no Level Thirteen, so Colton stopped counting — and the Limit could not measure what it could not count. ${raised ? 'He let the ceiling stand, one level higher, and it hangs over the Summit like a floor for whoever climbs next.' : 'He shattered the ceiling; there is nothing above anyone now, and the sky over the Summit is open.'} Wren was waiting at the bottom of the stair, the way she said she would.</p>
         ${st}
-        <p class="muted">Chapter 12 is not in this build. All ten of your choices are stored in this save. You can keep exploring: the white beam on the far east road leads back up to the Ascent, where Wren waits at the camp on the Threshold, the Forgotten God is yours (at Omnipotent God Level 12, hold ${this.app.touch?.active ? 'POWER' : 'T'}), and your friends can still be called (${this.assistKeys}).</p></div>`,
-      [['Keep exploring', null], ['Main menu', () => this.app.toMenu()]]);
+        <p class="muted">Chapter 12 — the last chapter — continues the story, and every choice you have made decides how it can end. You can start it now, or keep exploring first: the white beam on the far east road leads back up to the Ascent, where Wren waits at the camp on the Threshold, the Forgotten God is yours (at Omnipotent God Level 12, hold ${this.app.touch?.active ? 'POWER' : 'T'}), your friends can still be called (${this.assistKeys}), and Chapter 12 is also on the New Game screen.</p></div>`,
+      [['Continue to Chapter 12', () => this.app.newGame(12, { ...this.app.game.choices })], ['Keep exploring', null], ['Main menu', () => this.app.toMenu()]], { dismiss: 1 });
+      return;
+    }
+    if (ch === 12) {
+      const c = this.app.game.choices, e = c.ch12;
+      const P = this.profile.data;
+      const name = e === 'restore' ? 'RESTORE — Everything As It Was' : e === 'recreate' ? 'RECREATE — A Blank Page' : e === 'together' ? 'TOGETHER — Everyone Came' : '—';
+      this.modal(`<div class="endcard"><div class="section-title">THE END</div><h2>CHAPTER 12 COMPLETE</h2><p>The Collapse was only ever what happens when nobody decides — and Colton decided. ${e === 'restore' ? 'He put the Zero Point back together, and every world drifted home.' : e === 'recreate' ? 'He used it to draw every world again, with nothing underneath to fall into.' : 'He did not hold it alone: everyone who came took a piece home, and the worlds hold each other up.'} Ending: <b>${esc(name)}</b>.</p>
+        ${st}
+        <p class="muted">The story is complete. You have seen ${(P.endingsSeen || []).length} of 3 endings (Extras → Endings); play Chapter 12 again from New Game to choose differently. You can keep exploring: the fire is lit on the Landing at the Zero Point, Wren is there, six Keepsakes are hidden on the rift islands, and the white door on the far north-west road connects it to Battle City.</p></div>`,
+      [['Keep exploring', null], ['Endings', () => { this.app.toMenu(); setTimeout(() => { this.open('extras'); this.extrasScreen('endings'); }, 50); }], ['Main menu', () => this.app.toMenu()]]);
       return;
     }
     this.modal(`<div class="endcard"><div class="section-title">CHAPTER COMPLETE</div><h2>CHAPTER 1 COMPLETE</h2><p>The First Glitch is over — but the fracture is still open, and somewhere out there the Forgotten Player is remembering.</p>
@@ -691,7 +730,7 @@ export class Menus {
   /** A decision that must be made: no Close button, Esc does not pick for you. */
   choiceModal({ title, text, options }, cb) {
     this.modalBox.innerHTML = `<div class="choice"><div class="section-title">DECISION</div><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>
-      <div class="options">${options.map((o, i) => `<button class="card click opt" data-o="${i}"><h3>${esc(o.label)}</h3><p>${esc(this.app.ui.plainKeys(o.desc))}</p></button>`).join('')}</div></div>`;
+      <div class="options">${options.map((o, i) => `<button class="card click opt${o.locked ? ' locked' : ''}" data-o="${i}"${o.locked ? ' disabled aria-disabled="true"' : ''}><h3>${o.locked ? '🔒 ' : ''}${esc(o.label)}</h3><p>${esc(this.app.ui.plainKeys(o.desc))}</p>${o.locked ? `<p class="note">${esc(o.locked)}</p>` : ''}</button>`).join('')}</div></div>`;
     this.modalEl.classList.remove('hidden');
     this.modalOpen = true;
     this.modalLocked = true;
@@ -699,6 +738,7 @@ export class Menus {
     this.modalActions = null;
     this.modalBox.querySelectorAll('[data-o]').forEach((b) => {
       b.onclick = () => {
+        if (options[+b.dataset.o].locked) return;
         this.click();
         this.modalLocked = false;
         this.closeModal(-1);

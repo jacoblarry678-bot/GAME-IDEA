@@ -181,6 +181,30 @@ Ancient Temple.
   choice: raise the ceiling one level (in free roam Omnipotent God levels
   twice as fast again) or shatter it (+400 shards; the Forgotten God fades
   every 12 s in free roam). The Limit is an original character.
+- **Chapter 12 — The Final Decision.** Every triangle over Battle City goes
+  dark and a white door opens on the far north-west road. It leads to **the
+  Zero Point**, where every fragment came from: a camp on the Landing, a
+  round white Core under ZERO, and six bridges to six Rift islands, each
+  pouring a world Colton saved into the dark. Step onto an island and its
+  rift spills over; its **Rift Heart** stays shielded until everything that
+  came through is beaten. **Singularities** pull everyone in and burst
+  unless a heavy hit breaks the pull, and **the Collapsed** — two enemies
+  from two worlds crushed together — split back into both when they fall.
+  Three closed rifts wake the Core; all six count as a bond. On the Core
+  rises **the Collapse**, the final boss, and the fight crosses four
+  universes with a new movement of the score for each: the Zero Point
+  (shard rain and THE PULL), Battle City (FALLING WORLDS), the Gaming
+  Afterlife (GAME OVER: only three white triangles are safe) and the
+  Convergence (spliced enemies and the ZERO COUNTDOWN: break three world
+  orbs in twelve seconds). It ADAPTS to the form that hurts it most, so you
+  keep changing transformation. In the last phase the friends your choices
+  kept come through the rifts you closed and fight beside you, and if you
+  kept the promise to Wren she holds the save. Then the decision, with three
+  endings: **Restore** the multiverse, **Recreate** it, or hold it up
+  **Together** (needs 7 of the 9 bonds from your choices and the rifts).
+  Each ending has its own aftermath, epilogue, music and credits, and after
+  it the fire is lit on the Landing with whoever your choices kept. The
+  Collapse is an original character.
 
 > **Unofficial, alternate non-canon fan continuity.** It is inspired by The
 > Battles Cinematic Universe by Benton Studios. The story is original. It
@@ -191,8 +215,8 @@ Ancient Temple.
 
 What this build contains and what it does not is listed in
 [STATUS.md](STATUS.md). Short version: everything in the brief's
-vertical-slice list works, and so do Chapters 2–11. Other worlds, the
-rest of the playable roster, Chapter 12 and
+vertical-slice list works, and so does the whole story, Chapters 2–12,
+with three endings. Other worlds, the rest of the playable roster and
 multiplayer are **not** built. The menus show them only as planned content, labelled "Not in this
 build".
 
@@ -367,6 +391,7 @@ node tools/e2e8.mjs     # Chapter 8: triangle gate, void falls, Respawners + tri
 node tools/e2e9.mjs     # Chapter 9: convergence gate, faction war, anchor capture + counter-attack, champions, Omnipotent God 1–12 (drain, broken triangle, Rewrite, collapse), Variant Prime (banners, splice, engine, war, Total Convergence), both choices
 node tools/e2e10.mjs    # Chapter 10: pixel door, three beacons, Attract Ghosts learning, two-player pads, Erasers + forgotten abilities, the Forgotten Player (FORGET + Memories, Save States + LOAD, remix, The Last Day), the reveal, both choices
 node tools/e2e11.mjs    # Chapter 11: the beam, the Ascent, a Level Well, Level Gates read by Omnipotent God's level, Limiters (cap + level lock), Hollow Crowns (stolen levels), the Cap Field, the Limit (caps, Cap Pylons → Maximum Power, Re-measure), the Forgotten God (Erase, Unseen Step, Forgotten Strike, Fading, UNWRITE), both choices, saves, sandbox, free roam
+node tools/e2e12.mjs    # Chapter 12: the white door, the Zero Point, rifts (shielded hearts, the Collapsed split, Singularity pulls), the Core, the Collapse across four universes (THE PULL, adaptation, FALLING WORLDS, GAME OVER, friends, ZERO COUNTDOWN, Wren holds the save), all three endings (TOGETHER locked without the bonds), credits, saves, sandbox, free roam
 node tools/e2e-mobile.mjs  # phone emulation with real touch events: stick, look, two fingers, buttons, USE, pause, assists, portrait
 node tools/smoke.mjs    # quick boot check
 ```
