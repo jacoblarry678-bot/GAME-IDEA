@@ -1,0 +1,11 @@
+{
+  "name": "kingtide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KINGTIDE - an original browser battle royale with building, on an island the sea is swallowing.",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "test": "node tools/sim-test.mjs"
+  }
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kingtide</title>
+<meta name="claude:search" content="Kingtide is a playable 3D third-person battle royale game with building. One player drops by kite onto a random island against 29 bots, loots sea chests, gathers driftwood, builds walls, floors and stairs, and climbs as the rising sea swallows the map. Warm sunset colours, chalk cliffs and red trees. Keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;700&display=swap">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hitmark"></div><div id="scope"></div><div id="hurt"></div><div id="wet"></div>
+  <div id="heading"></div>
+  <div id="tide"><div id="tidebar"><div id="tidenext"></div><div id="tidesea"></div><div id="tideme"></div></div><div id="tidetext"></div></div>
+  <div id="corner"><canvas id="mini" width="180" height="180"></canvas><div id="count"></div></div>
+  <div id="feed"></div><div id="banner"></div><div id="prompt"></div><div id="progress"><i></i></div>
+  <div id="vitals"><div class="bar armor"><i></i><span></span></div><div class="bar hp"><i></i><span></span></div></div>
+  <div id="right"><div id="ammo"></div><div id="slots"></div><div id="wood"></div></div>
+  <div id="dmg"></div>
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <button data-k="fire" class="big">Fire</button><button data-k="jump">Jump</button><button data-k="aim">Aim</button><button data-k="reload">Load</button>
+    <button data-k="use">Use</button><button data-k="build">Build</button><button data-k="heal">Heal</button><button data-k="menu">Menu</button>
+  </div>
+</div>
+<main id="menu" class="screen">
+  <section>
+    <h1>Kingtide</h1>
+    <p>Thirty castaways, one island, and a sea that won’t stop rising. Loot, build and climb. Last one dry wins.</p>
+    <div class="opts">
+      <label>Weather <select id="level"><option value="calm">Calm (easier)</option><option value="choppy" selected>Choppy</option><option value="gale">Gale (harder)</option></select></label>
+      <label>Look speed <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+      <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    </div>
+    <button id="play" class="go">Choose a landing spot</button>
+    <button id="resume" class="go" hidden>Resume</button>
+    <button id="quit" class="plain" hidden>Leave match</button>
+    <details id="help"><summary>Controls</summary><dl id="keys"></dl></details>
+    <p class="note">You play against 29 bots. Every match makes a new island.</p>
+  </section>
+</main>
+<div id="chart" class="screen" hidden>
+  <section>
+    <h2>Pick where to land</h2>
+    <canvas id="map" width="720" height="720"></canvas>
+    <p id="maptext"></p>
+    <button id="drop" class="go">Launch the kite</button>
+  </section>
+</div>
+<div id="end" class="screen" hidden><section><h2 id="endtitle"></h2><p id="endtext"></p><dl id="stats"></dl><button id="again" class="go">New island</button><button id="watch" class="plain">Keep watching</button></section></div>
+<div id="fail" class="screen" hidden><section><h2>The game couldn’t start</h2><p id="failtext"></p></section></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

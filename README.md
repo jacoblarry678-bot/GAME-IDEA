@@ -1,6 +1,8 @@
 # HELLRAISER: THE GAME
 
 > **Also in this repo:** [`ashline/`](ashline/) — **Operation Ashline**, an original browser 3D military FPS (six modes across three maps, offline vs bots or online on a self-hosted server). See [ashline/README.md](ashline/README.md).
+>
+> **And:** [`kingtide/`](kingtide/) — **Kingtide**, an original third-person battle royale with building, where the sea rises instead of a circle closing. See [kingtide/README.md](kingtide/README.md).
 
 A browser-based, asymmetrical multiplayer horror prototype. Four survivors are
 trapped in **The Labyrinth** performing a rite that will open the Gate. One
